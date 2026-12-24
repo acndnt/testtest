@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.4"
-    CURRENT_PROJECT_VERSION: "6"
+    MARKETING_VERSION: "1.6"
+    CURRENT_PROJECT_VERSION: "8"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -15,7 +15,8 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: [Web]
+        # HealthReader.swift is listed in case an older copy is still in the repository.
+        excludes: [Web, HealthReader.swift]
       - path: App/Web
         type: folder
     settings:
@@ -34,9 +35,7 @@ targets:
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        NSHealthShareUsageDescription: 75Tracker reads the steps, calories and macros that Google Health and your food app share, and the workouts Boostcamp shares, to fill in your day.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.challengesquares.daily
+            CFBundleURLSchemes: [seventyfivetracker]
         NSPhotoLibraryAddUsageDescription: 75Tracker saves your infographic to Photos when you choose Save Image.
-    entitlements:
-      path: App/ChallengeSquares.entitlements
-      properties:
-        com.apple.developer.healthkit: true

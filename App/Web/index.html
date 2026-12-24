@@ -83,7 +83,7 @@ dialog::backdrop{background:#000a}
 #pre{position:sticky;top:50px;background:var(--sheet);z-index:1;margin:-12px -18px 0;padding:12px 18px 10px}
 .list{display:grid;gap:8px}.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;border-radius:12px;padding:4px 0;min-height:56px}#pane .e{display:block;width:100%;min-height:56px;padding:4px 0;border:0;background:none;color:var(--ink);text-align:left}#pane .e small{display:block;font:14px Lato,sans-serif;color:var(--dim)}#pane .e b{font-size:15px}
 .row.drag{outline:2px solid var(--y)}.row .h{cursor:grab;touch-action:none;font-size:22px;color:var(--dim)}
-.amo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer}.amo b{display:block;font-size:15px}.amo small{font-size:14px}.amo input{width:24px;height:24px;flex:none;accent-color:var(--y)}.row input[type=range]{width:100%}.row b{font-size:15px}.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--y)}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer}.amo b{display:block;font-size:15px}.amo small{font-size:14px}.amo input{width:24px;height:24px;flex:none;accent-color:var(--y)}.row input[type=range]{width:100%}.row b{font-size:15px}.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--y)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:2px dashed var(--line);border-radius:12px;padding:0 14px}
 .sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{border:0;border-radius:12px;padding:0 60px 0 14px;box-shadow:inset 0 0 0 1px var(--line)}.sw span{display:flex}.sw .x{box-shadow:none;background:none;color:var(--dim);padding:0 12px;font-size:16px}.my{display:grid;gap:12px}.nm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nm input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:46px;font-size:16px;color:var(--ink)}
 .q{border:1px solid var(--line);border-radius:6px;padding:0 16px}
@@ -555,12 +555,23 @@ function pane(){
  if(tab=='setup')P.replaceChildren(el('div',{className:'f'},field('g-name','Title','text',S.name,v=>{put({name:v});show()},{wide:1,ph:fmt(S.days)+' day challenge'}),
   field('g-days','Number of days','number',S.days,v=>{put({days:v});re();pane()},{int:1,lo:1,hi:MAXD,err:'Use a whole number from 1 to 9,999'}),field('g-start','First day','date',start(),v=>{if(!v||v>today()){toast('Pick today or an earlier day');return false}put({start:v});re()}),
   field('g-hitL','Label for a day you achieved','text',S.hitL,v=>{put({hitL:v});show()},{need:1}),field('g-beyL','Label for a day you exceeded','text',S.beyL,v=>{put({beyL:v});show()},{need:1}),field('g-handle','Your handle','text',S.handle,v=>{put({handle:v});show()},{wide:1,ph:'@yourname'})),
-  resetB(()=>{const{name,days,hitL,beyL,handle}=DEF;S={...S,name,days,hitL,beyL,handle}}));
+  backupBox(),resetB(()=>{const{name,days,hitL,beyL,handle}=DEF;S={...S,name,days,hitL,beyL,handle}}));
 }
 // Every tab can go back to how it came. The same button then takes the reset back.
 const resetB=f=>el('button',{className:'q rs',textContent:'Reset to default',onclick:()=>{const was=S,again=()=>{put({});buildTiles();re();pane()};f();again();const b=$('pane').querySelector('.rs');b.textContent='Undo reset';b.onclick=()=>{const{view,start}=S;S={...was,view,start};again()}}});
 // A theme is shown as one filled chip: its background, main color and exceeded color.
 const swatch=(name,top,ink,main,bey,onclick)=>{const b=el('button',{textContent:name,onclick});b.style.cssText=`color:${ink};background:linear-gradient(90deg,${top} calc(100% - 48px),${main} calc(100% - 48px) calc(100% - 24px),${bey} calc(100% - 24px))`;return b};
+// A backup is one file with every setting and day. Restoring it replaces the days it holds and leaves any others alone.
+const DAYK=/^\d{4}-\d\d-\d\d$/,obj=o=>!!o&&typeof o=='object'&&!Array.isArray(o),nDays=n=>fmt(n)+(n==1?' day':' days');
+function readBackup(t){let b;try{b=JSON.parse(t)}catch{}if(!obj(b)||b.app!='75Tracker'||!obj(b.settings)||!obj(b.days))return null;return{settings:b.settings,days:Object.entries(b.days).filter(([k,d])=>DAYK.test(k)&&obj(d))}}
+async function restore(b){take('settings',{...b.settings,view:S.view});for(const[k,d]of b.days)take('d-'+k,d);moved=false;put({});buildTiles();re();pane();
+ let i=0;for(const[k]of b.days){store.save('d-'+k,()=>D[k]);if(++i%10==0)await new Promise(z=>setTimeout(z,300))}toast('Restored '+nDays(b.days.length)+' and your settings')}
+function backupBox(){const f=el('input',{type:'file',id:'bkF',accept:'.json,application/json',hidden:true}),a=el('button',{className:'q',id:'bkS',textContent:'Save backup'}),b=el('button',{className:'q',id:'bkR',textContent:'Restore backup'});
+ a.onclick=async()=>{const t=JSON.stringify({app:'75Tracker',version:1,settings:S,days:D}),bytes=new TextEncoder().encode(t);let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));await giveFile('75Tracker-backup-'+today()+'.json','application/json',btoa(s))};
+ b.onclick=()=>f.click();
+ f.onchange=async()=>{const x=f.files[0];f.value='';if(!x)return;const k=readBackup(await x.text().catch(()=>''));if(!k)return toast("That isn't a 75Tracker backup");
+  b.textContent='Restore '+nDays(k.days.length)+'?';b.classList.add('main');b.onclick=()=>restore(k)};
+ return el('div',{className:'bk'},a,b,f)}
 function amoled(){const c=el('input',{type:'checkbox',checked:!!S.amoled,id:'c-amo'});c.onchange=()=>{put({amoled:c.checked});show()};return el('label',{className:'amo'},el('span',{},el('b',{textContent:'AMOLED mode'}),el('small',{className:'dim',textContent:'Pure black background in the picture'})),c)}
 // One button per text, shown in the style it has now.
 function capsBox(){const T=[['date','Date'],['wake','Wake up'],...live().filter(t=>t.id!='kcal').map(t=>[t.id,t.name]),['legend','Color key'],['note','Comment'],...(S.handle?[['handle','Handle']]:[])],box=el('div',{id:'capS'});box.setAttribute('role','group');box.setAttribute('aria-label','Text in small caps');
@@ -642,12 +653,16 @@ function openTile(i){slot=i;const t=S.tiles[i],up=o=>{setSlot(i,{...S.tiles[i],.
 $('tX').onclick=()=>{shut($('dTile'));setSlot(slot,null);toast('Tile removed. Add it again and its numbers come back.')};
 
 // export
-$('save').onclick=async()=>{if(!ready)return;const o=document.createElement('canvas');o.width=1080;o.height=1920;paint(o);const url=o.toDataURL('image/png'),blob=new Blob([Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/png'}),fn=name().replace(/[^\w]+/g,'-').toLowerCase()+'.png';
- if(app)try{await ask('share',{name:fn,data:url.split(',')[1]});return}catch{return toast("That picture couldn't be shared. Try again.")}
- const dl=await Promise.race([claudeUse('downloads'),new Promise(r=>setTimeout(r,3000,null))]);
- if(dl)try{await dl.save({filename:fn,data:blob});return}catch(e){if(e.code=='declined')return;if(e.code=='rate_limited')return toast('A save is already open')}
- const f=new File([blob],fn,{type:'image/png'});if(!window.claude&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}
- $('out').src=url;$('dOut').showModal()};
+// Hands a file over by whatever this place allows. False means nothing here could.
+async function giveFile(fn,type,b64){const what=type=='image/png'?'picture':'backup';
+ if(app)try{await ask('share',{name:fn,data:b64});return true}catch{toast(`That ${what} couldn't be shared. Try again.`);return true}
+ const blob=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type}),dl=await Promise.race([claudeUse('downloads'),new Promise(r=>setTimeout(r,3000,null))]);
+ if(dl)try{await dl.save({filename:fn,data:blob});return true}catch(e){if(e.code=='declined')return true;if(e.code=='rate_limited'){toast('A save is already open');return true}}
+ const f=new File([blob],fn,{type});if(!window.claude&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return true}catch(e){if(e.name=='AbortError')return true}
+ if(what=='picture')return false;
+ if(window.claude)toast("The backup couldn't be saved here");else{const u=URL.createObjectURL(blob);el('a',{href:u,download:fn}).click();setTimeout(()=>URL.revokeObjectURL(u),9000)}return true}
+$('save').onclick=async()=>{if(!ready)return;const o=document.createElement('canvas');o.width=1080;o.height=1920;paint(o);const url=o.toDataURL('image/png');
+ if(!await giveFile(name().replace(/[^\w]+/g,'-').toLowerCase()+'.png','image/png',url.split(',')[1])){$('out').src=url;$('dOut').showModal()}};
 
 // ---------- storage
 const claudeUse=async n=>{try{return await window.claude?.use?.(n)??null}catch{return null}};
@@ -674,32 +689,35 @@ function localStore(){const K='squares:',ls=(()=>{try{return localStorage}catch{
 const app=window.webkit?.messageHandlers?.squares,ask=(op,o={})=>app.postMessage({op,...o});
 async function appStore(){for(const[k,v]of Object.entries(JSON.parse(await ask('load'))))try{take(k,JSON.parse(v))}catch{}
  const bad=()=>toast("That didn't save. Try editing it again.");return{save:(id,get)=>{ask('save',{id,value:JSON.stringify(get())}).catch(bad)}}}
-// In the iPhone app a swipe reads steps from the phone. In the browser it takes a copied step count. If it can't be read, a box to paste it opens.
+// In the iPhone app a swipe runs the sync shortcut. In the browser it takes a copied step count. If it can't be read, a box to paste it opens.
 const whole=t=>{t=t.trim();return/^[\d.,\s]{1,9}$/.test(t)?+t.replace(/\D/g,''):0};
 function setSteps(v){edit(d=>{d.steps=v});toast(fmt(v)+' steps added')}
-// Only Google Health's own entries come in. A number you typed stays, except that a swipe refreshes the open day's steps.
-const FOOD=['kcal','protein','carbs','fat'],SYNCS=['steps',...FOOD,'workout'];
-async function phoneSync(quiet){try{const a=start(),r=JSON.parse(await ask('steps',{from:a,to:iso(at(a,last())),ask:!quiet})),ids=new Set(live().map(t=>t.id)),kept=[];let n=0;
-  const by={};for(const[k,v]of Object.entries(r.days||{}))(by[k]??={}).steps=v;for(const[k,o]of Object.entries(r.food||{}))Object.assign(by[k]??={},o);
-  for(const[k,o]of Object.entries(by)){const d=D[k]||{},was={...(d.synced!=null?{steps:d.synced}:{}),...d.auto};
-   const auto={...was},next={...d};delete next.synced;
-   for(const[f,v]of Object.entries(o)){if(!ids.has(f)||!(v>0))continue;const typed=d[f]>0&&d[f]!==was[f]&&!(f=='kcal'&&d.kcal===d.sum)&&!(f=='steps'&&k==sel&&!quiet);auto[f]=v;if(typed){if(k==sel&&d[f]!==v)kept.push(f);continue}n++;next[f]=v;if(f=='kcal')delete next.sum}
-   next.auto=auto;if(FOOD.some(f=>auto[f]!==was[f]||next[f]!==d[f]))tally(next);if(['steps',...FOOD].every(f=>next[f]===d[f]&&auto[f]===was[f]))continue;
-   D={...D,[k]:next};store.save('d-'+k,()=>D[k])}
-  const w=live().find(t=>t.id=='workout'),lift=w&&(r.lifts||[]).includes(sel)&&!(D[sel]||{}).workout;
-  if((n||r.lifts?.length)&&(!S.start||!S.sync))put({start:a,sync:true});show();if(quiet)return;
-  const got=by[sel]||{},has=f=>got[f]>0&&ids.has(f),from=(r.foodFrom||{})[sel]||r.source,macros=FOOD.slice(1).filter(f=>ids.has(f)),food=macros.some(has)?'macros':has('kcal')?'calories':'',
-   ate=food&&!FOOD.every(f=>!has(f)||kept.includes(f)),stepped=has('steps')&&fmt(got.steps)+' steps',tip=[];
-  if(kept.length)tip.push('Kept the '+(kept.every(f=>f=='kcal')?'calories':'macros')+' you typed. Clear them and swipe down again to use the synced ones.');
-  else if(macros.length&&!macros.some(has))tip.push('No macros reached 75Tracker for this day. In the Health app, tap your picture, then Apps, and turn on nutrition for both Google Health and 75Tracker.');
-  if(lift)tip.push(w.rule=='split'?'Boostcamp workout found, so tap Upper or Lower.':'Boostcamp workout found, so tick it off.');
-  const got1=!stepped&&!ate?'':stepped&&ate&&from!=r.source?`${stepped} from ${r.source} and your ${food} from ${from}.`:`${[stepped,ate&&'your '+food].filter(Boolean).join(' and ')} from ${stepped?r.source:from}.`;
-  if(r.google===false&&!ate)toast('Google Health isn\u2019t sharing with this iPhone yet. In Google Health, open Connections > Apps and services > Apple Health and turn on sharing.'+(lift?' '+tip.at(-1):''),9000);
-  else toast([got1?got1[0].toUpperCase()+got1.slice(1):n?'Synced from '+r.source+'.':kept.length?'':'Nothing new from '+r.source+' for this day.',...tip].filter(Boolean).join(' '),tip.length?9000:3500)
- }catch(e){const m=String(e?.message||e||"Google Health couldn't be read"),none=/entitlement/i.test(m);if(!quiet)toast(none?'This install has no access to Apple Health, so nothing can sync. The permission was lost when the app was signed for your iPhone. You can still type your numbers in.':m,none?12000:6000)}}
-let seen=today();window.squaresResume=()=>{if(!ready)return;if(seen!=today()){seen=today();go(last())}if(app&&S.sync&&live().some(t=>SYNCS.includes(t.id)))phoneSync(true)};
+// The iPhone app never reads Health itself. A swipe runs a shortcut named 75Tracker, which opens the app again with today's numbers:
+// a line with each name (steps, kcal, protein, carbs, fat), then that name's Health values, one to a line.
+const FOOD=['kcal','protein','carbs','fat'],SYNCS=['steps',...FOOD],HEADS={steps:'steps',kcal:'kcal',calories:'kcal',protein:'protein',carbs:'carbs',fat:'fat'};
+function readShortcut(t){const o={};let at='';for(const raw of t.split(/\r?\n/)){const l=raw.trim();if(!l)continue;const h=HEADS[l.replace(/:$/,'').trim().toLowerCase()];if(h){o[at=h]??=0;continue}
+  const m=/^(\d[\d.,]*)\s*(g|kcal|cal|kj|count|steps)?$/i.exec(l);if(!at||!m)return null;const v=+m[1].replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.');if(!isFinite(v))return null;o[at]+=/^kj$/i.test(m[2]||'')?v/4.184:v}
+ for(const f in o)o[f]=Math.round(o[f]);return at?o:null}
+async function runShortcut(){if(sel!=today())return toast('Syncing fills in today only. Open today, then swipe down.');
+ try{if(await ask('shortcut'))return}catch{}toast("The Shortcuts app couldn't be opened. Check that it's installed.",6000)}
+window.squaresIncoming=async()=>{if(!app||!ready)return;let u='';try{u=await ask('incoming')}catch{}if(typeof u!='string'||!u)return;const what=/^\w+:\/*(\w+)/.exec(u)?.[1],res=/[?&]result=([^&#]*)/.exec(u)?.[1]||'';let text='';try{text=decodeURIComponent(res.replace(/\+/g,' '))}catch{}
+ if(what=='error')return toast('The shortcut stopped before it finished. Check that it\u2019s named 75Tracker, then run it once in the Shortcuts app.',9000);if(what!='sync')return;
+ const got=readShortcut(text);if(!got)return toast('The shortcut ran, but its text couldn\u2019t be read. Check that every Health Samples in the Text action is set to Value.',9000);took(got)};
+// A number you typed stays, except that a swipe refreshes today's steps.
+function took(got){const k=today();if(idx(k)<0||idx(k)>last())return toast('Today is outside your challenge');if(sel!=k)go(last());
+ const ids=new Set(live().map(t=>t.id)),d=D[k]||{},was={...(d.synced!=null?{steps:d.synced}:{}),...d.auto},auto={...was},next={...d},kept=[],has=f=>got[f]>0&&ids.has(f);delete next.synced;let n=0;
+ for(const f of SYNCS){if(!has(f))continue;const v=got[f],typed=f!='steps'&&d[f]>0&&d[f]!==was[f]&&!(f=='kcal'&&d.kcal===d.sum);auto[f]=v;if(typed){if(d[f]!==v)kept.push(f);continue}n++;next[f]=v;if(f=='kcal')delete next.sum}
+ next.auto=auto;if(FOOD.some(f=>auto[f]!==was[f]||next[f]!==d[f]))tally(next);
+ if(!SYNCS.every(f=>next[f]===d[f]&&auto[f]===was[f])){D={...D,[k]:next};store.save('d-'+k,()=>D[k])}
+ if(n&&!S.start)put({start:start()});show();
+ const macros=FOOD.slice(1).filter(f=>ids.has(f)),food=macros.some(has)?'macros':has('kcal')?'calories':'',ate=food&&!FOOD.every(f=>!has(f)||kept.includes(f)),tip=[];
+ if(kept.length)tip.push('Kept the '+(kept.every(f=>f=='kcal')?'calories':'macros')+' you typed. Clear them and swipe down again to use the synced ones.');
+ else if(macros.length&&!macros.some(has))tip.push('No macros came back. In the shortcut, check that Source is the app your food is logged in.');
+ const a=[has('steps')&&fmt(got.steps)+' steps',ate&&'your '+food].filter(Boolean).join(' and ');
+ toast([a?a[0].toUpperCase()+a.slice(1)+' synced.':kept.length?'':'Nothing to sync for today yet.',...tip].filter(Boolean).join(' '),tip.length?9000:3500)}
+let seen=today();window.squaresResume=()=>{if(!ready)return;if(seen!=today()){seen=today();go(last())}window.squaresIncoming()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app)window.squaresResume()});
-async function sync(){if(!ready)return;if(later())go(last());if(app&&live().some(t=>SYNCS.includes(t.id))){document.activeElement?.blur?.();return phoneSync()}if(!live().some(t=>t.id=='steps'))return toast('Add the Steps field first');let v=0;try{v=whole(await navigator.clipboard.readText())}catch{}
+async function sync(){if(!ready)return;if(later())go(last());if(app&&live().some(t=>SYNCS.includes(t.id))){document.activeElement?.blur?.();return runShortcut()}if(!live().some(t=>t.id=='steps'))return toast('Add the Steps field first');let v=0;try{v=whole(await navigator.clipboard.readText())}catch{}
  if(v>0&&v<200000)return setSteps(v);$('stDay').textContent='day '+(idx(sel)+1);$('stIn').value='';$('dSteps').showModal()}
 $('stIn').oninput=()=>commas($('stIn'));
 $('stGo').onclick=()=>{const v=whole($('stIn').value);if(!v)return toast('Type or paste your step count');shut($('dSteps'));setSteps(v)};
@@ -730,7 +748,7 @@ async function init(d){
  Promise.all([font(700,40,S.theme.font),'400 40px Lato','italic 400 40px Lato'].map(f=>document.fonts.load(f))).then(show,()=>{});
 
  pull();zoomer();
- if(app){try{store=await appStore()}catch{return $('sub').textContent="Your saved days couldn't be opened. Close the app and open it again."}boot();if(S.sync)phoneSync(true);return}
+ if(app){try{store=await appStore()}catch{return $('sub').textContent="Your saved days couldn't be opened. Close the app and open it again."}boot();window.squaresIncoming();return}
  if(!window.claude?.use){store=localStore();return boot()}
  const slow=setTimeout(()=>$('sub').textContent="Your saved days can't be reached yet",10000);
  const[db,user]=await Promise.all(['db','user'].map(claudeUse)),uid=await user?.id?.();

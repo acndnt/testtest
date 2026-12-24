@@ -2,10 +2,14 @@ import UIKit
 import WebKit
 
 /// Hosts the infographic and gives it the iPhone features it needs:
-/// Google Health numbers, the share sheet, and storage on the phone. The page handles the swipe itself.
+/// running the sync shortcut, the share sheet, and storage on the phone. The page handles the swipe itself.
 final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithReply {
     private let store = DayStore()
-    private let health = HealthReader()
+    /// Runs the person's own shortcut, which reads Health and opens this app again with the numbers.
+    private static let shortcut = "shortcuts://x-callback-url/run-shortcut?name=75Tracker"
+        + "&x-success=seventyfivetracker%3A%2F%2Fsync"
+        + "&x-cancel=seventyfivetracker%3A%2F%2Fcancel"
+        + "&x-error=seventyfivetracker%3A%2F%2Ferror"
     private var web: WKWebView!
 
     override func viewDidLoad() {
@@ -28,9 +32,14 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
         }
         NotificationCenter.default.addObserver(
             self, selector: #selector(becameActive), name: .squaresBecameActive, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(numbersArrived), name: .squaresIncoming, object: nil)
     }
 
-    /// Only syncs by itself after the first swipe has worked, and never brings up the Health question.
+    @objc private func numbersArrived() {
+        web?.evaluateJavaScript("window.squaresIncoming && window.squaresIncoming()", completionHandler: nil)
+    }
+
     @objc private func becameActive() {
         web?.evaluateJavaScript("window.squaresResume && window.squaresResume()", completionHandler: nil)
     }
@@ -51,9 +60,12 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 guard let id = body["id"] as? String, let value = body["value"] as? String else { break }
                 try store.save(id: id, value: value)
                 return (true, nil)
-            case "steps":
-                guard let from = body["from"] as? String, let to = body["to"] as? String else { break }
-                return (try await health.readJSON(from: from, to: to, mayAsk: body["ask"] as? Bool ?? false), nil)
+            case "shortcut":
+                guard let url = URL(string: Self.shortcut) else { break }
+                return (await UIApplication.shared.open(url), nil)
+            case "incoming":
+                defer { Incoming.url = nil }
+                return (Incoming.url ?? "", nil)
             case "share":
                 guard let name = body["name"] as? String,
                       let text = body["data"] as? String,

@@ -9,6 +9,10 @@ struct ChallengeSquaresApp: App {
             SquaresScreen()
                 .ignoresSafeArea()
                 .background(Color.black)
+                .onOpenURL { url in
+                    Incoming.url = url.absoluteString
+                    NotificationCenter.default.post(name: .squaresIncoming, object: nil)
+                }
         }
         .onChange(of: phase) { _, now in
             if now == .active {
@@ -18,7 +22,13 @@ struct ChallengeSquaresApp: App {
     }
 }
 
+/// What the shortcut sent back, held until the page has loaded and asks for it.
+@MainActor enum Incoming {
+    static var url: String?
+}
+
 extension Notification.Name {
+    static let squaresIncoming = Notification.Name("squaresIncoming")
     static let squaresBecameActive = Notification.Name("squaresBecameActive")
 }
 

@@ -17,25 +17,47 @@ If the Actions tab shows no **Build IPA**, the `.github` folder didn't upload. C
 
 With a free Apple ID the app stops opening after 7 days. Install the same IPA again over it, and don't delete the app first, because that deletes your saved days.
 
-**Syncing needs Apple Health access in the signature.** The profile that signs the app has to include HealthKit for the app's own bundle ID, which is `com.challengesquares.daily`. In Feather, use a certificate whose profile includes HealthKit, and keep the bundle ID and the app's entitlements unchanged. Other developers report that Sideloadly drops the permission with a free Apple ID. If it's missing, 75Tracker never asks for Health access, isn't listed in the Health app, and says it has no access when you swipe down. Typing your numbers in still works.
+75Tracker has no Apple Health access and never asks for it. Any certificate that can install apps will do.
 
-75Tracker is only listed in the Health app after it has asked for access, so swipe down in pencil mode once after installing. It asks on that first swipe and never when it syncs by itself.
+## Move your days to a different bundle ID
 
-Health can list the app under another app's name. That happens when the signing profile was made for a different app's ID, and every app signed with that profile then shares one entry.
+Signing 75Tracker with another bundle ID installs it as a separate, empty app. To bring your days along:
 
-## Fill in your day from Google Health and Boostcamp
+1. Install this version over the one you have, with the same bundle ID as before.
+2. In pencil mode open the edit button, then **Setup**, choose **Save backup**, and save the file to **Files**.
+3. Install the copy with the new bundle ID, open **Setup** there, choose **Restore backup**, pick the file, and tap the button again to confirm.
+4. Check your days, then delete the old copy.
 
-1. In the Google Health app, open **Connections > Apps and services > Apple Health**, choose **Get started**, and allow steps and nutrition. If you set this up before, check that nutrition is on too.
-2. In Boostcamp's settings, connect **Apple Health** and turn on **Enable syncing** and **Sync workouts**.
-3. In 75Tracker, swipe down in pencil mode and allow everything it asks to read.
+## Sync steps and macros with a shortcut
 
-If macros are missing, open Apple's Health app, tap your picture, then **Apps**, and turn on nutrition for both Google Health and 75Tracker. iPhone doesn't tell an app when reading is turned off, so it only looks like there's no food.
+Swiping down in pencil mode runs a shortcut named **75Tracker**. It reads today's numbers from Apple Health and opens 75Tracker again with them. Build it once in Apple's Shortcuts app:
 
-Steps come only from Google Health. Calories and macros come from Google Health too, unless another food app logged that day more fully. Only one app is used per day, so nothing counts twice. Boostcamp shares that a workout happened, not which muscles it trained, so you still tap Upper or Lower.
+1. Tap **+** and name the shortcut `75Tracker`, exactly like that.
+2. Add **Find Health Samples**. Set **Type** to **Steps** and **Start Date** to **is today**. Add a filter: **Source**, **contains**, `Google`.
+3. Add four more **Find Health Samples** the same way, with these types in this order: **Dietary Energy**, **Protein**, **Carbohydrates**, **Total Fat**. If you log food in another app, put that app's name in **Source** for these four.
+4. Add a **Text** action with these ten lines. On each empty line, insert the matching **Health Samples** variable, then tap it and choose **Value**.
+
+   ```
+   steps:
+
+   calories:
+
+   protein:
+
+   carbs:
+
+   fat:
+
+   ```
+
+5. Add **Stop and Output** and give it the **Text**.
+6. Run it once in Shortcuts and allow it to read each type.
+
+It fills in today only. Calories have to be in kcal or kJ. Numbers you typed stay, except steps.
 
 ## What's inside
 
-- `App/` holds the Swift code: storage, health reading and the share sheet.
+- `App/` holds the Swift code: storage, running the shortcut and the share sheet.
 - `App/Web/index.html` is the interface, with its fonts built in, so it works offline.
 - `project.yml` describes the Xcode project. Inside it the project is still called ChallengeSquares, and the bundle ID is unchanged, so installing over the older app keeps your saved days.
 
