@@ -83,7 +83,7 @@ dialog::backdrop{background:#000a}
 #pre{position:sticky;top:50px;background:var(--sheet);z-index:1;margin:-12px -18px 0;padding:12px 18px 10px}
 .list{display:grid;gap:8px}.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;border-radius:12px;padding:4px 0;min-height:56px}#pane .e{display:block;width:100%;min-height:56px;padding:4px 0;border:0;background:none;color:var(--ink);text-align:left}#pane .e small{display:block;font:14px Lato,sans-serif;color:var(--dim)}#pane .e b{font-size:15px}
 .row.drag{outline:2px solid var(--y)}.row .h{cursor:grab;touch-action:none;font-size:22px;color:var(--dim)}
-.row input[type=range]{width:100%}.row b{font-size:15px}.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--y)}
+.amo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer}.amo b{display:block;font-size:15px}.amo small{font-size:14px}.amo input{width:24px;height:24px;flex:none;accent-color:var(--y)}.row input[type=range]{width:100%}.row b{font-size:15px}.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--y)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:2px dashed var(--line);border-radius:12px;padding:0 14px}
 .sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{border:0;border-radius:12px;padding:0 60px 0 14px;box-shadow:inset 0 0 0 1px var(--line)}.sw span{display:flex}.sw .x{box-shadow:none;background:none;color:var(--dim);padding:0 12px;font-size:16px}.my{display:grid;gap:12px}.nm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nm input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:46px;font-size:16px;color:var(--ink)}
 .q{border:1px solid var(--line);border-radius:6px;padding:0 16px}
@@ -166,7 +166,7 @@ const FONTS=['DM Sans','Lato','Space Grotesk','Anton','Playfair Display'];
 const LOOKS=[['Crimson','#2c131a','#0c0607','#ffffff','#322d2f','#eb758d','#ff0033','#dc143c'],['Dark gym','#24242d','#09090b','#ffffff','#303036','#ebcf75','#ff7300','#ffc400'],['Light','#ffffff','#ececef','#16161a','#d6d6dc','#d1b15e','#ff5a00','#ffb800'],['Midnight','#16264f','#070c1c','#ffffff','#26345c','#75c3eb','#ff006b','#5cc8ff'],['Forest','#1c3a2c','#07130d','#f4fff8','#28483a','#c8eb75','#ff8700','#b6e34a'],['Berry','#4a1638','#160510','#fff3fa','#5b2a4a','#eb75a8','#ff0022','#ff9ac6'],['Mono','#1c1c1c','#000000','#ffffff','#2e2e2e','#9a9a9a','#ffffff','#9a9a9a']];
 const CK=['top','bottom','ink','empty','hit','beyond'],lookOf=l=>Object.fromEntries(CK.map((k,i)=>[k,l[i+1]]));
 const THEME={...lookOf(LOOKS[0]),font:'DM Sans',round:20,gap:13,align:'left',format:'story',cols:0};
-const DEF={name:'',handle:'',days:75,start:'',hitL:'Achieved',beyL:'Exceeded',v:14,nums:'day',caps:['wake'],tiles:TWELVE(),blocks:Object.keys(BLK).map(k=>({k,on:true,s:100})),theme:THEME};
+const DEF={name:'',handle:'',days:75,start:'',hitL:'Achieved',beyL:'Exceeded',v:14,nums:'day',caps:['wake'],amoled:false,tiles:TWELVE(),blocks:Object.keys(BLK).map(k=>({k,on:true,s:100})),theme:THEME};
 const SPLIT={upper:'Upper',lower:'Lower',rest:'Rest'},NEXT={upper:'lower',lower:'rest'},
 // Icons: Material Symbols Rounded, Copyright Google, Apache License 2.0. https://fonts.google.com/icons
 // The moon and the flame are traced from the owner's Google Health screenshot.
@@ -372,7 +372,10 @@ function line1(c,note,x,y,w,z){let n=note,k;c.font=NOTE(z);const wide=()=>c.meas
 function note2(c,n,x,y,w,z,f){while(capW(n,z)*.62>w&&n.length>1)n=n.replace(/\u2026$/,'').slice(0,-1).trimEnd()+'\u2026';drawOf(c,sc('note',n,x,y,w,z,f,{a:'middle'}),0,0,1)}
 const NOTE=z=>`italic 400 ${40*z}px Lato, sans-serif`;
 const dayOf=()=>sel;
-function paint(cv){
+// AMOLED mode draws the picture on pure black. The theme's colors stay, and a light theme's dark text turns white.
+const onBlack=t=>({...t,top:'#000000',bottom:'#000000',...(lum(t.ink)<.4?{ink:'#ffffff'}:{}),...(lum(t.bottom)>.5?{empty:'#2e2e33'}:{})});
+function paint(cv){if(!S.amoled)return draw(cv);const was=S;S={...S,theme:onBlack(S.theme)};try{draw(cv)}finally{S=was}}
+function draw(cv){
  const t=S.theme,HH=FMT[t.format][0],W=1080,tall=HH>1500,X0=tall?130:120,IW=W-2*X0;if(cv.height!=HH)cv.height=HH;
  const c=cv.getContext('2d'),T=TT(),n=S.days,mid=t.align=='center',tx=mid?W/2:X0,F=t.font;
  const g=c.createLinearGradient(0,0,0,HH);g.addColorStop(0,t.top);g.addColorStop(1,t.bottom);c.fillStyle=g;c.fillRect(0,0,W,HH);
@@ -545,10 +548,10 @@ function pane(){
  if(tab=='layout')P.replaceChildren(sorter(S.blocks,(b,i)=>{const s=field('ls-'+b.k,'','range',b.s,v=>{put({blocks:S.blocks.map(x=>x.k==b.k?{...x,s:v}:x)});show()},{min:50,max:150,step:5}).lastChild,c=el('input',{type:'checkbox',checked:b.on,id:'lo-'+b.k});s.setAttribute('aria-label',BLK[b.k]+' size');c.setAttribute('aria-label','Show '+BLK[b.k]);c.onchange=()=>{put({blocks:S.blocks.map(x=>x.k==b.k?{...x,on:c.checked}:x)});show()};return[el('div',{},el('b',{textContent:BLK[b.k]}),s),c]},l=>{put({blocks:l});buildTiles();show();pane()}),
   el('div',{className:'f'},field('l-nums','Numbers on the infographic','',S.nums,v=>{put({nums:v});show()},{opts:{day:'The day you have open',avg:'Averages and totals so far'},wide:1}),field('l-format','Picture shape','',t.format,v=>theme({format:v}),{opts:Object.fromEntries(Object.entries(FMT).map(([k,v])=>[k,v[1]]))}),field('l-align','Alignment','',t.align,v=>theme({align:v}),{opts:{left:'Left',center:'Center'}}),field('l-cols','Squares per row (0 is automatic)','number',t.cols,v=>theme({cols:v}),{int:1,hi:60,wide:1,err:'Use a whole number from 0 to 60'})),
   resetB(()=>{const{format,align,cols}=THEME;S={...S,blocks:DEF.blocks.map(b=>({...b})),nums:DEF.nums,theme:{...S.theme,format,align,cols}}}));
- if(tab=='theme')P.replaceChildren(wheel(),el('div',{className:'sw'},...LOOKS.map(l=>swatch(l[0],l[1],l[3],l[7],l[6],()=>{tint(l[7],lookOf(l));put({});buildTiles();pane();show()}))),mine(),
+ if(tab=='theme')P.replaceChildren(wheel(),el('div',{className:'sw'},...LOOKS.map(l=>swatch(l[0],l[1],l[3],l[7],l[6],()=>{tint(l[7],lookOf(l));put({});buildTiles();pane();show()}))),mine(),amoled(),
   el('div',{className:'f'},...[['top','Background top'],['bottom','Background bottom'],['hit',S.hitL],['beyond',S.beyL],['empty','Empty squares'],['ink','Text']].map(([k,l])=>field('c-'+k,l,'color',t[k],v=>theme({[k]:v}))),
    field('c-font','Font','',t.font,v=>{theme({font:v});document.fonts.load(font(700,40,v)).then(show,()=>{})},{opts:Object.fromEntries(FONTS.map(f=>[f,f]))}),
-   field('c-round','Square roundness','range',t.round,v=>theme({round:v}),{min:0,max:50}),field('c-gap','Space between squares','range',t.gap,v=>theme({gap:v}),{min:3,max:45})),capsBox(),resetB(()=>{plain();S={...S,caps:DEF.caps}}));
+   field('c-round','Square roundness','range',t.round,v=>theme({round:v}),{min:0,max:50}),field('c-gap','Space between squares','range',t.gap,v=>theme({gap:v}),{min:3,max:45})),capsBox(),resetB(()=>{plain();S={...S,caps:DEF.caps,amoled:DEF.amoled}}));
  if(tab=='setup')P.replaceChildren(el('div',{className:'f'},field('g-name','Title','text',S.name,v=>{put({name:v});show()},{wide:1,ph:fmt(S.days)+' day challenge'}),
   field('g-days','Number of days','number',S.days,v=>{put({days:v});re();pane()},{int:1,lo:1,hi:MAXD,err:'Use a whole number from 1 to 9,999'}),field('g-start','First day','date',start(),v=>{if(!v||v>today()){toast('Pick today or an earlier day');return false}put({start:v});re()}),
   field('g-hitL','Label for a day you achieved','text',S.hitL,v=>{put({hitL:v});show()},{need:1}),field('g-beyL','Label for a day you exceeded','text',S.beyL,v=>{put({beyL:v});show()},{need:1}),field('g-handle','Your handle','text',S.handle,v=>{put({handle:v});show()},{wide:1,ph:'@yourname'})),
@@ -558,6 +561,7 @@ function pane(){
 const resetB=f=>el('button',{className:'q rs',textContent:'Reset to default',onclick:()=>{const was=S,again=()=>{put({});buildTiles();re();pane()};f();again();const b=$('pane').querySelector('.rs');b.textContent='Undo reset';b.onclick=()=>{const{view,start}=S;S={...was,view,start};again()}}});
 // A theme is shown as one filled chip: its background, main color and exceeded color.
 const swatch=(name,top,ink,main,bey,onclick)=>{const b=el('button',{textContent:name,onclick});b.style.cssText=`color:${ink};background:linear-gradient(90deg,${top} calc(100% - 48px),${main} calc(100% - 48px) calc(100% - 24px),${bey} calc(100% - 24px))`;return b};
+function amoled(){const c=el('input',{type:'checkbox',checked:!!S.amoled,id:'c-amo'});c.onchange=()=>{put({amoled:c.checked});show()};return el('label',{className:'amo'},el('span',{},el('b',{textContent:'AMOLED mode'}),el('small',{className:'dim',textContent:'Pure black background in the picture'})),c)}
 // One button per text, shown in the style it has now.
 function capsBox(){const T=[['date','Date'],['wake','Wake up'],...live().filter(t=>t.id!='kcal').map(t=>[t.id,t.name]),['legend','Color key'],['note','Comment'],...(S.handle?[['handle','Handle']]:[])],box=el('div',{id:'capS'});box.setAttribute('role','group');box.setAttribute('aria-label','Text in small caps');
  for(const[id,n]of T){const b=el('button',{textContent:n}),set=()=>{b.className=small(id)?'cp':'';b.setAttribute('aria-pressed',small(id))};set();b.onclick=()=>{put({caps:small(id)?S.caps.filter(x=>x!=id):[...S.caps,id]});set();buildTiles();show()};box.append(b)}
