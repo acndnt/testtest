@@ -30,7 +30,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
             self, selector: #selector(becameActive), name: .squaresBecameActive, object: nil)
     }
 
-    /// Only syncs by itself after the first swipe has worked, so the Health question never appears unprompted.
+    /// Only syncs by itself after the first swipe has worked, and never brings up the Health question.
     @objc private func becameActive() {
         web?.evaluateJavaScript("window.squaresResume && window.squaresResume()", completionHandler: nil)
     }
@@ -53,7 +53,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 return (true, nil)
             case "steps":
                 guard let from = body["from"] as? String, let to = body["to"] as? String else { break }
-                return (try await health.readJSON(from: from, to: to), nil)
+                return (try await health.readJSON(from: from, to: to, mayAsk: body["ask"] as? Bool ?? false), nil)
             case "share":
                 guard let name = body["name"] as? String,
                       let text = body["data"] as? String,

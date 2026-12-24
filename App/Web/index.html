@@ -679,7 +679,7 @@ const whole=t=>{t=t.trim();return/^[\d.,\s]{1,9}$/.test(t)?+t.replace(/\D/g,''):
 function setSteps(v){edit(d=>{d.steps=v});toast(fmt(v)+' steps added')}
 // Only Google Health's own entries come in. A number you typed stays, except that a swipe refreshes the open day's steps.
 const FOOD=['kcal','protein','carbs','fat'],SYNCS=['steps',...FOOD,'workout'];
-async function phoneSync(quiet){try{const a=start(),r=JSON.parse(await ask('steps',{from:a,to:iso(at(a,last()))})),ids=new Set(live().map(t=>t.id)),kept=[];let n=0;
+async function phoneSync(quiet){try{const a=start(),r=JSON.parse(await ask('steps',{from:a,to:iso(at(a,last())),ask:!quiet})),ids=new Set(live().map(t=>t.id)),kept=[];let n=0;
   const by={};for(const[k,v]of Object.entries(r.days||{}))(by[k]??={}).steps=v;for(const[k,o]of Object.entries(r.food||{}))Object.assign(by[k]??={},o);
   for(const[k,o]of Object.entries(by)){const d=D[k]||{},was={...(d.synced!=null?{steps:d.synced}:{}),...d.auto};
    const auto={...was},next={...d};delete next.synced;

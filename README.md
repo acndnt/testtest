@@ -19,7 +19,9 @@ With a free Apple ID the app stops opening after 7 days. Install the same IPA ag
 
 **Syncing needs Apple Health access in the signature.** The profile that signs the app has to include HealthKit for the app's own bundle ID, which is `com.challengesquares.daily`. In Feather, use a certificate whose profile includes HealthKit, and keep the bundle ID and the app's entitlements unchanged. Other developers report that Sideloadly drops the permission with a free Apple ID. If it's missing, 75Tracker never asks for Health access, isn't listed in the Health app, and says it has no access when you swipe down. Typing your numbers in still works.
 
-75Tracker is only listed in the Health app after it has asked for access, so swipe down in pencil mode once after installing.
+75Tracker is only listed in the Health app after it has asked for access, so swipe down in pencil mode once after installing. It asks on that first swipe and never when it syncs by itself.
+
+Health can list the app under another app's name. That happens when the signing profile was made for a different app's ID, and every app signed with that profile then shares one entry.
 
 ## Fill in your day from Google Health and Boostcamp
 

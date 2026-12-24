@@ -20,6 +20,7 @@ final class HealthReader {
         /// The app each day's food came from.
         let foodFrom: [String: String]
         let lifts: [String]
+        var isEmpty: Bool { !google && days.isEmpty && food.isEmpty && lifts.isEmpty }
 
         private enum CodingKeys: String, CodingKey { case source, google, days, food, foodFrom, lifts }
     }
@@ -41,28 +42,49 @@ final class HealthReader {
         return f
     }()
 
-    func readJSON(from: String, to: String) async throws -> String {
+    /// Remembers across launches that the Health question has been shown, because iPhone can keep offering it.
+    private let askedKey = "askedForHealth"
+    private var askedThisLaunch = false
+
+    /// `mayAsk` is true only when someone swiped down. Syncing by itself never brings up the Health question.
+    func readJSON(from: String, to: String, mayAsk: Bool) async throws -> String {
         guard let first = dayName.date(from: from), let last = dayName.date(from: to),
               let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: last)) else {
             throw SyncError("Those dates couldn't be read")
         }
         do {
-            let answer = try await read(start: calendar.startOfDay(for: first), end: end)
+            let answer = try await read(start: calendar.startOfDay(for: first), end: end, mayAsk: mayAsk)
             return String(decoding: try JSONEncoder().encode(answer), as: UTF8.self)
         } catch let error as HKError where error.code == .errorDatabaseInaccessible {
             throw SyncError("Unlock your iPhone and swipe down again")
         }
     }
 
-    private func read(start: Date, end: Date) async throws -> Answer {
+    private var types: Set<HKObjectType> {
+        Set(foods.map { $0.type as HKObjectType } + [steps, HKObjectType.workoutType()])
+    }
+
+    /// Asks on the first swipe. After that it only asks again if nothing at all can be read and iPhone says it's still undecided,
+    /// and then once per launch at most.
+    private func read(start: Date, end: Date, mayAsk: Bool) async throws -> Answer {
         guard HKHealthStore.isHealthDataAvailable() else {
             throw SyncError("Health data isn't available on this device")
         }
-        let workouts = HKObjectType.workoutType()
-        var types: Set<HKObjectType> = [steps, workouts]
-        for food in foods { types.insert(food.type) }
-        try await health.requestAuthorization(toShare: [], read: types)
+        if mayAsk, !UserDefaults.standard.bool(forKey: askedKey) { try await ask() }
+        let answer = try await collect(start: start, end: end)
+        guard mayAsk, !askedThisLaunch, answer.isEmpty,
+              try await health.statusForAuthorizationRequest(toShare: [], read: types) == .shouldRequest else { return answer }
+        try await ask()
+        return try await collect(start: start, end: end)
+    }
 
+    private func ask() async throws {
+        askedThisLaunch = true
+        try await health.requestAuthorization(toShare: [], read: types)
+        UserDefaults.standard.set(true, forKey: askedKey)
+    }
+
+    private func collect(start: Date, end: Date) async throws -> Answer {
         var google = false
         var days: [String: Int] = [:]
         if let shared = try await googleOnly(steps) {
@@ -112,7 +134,7 @@ final class HealthReader {
             for source in try await sources(food.type, where: { _, _ in true }) {
                 let id = source.bundleIdentifier
                 var app = apps[id] ?? Meals(
-                    id: id, name: source.name, google: isGoogle(id.lowercased(), source.name.lowercased()))
+                    id: id, name: source == HKSource.default() ? "your food app" : source.name, google: isGoogle(id.lowercased(), source.name.lowercased()))
                 let totals = try await dailyTotals(food.type, unit: food.unit, sources: [source], start: start, end: end)
                 for (day, total) in totals where total > 0 { app.days[day, default: [:]][food.name] = total }
                 apps[id] = app
@@ -121,10 +143,17 @@ final class HealthReader {
         return Array(apps.values)
     }
 
+    /// A kind of data nobody has decided on yet counts as empty, so the rest still syncs.
+    private static func isUndecided(_ error: any Error) -> Bool {
+        (error as? HKError)?.code == .errorAuthorizationNotDetermined
+    }
+
     private func sources(_ type: HKSampleType, where matches: @escaping (String, String) -> Bool) async throws -> Set<HKSource> {
         try await withCheckedThrowingContinuation { done in
             health.execute(HKSourceQuery(sampleType: type, samplePredicate: nil) { _, found, error in
-                if let error { return done.resume(throwing: error) }
+                if let error {
+                    return Self.isUndecided(error) ? done.resume(returning: []) : done.resume(throwing: error)
+                }
                 done.resume(returning: (found ?? []).filter { matches($0.bundleIdentifier.lowercased(), $0.name.lowercased()) })
             })
         }
@@ -146,7 +175,9 @@ final class HealthReader {
                 quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum,
                 anchorDate: start, intervalComponents: DateComponents(day: 1))
             query.initialResultsHandler = { [dayName] _, result, error in
-                if let error { return done.resume(throwing: error) }
+                if let error {
+                    return Self.isUndecided(error) ? done.resume(returning: [:]) : done.resume(throwing: error)
+                }
                 var days: [String: Int] = [:]
                 for day in result?.statistics() ?? [] {
                     if let sum = day.sumQuantity() {
