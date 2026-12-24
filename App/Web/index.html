@@ -696,7 +696,7 @@ async function phoneSync(quiet){try{const a=start(),r=JSON.parse(await ask('step
   const got1=!stepped&&!ate?'':stepped&&ate&&from!=r.source?`${stepped} from ${r.source} and your ${food} from ${from}.`:`${[stepped,ate&&'your '+food].filter(Boolean).join(' and ')} from ${stepped?r.source:from}.`;
   if(r.google===false&&!ate)toast('Google Health isn\u2019t sharing with this iPhone yet. In Google Health, open Connections > Apps and services > Apple Health and turn on sharing.'+(lift?' '+tip.at(-1):''),9000);
   else toast([got1?got1[0].toUpperCase()+got1.slice(1):n?'Synced from '+r.source+'.':kept.length?'':'Nothing new from '+r.source+' for this day.',...tip].filter(Boolean).join(' '),tip.length?9000:3500)
- }catch(e){if(!quiet)toast(String(e?.message||e||"Google Health couldn't be read"),6000)}}
+ }catch(e){const m=String(e?.message||e||"Google Health couldn't be read"),none=/entitlement/i.test(m);if(!quiet)toast(none?'This install has no access to Apple Health, so nothing can sync. The permission was lost when the app was signed for your iPhone. You can still type your numbers in.':m,none?12000:6000)}}
 let seen=today();window.squaresResume=()=>{if(!ready)return;if(seen!=today()){seen=today();go(last())}if(app&&S.sync&&live().some(t=>SYNCS.includes(t.id)))phoneSync(true)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app)window.squaresResume()});
 async function sync(){if(!ready)return;if(later())go(last());if(app&&live().some(t=>SYNCS.includes(t.id))){document.activeElement?.blur?.();return phoneSync()}if(!live().some(t=>t.id=='steps'))return toast('Add the Steps field first');let v=0;try{v=whole(await navigator.clipboard.readText())}catch{}

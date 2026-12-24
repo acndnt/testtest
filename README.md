@@ -17,11 +17,15 @@ If the Actions tab shows no **Build IPA**, the `.github` folder didn't upload. C
 
 With a free Apple ID the app stops opening after 7 days. Install the same IPA again over it, and don't delete the app first, because that deletes your saved days.
 
+**Syncing needs Apple Health access in the signature.** The profile that signs the app has to include HealthKit for the app's own bundle ID, which is `com.challengesquares.daily`. In Feather, use a certificate whose profile includes HealthKit, and keep the bundle ID and the app's entitlements unchanged. Other developers report that Sideloadly drops the permission with a free Apple ID. If it's missing, 75Tracker never asks for Health access, isn't listed in the Health app, and says it has no access when you swipe down. Typing your numbers in still works.
+
+75Tracker is only listed in the Health app after it has asked for access, so swipe down in pencil mode once after installing.
+
 ## Fill in your day from Google Health and Boostcamp
 
 1. In the Google Health app, open **Connections > Apps and services > Apple Health**, choose **Get started**, and allow steps and nutrition. If you set this up before, check that nutrition is on too.
 2. In Boostcamp's settings, connect **Apple Health** and turn on **Enable syncing** and **Sync workouts**.
-3. In 75Tracker, swipe down and allow everything it asks to read.
+3. In 75Tracker, swipe down in pencil mode and allow everything it asks to read.
 
 If macros are missing, open Apple's Health app, tap your picture, then **Apps**, and turn on nutrition for both Google Health and 75Tracker. iPhone doesn't tell an app when reading is turned off, so it only looks like there's no food.
 
