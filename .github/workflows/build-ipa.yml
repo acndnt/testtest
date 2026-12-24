@@ -1,0 +1,31 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the IPA
+        run: |
+          # Works whether the files are at the top of the repository or inside a folder.
+          spec=$(find . -name project.yml -not -path './.git/*' | head -n 1)
+          if [ -z "$spec" ]; then echo "::error::project.yml isn't in this repository. Upload everything from the unzipped folder."; exit 1; fi
+          cd "$(dirname "$spec")"
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild build -project ChallengeSquares.xcodeproj -target ChallengeSquares -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO
+          mkdir Payload
+          cp -R build/Release-iphoneos/ChallengeSquares.app Payload/
+          # Lists the Apple Health permission in the app, so the installer can ask Apple for it when it signs.
+          codesign --force --sign - --entitlements App/ChallengeSquares.entitlements Payload/ChallengeSquares.app
+          zip -qry "$GITHUB_WORKSPACE/ChallengeSquares.ipa" Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ChallengeSquares-ipa
+          path: ChallengeSquares.ipa
+          if-no-files-found: error
