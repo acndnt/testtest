@@ -19,11 +19,13 @@ With a free Apple ID the app stops opening after 7 days. Install the same IPA ag
 
 ## Fill in your day from Google Health and Boostcamp
 
-1. In the Google Health app, open **Connections > Apps and services > Apple Health**, choose **Get started**, and allow steps and nutrition.
+1. In the Google Health app, open **Connections > Apps and services > Apple Health**, choose **Get started**, and allow steps and nutrition. If you set this up before, check that nutrition is on too.
 2. In Boostcamp's settings, connect **Apple Health** and turn on **Enable syncing** and **Sync workouts**.
 3. In 75Tracker, swipe down and allow everything it asks to read.
 
-75Tracker takes steps, calories and macros only from Google Health's entries. Boostcamp shares that a workout happened, not which muscles it trained, so you still tap Upper or Lower.
+If macros are missing, open Apple's Health app, tap your picture, then **Apps**, and turn on nutrition for both Google Health and 75Tracker. iPhone doesn't tell an app when reading is turned off, so it only looks like there's no food.
+
+Steps come only from Google Health. Calories and macros come from Google Health too, unless another food app logged that day more fully. Only one app is used per day, so nothing counts twice. Boostcamp shares that a workout happened, not which muscles it trained, so you still tap Upper or Lower.
 
 ## What's inside
 

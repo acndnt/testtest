@@ -7,7 +7,9 @@ struct SyncError: LocalizedError {
 }
 
 /// Reads what Google Health shares with this iPhone (steps, calories and macros), and which days have a Boostcamp workout.
-/// iPhone apps share health data through Apple's Health store. Entries from any other app or from the iPhone itself are left out.
+/// iPhone apps share health data through Apple's Health store. Steps come only from Google Health.
+/// Food comes from Google Health too, unless another app logged it more fully that day: Google Health can show food it read from
+/// Apple Health, and that food stays under the name of the app that logged it.
 final class HealthReader {
     private struct Answer: Encodable {
         let source = "Google Health"
@@ -15,9 +17,11 @@ final class HealthReader {
         let google: Bool
         let days: [String: Int]
         let food: [String: [String: Int]]
+        /// The app each day's food came from.
+        let foodFrom: [String: String]
         let lifts: [String]
 
-        private enum CodingKeys: String, CodingKey { case source, google, days, food, lifts }
+        private enum CodingKeys: String, CodingKey { case source, google, days, food, foodFrom, lifts }
     }
 
     private let health = HKHealthStore()
@@ -65,22 +69,56 @@ final class HealthReader {
             google = true
             days = try await dailyTotals(steps, unit: .count(), sources: shared, start: start, end: end)
         }
+        let meals = try await mealsByApp(start: start, end: end)
+        if meals.contains(where: \.google) { google = true }
         var eaten: [String: [String: Int]] = [:]
-        for food in foods {
-            guard let shared = try await googleOnly(food.type) else { continue }
-            google = true
-            let totals = try await dailyTotals(food.type, unit: food.unit, sources: shared, start: start, end: end)
-            for (day, total) in totals { eaten[day, default: [:]][food.name] = total }
+        var foodFrom: [String: String] = [:]
+        for day in Set(meals.flatMap { $0.days.keys }) {
+            // One app per day, so food that two apps share is never counted twice. Google Health wins a tie.
+            let best = meals.max { a, b in
+                let (x, y) = (a.days[day]?.count ?? 0, b.days[day]?.count ?? 0)
+                if x != y { return x < y }
+                if a.google != b.google { return b.google }
+                return a.id > b.id
+            }
+            guard let best, let food = best.days[day] else { continue }
+            eaten[day] = food
+            foodFrom[day] = best.google ? "Google Health" : best.name
         }
         let lifts = try await boostcampDays(start: start, end: end)
-        return Answer(google: google, days: days, food: eaten, lifts: lifts)
+        return Answer(google: google, days: days, food: eaten, foodFrom: foodFrom, lifts: lifts)
     }
 
     private func googleOnly(_ type: HKSampleType) async throws -> Set<HKSource>? {
-        let found = try await sources(type) { id, name in
-            id.contains("fitbit") || name.contains("fitbit") || name.contains("google health")
-        }
+        let found = try await sources(type, where: isGoogle)
         return found.isEmpty ? nil : found
+    }
+
+    private func isGoogle(_ id: String, _ name: String) -> Bool {
+        id.contains("fitbit") || name.contains("fitbit") || name.contains("google health")
+    }
+
+    private struct Meals {
+        let id: String
+        let name: String
+        let google: Bool
+        var days: [String: [String: Int]] = [:]
+    }
+
+    /// Daily calories and macros, kept apart by the app that logged them.
+    private func mealsByApp(start: Date, end: Date) async throws -> [Meals] {
+        var apps: [String: Meals] = [:]
+        for food in foods {
+            for source in try await sources(food.type, where: { _, _ in true }) {
+                let id = source.bundleIdentifier
+                var app = apps[id] ?? Meals(
+                    id: id, name: source.name, google: isGoogle(id.lowercased(), source.name.lowercased()))
+                let totals = try await dailyTotals(food.type, unit: food.unit, sources: [source], start: start, end: end)
+                for (day, total) in totals where total > 0 { app.days[day, default: [:]][food.name] = total }
+                apps[id] = app
+            }
+        }
+        return Array(apps.values)
     }
 
     private func sources(_ type: HKSampleType, where matches: @escaping (String, String) -> Bool) async throws -> Set<HKSource> {

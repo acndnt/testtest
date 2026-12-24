@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.2"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.3"
+    CURRENT_PROJECT_VERSION: "4"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -34,7 +34,7 @@ targets:
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        NSHealthShareUsageDescription: 75Tracker reads the steps, calories and macros that Google Health shares, and the workouts Boostcamp shares, to fill in your day.
+        NSHealthShareUsageDescription: 75Tracker reads the steps, calories and macros that Google Health and your food app share, and the workouts Boostcamp shares, to fill in your day.
         NSPhotoLibraryAddUsageDescription: 75Tracker saves your infographic to Photos when you choose Save Image.
     entitlements:
       path: App/ChallengeSquares.entitlements

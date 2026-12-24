@@ -641,18 +641,23 @@ const whole=t=>{t=t.trim();return/^[\d.,\s]{1,9}$/.test(t)?+t.replace(/\D/g,''):
 function setSteps(v){edit(d=>{d.steps=v});toast(fmt(v)+' steps added')}
 // Only Google Health's own entries come in. A number you typed stays, except that a swipe refreshes the open day's steps.
 const FOOD=['kcal','protein','carbs','fat'],SYNCS=['steps',...FOOD,'workout'];
-async function phoneSync(quiet){try{const a=start(),r=JSON.parse(await ask('steps',{from:a,to:iso(at(a,last()))})),ids=new Set(live().map(t=>t.id));let n=0;
+async function phoneSync(quiet){try{const a=start(),r=JSON.parse(await ask('steps',{from:a,to:iso(at(a,last()))})),ids=new Set(live().map(t=>t.id)),kept=[];let n=0;
   const by={};for(const[k,v]of Object.entries(r.days||{}))(by[k]??={}).steps=v;for(const[k,o]of Object.entries(r.food||{}))Object.assign(by[k]??={},o);
   for(const[k,o]of Object.entries(by)){const d=D[k]||{},was={...(d.synced!=null?{steps:d.synced}:{}),...d.auto};
    const auto={...was},next={...d};delete next.synced;
-   for(const[f,v]of Object.entries(o)){if(!ids.has(f)||!(v>0))continue;const typed=typeof d[f]=='number'&&d[f]!==was[f]&&!(f=='kcal'&&d.kcal===d.sum)&&!(f=='steps'&&k==sel&&!quiet);auto[f]=v;if(typed)continue;n++;next[f]=v;if(f=='kcal')delete next.sum}
+   for(const[f,v]of Object.entries(o)){if(!ids.has(f)||!(v>0))continue;const typed=d[f]>0&&d[f]!==was[f]&&!(f=='kcal'&&d.kcal===d.sum)&&!(f=='steps'&&k==sel&&!quiet);auto[f]=v;if(typed){if(k==sel&&d[f]!==v)kept.push(f);continue}n++;next[f]=v;if(f=='kcal')delete next.sum}
    next.auto=auto;if(FOOD.some(f=>auto[f]!==was[f]||next[f]!==d[f]))tally(next);if(['steps',...FOOD].every(f=>next[f]===d[f]&&auto[f]===was[f]))continue;
    D={...D,[k]:next};store.save('d-'+k,()=>D[k])}
   const w=live().find(t=>t.id=='workout'),lift=w&&(r.lifts||[]).includes(sel)&&!(D[sel]||{}).workout;
   if((n||r.lifts?.length)&&(!S.start||!S.sync))put({start:a,sync:true});show();if(quiet)return;
-  const got=by[sel]||{},parts=[got.steps>0&&ids.has('steps')&&fmt(got.steps)+' steps',FOOD.some(f=>got[f]>0&&ids.has(f))&&'your food'].filter(Boolean),tail=lift?(w.rule=='split'?' Boostcamp workout found, so tap Upper or Lower.':' Boostcamp workout found, so tick it off.'):'';
-  if(r.google===false)toast('Google Health isn\u2019t sharing with this iPhone yet. In Google Health, open Connections > Apps and services > Apple Health and turn on sharing.'+tail,9000);
-  else toast((parts.length?parts.join(' and ')+' from '+r.source+'.':n?'Synced from '+r.source+'.':'Nothing new from '+r.source+' for this day.')+tail,tail?6000:3500)
+  const got=by[sel]||{},has=f=>got[f]>0&&ids.has(f),from=(r.foodFrom||{})[sel]||r.source,macros=FOOD.slice(1).filter(f=>ids.has(f)),food=macros.some(has)?'macros':has('kcal')?'calories':'',
+   ate=food&&!FOOD.every(f=>!has(f)||kept.includes(f)),stepped=has('steps')&&fmt(got.steps)+' steps',tip=[];
+  if(kept.length)tip.push('Kept the '+(kept.every(f=>f=='kcal')?'calories':'macros')+' you typed. Clear them and swipe down again to use the synced ones.');
+  else if(macros.length&&!macros.some(has))tip.push('No macros reached 75Tracker for this day. In the Health app, tap your picture, then Apps, and turn on nutrition for both Google Health and 75Tracker.');
+  if(lift)tip.push(w.rule=='split'?'Boostcamp workout found, so tap Upper or Lower.':'Boostcamp workout found, so tick it off.');
+  const got1=!stepped&&!ate?'':stepped&&ate&&from!=r.source?`${stepped} from ${r.source} and your ${food} from ${from}.`:`${[stepped,ate&&'your '+food].filter(Boolean).join(' and ')} from ${stepped?r.source:from}.`;
+  if(r.google===false&&!ate)toast('Google Health isn\u2019t sharing with this iPhone yet. In Google Health, open Connections > Apps and services > Apple Health and turn on sharing.'+(lift?' '+tip.at(-1):''),9000);
+  else toast([got1?got1[0].toUpperCase()+got1.slice(1):n?'Synced from '+r.source+'.':kept.length?'':'Nothing new from '+r.source+' for this day.',...tip].filter(Boolean).join(' '),tip.length?9000:3500)
  }catch(e){if(!quiet)toast(String(e?.message||e||"Google Health couldn't be read"),6000)}}
 let seen=today();window.squaresResume=()=>{if(!ready)return;if(seen!=today()){seen=today();go(last())}if(app&&S.sync&&live().some(t=>SYNCS.includes(t.id)))phoneSync(true)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app)window.squaresResume()});
