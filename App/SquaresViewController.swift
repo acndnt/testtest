@@ -2,10 +2,10 @@ import UIKit
 import WebKit
 
 /// Hosts the infographic and gives it the iPhone features it needs:
-/// step counts, the share sheet, and storage on the phone. The page handles the swipe itself.
+/// Google Health numbers, the share sheet, and storage on the phone. The page handles the swipe itself.
 final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithReply {
     private let store = DayStore()
-    private let steps = StepReader()
+    private let health = HealthReader()
     private var web: WKWebView!
 
     override func viewDidLoad() {
@@ -53,7 +53,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 return (true, nil)
             case "steps":
                 guard let from = body["from"] as? String, let to = body["to"] as? String else { break }
-                return (try await steps.readJSON(from: from, to: to), nil)
+                return (try await health.readJSON(from: from, to: to), nil)
             case "share":
                 guard let name = body["name"] as? String,
                       let text = body["data"] as? String,

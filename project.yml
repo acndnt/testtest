@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "3"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -26,16 +26,16 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Squares
+        CFBundleDisplayName: "75Tracker"
+        CFBundleName: "75Tracker"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        NSHealthShareUsageDescription: Challenge Squares reads your steps, including the ones Google Health adds, to fill in your steps ring.
-        NSMotionUsageDescription: Challenge Squares counts steps from this iPhone when Apple Health isn't available.
-        NSPhotoLibraryAddUsageDescription: Challenge Squares saves your infographic to Photos when you choose Save Image.
+        NSHealthShareUsageDescription: 75Tracker reads the steps, calories and macros that Google Health shares, and the workouts Boostcamp shares, to fill in your day.
+        NSPhotoLibraryAddUsageDescription: 75Tracker saves your infographic to Photos when you choose Save Image.
     entitlements:
       path: App/ChallengeSquares.entitlements
       properties:
