@@ -41,10 +41,15 @@ Open the cogwheel, then **Setup**, and turn on **Endless days**. The day count r
 
 ## Analytics
 
-Tap the bar chart at the top left. **This run**, **Month**, **30 days** and **All time** choose the days it covers. It shows the share of days achieved, your highest streaks with their dates, how often each task was met, a graph for each task, your weekdays, and your squares by month. Tap a task to see its graph, tap a bar to read it, and tap a square to open that day.
+Tap the bar chart at the top right, next to the book. It opens as its own page. The arrow at the top left, or a swipe in from the left edge, goes back. Each tab shows something different:
+
+- **Overview** is this run: the share of days achieved, this week day by day, and your longest streaks with their dates.
+- **Tasks** compares every task on one web, then lists how often each was met with its last 14 days. Tap a task to see its trend.
+- **Trends** is one curve over time, for all tasks or the one you pick, with your weekdays below it. Slide along the curve to read it.
+- **History** covers every run: months side by side, your squares by month and your records. Tap a square to open that day.
 
 - Today counts once it's achieved, so an unfinished day never lowers a percentage. Frozen days are left out.
-- **All time** also covers the runs you ended with **Start over**.
+- **Trends** and **History** also cover the runs you ended with **Start over**.
 - Past days are judged with the tiles and goals you have now, the same way as the squares.
 
 ## Streak freezes
@@ -61,7 +66,11 @@ A missed day that isn't frozen ends the run, and the day after it becomes day 1.
 
 ## Calories by the week
 
-A day only needs its calories and macros logged. The dashed line on the curve is the average so far, Monday to Sunday, counting only logged days in this run. Whatever the earlier days left over or went past is spread across the days still to come, so today's calorie number and the macro goals move with it. Once Sunday is over the week is judged: an average outside the limits on the curve fails the challenge, and the app asks before it starts over.
+A day only needs its calories and macros logged. The dashed line on the curve is the average so far, Monday to Sunday, counting only logged days in this run. The calorie goal, its limits and the macro goals never move by themselves. To change one, tap the goal next to the number, or open the cogwheel and pick the tile under **Tiles**. The limits sit 10% below and above the calorie goal.
+
+When the week is running light or heavy, a small note under the macros says what today would need to even it out. It's only a note and changes nothing. Tap its X to hide it for the day. If ending today on what you've eaten so far would put the week past saving, a second line says so. The week's average is written out under the calories.
+
+Typing a macro changes the day's calories with it: 4 a gram for protein and carbs, 9 for fat. Calories you type yourself, or that come from the shortcut, stay exactly as they are when you change a macro. Clear them to have them follow the macros again. The most a day can hold is 10,000 kcal, or twice your goal if that's more. Anything above that isn't saved, and the note says why. Once Sunday is over the week is judged: an average outside the limits on the curve fails the challenge, and the app asks before it starts over.
 
 ## Move your days to a different bundle ID
 
@@ -106,7 +115,7 @@ Swiping down in pencil mode runs a shortcut named **75Tracker**. It reads the op
 2. In all five **Find Health Samples**, change **Start Date** from **is today** to **is on**, tap the date and pick **Dates**.
 3. At the top of the **Text**, add a line that says `day:` and a line under it with **Shortcut Input**.
 
-It fills in the day that's open. A shortcut without the `day:` line still works for today, and 75Tracker never puts its numbers on another day. Calories have to be in kcal or kJ. Every number that comes back replaces the one in the app exactly. Anything that comes back empty is left as it was, and 75Tracker never works out calories from macros.
+It fills in the day that's open. A shortcut without the `day:` line still works for today, and 75Tracker never puts its numbers on another day. Calories have to be in kcal or kJ. Every number that comes back replaces the one in the app exactly. Anything that comes back empty is left as it was, and synced calories are never worked out from macros.
 
 ## What's inside
 

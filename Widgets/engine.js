@@ -59,15 +59,14 @@ const monday=k=>iso(at(k,-((at(k).getDay()+6)%7)));
 const kcalOf=T=>T.find(t=>t.id=='kcal'&&t.rule=='near'&&t.goal>0);
 const weekly=k=>!!k&&(S.weekFrom||'')<=k&&!!kcalOf(live());
 const weekDays=k=>{const a=monday(k);return Array.from({length:7},(_,i)=>iso(at(a,i))).filter(d=>idx(d)>=0&&(S.endless||idx(d)<S.days))};
-const eaten=l=>l.map(d=>D[d]?.kcal).filter(v=>v>0);
+const eaten=l=>l.map(d=>D[d]?.kcal).filter(v=>v>0&&v<=kMax());
 const mean=v=>v.length?v.reduce((a,b)=>a+b)/v.length:null;
-function share(k,g){const l=weekDays(k);if(!l.includes(k))return g;const e=eaten(l.filter(d=>d<k)),n=l.filter(d=>d>=k).length,v=(g*(e.length+n)-e.reduce((a,b)=>a+b,0))/n;return Math.abs(v-g)<5?g:Math.round(Math.max(g*.75,Math.min(g*1.5,v))/10)*10}
-function flex(T,k=sel){if(!weekly(k))return T;const g=kcalOf(live()).goal,q=share(k,g),wk=mean(eaten(weekDays(k).filter(d=>d<=k)));
- return T.map(t=>t.id=='kcal'?{...t,share:q,wk}:t.rule=='near'&&MAC.includes(t.id)?{...t,goal:Math.round(t.goal*q/g)}:t)}
+function flex(T,k=sel){if(!weekly(k))return T;const wk=mean(eaten(weekDays(k).filter(d=>d<=k)));
+ return T.map(t=>t.id=='kcal'?{...t,wk}:t)}
 const extra=t=>t.bonus||(t.goal>0?t.goal*1.25:Infinity);
 function judge(d={},T=TT(),day=sel){
- const r={},miss=[],ex=[],W=weekly(day),F=W&&day==sel?flex(T,day):T;const isN=t=>typeof d[t.id]=='number';
- for(const t of F){const v=d[t.id],n=isN(t),food=W&&t.rule=='near'&&MAC.includes(t.id);let s=0;
+ const r={},miss=[],ex=[],W=weekly(day);const isN=t=>typeof d[t.id]=='number';
+ for(const t of T){const v=d[t.id],n=isN(t),food=W&&t.rule=='near'&&MAC.includes(t.id);let s=0;
   if(t.rule=='split')s=SPLIT[v]?1:0;
   else if(t.rule=='check')s=v=='done'||(v=='rest'&&t.rest)?1:0;
   else if(t.rule=='bonus'){if(n&&v>0){s=2;ex.push(v>1?fmt(v)+' '+t.name:t.name)}}
@@ -124,6 +123,7 @@ let muscles;
 const muscleSets=()=>muscles??=BODY.map(f=>{const by=new Map();for(const[d,u,l]of f.m){const q=u+'|'+l;by.set(q,(by.get(q)||'')+d)}return[...by].map(([q,d])=>[...q.split('|'),d])});
 const onBlack=t=>({...t,top:'#000000',bottom:'#000000',...(lum(t.ink)<.4?{ink:'#ffffff'}:{}),...(lum(t.bottom)>.5?{empty:'#2e2e33'}:{})});
 const num=s=>{s=s.trim();if(!s)return null;s=/^\d{1,3}([,\s]\d{3})+(\.\d+)?$/.test(s)?s.replace(/[,\s]/g,''):s.replace(',','.');const v=Number(s);return isFinite(v)&&v>=0?v:NaN};
+const kMax=()=>Math.max(10000,2*(live().find(t=>t.id=='kcal')?.goal||0));
 const nDays=n=>fmt(n)+(n==1?' day':' days');
 const WH=170;
 const FLO={both:'Both streaks',a:'Achieved streak',e:'Exceeded streak',no:'Hidden'};
@@ -167,7 +167,7 @@ function val(id,k){const v=opt(id,k),own=wSet(id).ic?.[k],icon=ICON[own]?own:nul
  if(v=='day')return{n:fmt(dayN()),full:'Day '+fmt(dayN()),go:'/ '+ofDays(),gu:'days',word:'of '+ofDays(),of:'of '+ofDays()+' days',f:S.endless?Math.min(1,+today().slice(8)/new Date(+today().slice(0,4),+today().slice(5,7),0).getDate()):dayN()/S.days,icon:icon||'target'};
  if(v=='hits'){const n=nHits();return{n:fmt(n),full:fmt(n),go:'/ '+(S.endless?fmt(dayN()):ofDays()),gu:'days',word:'achieved',of:'days achieved',f:n/Math.max(1,total()),icon:icon||'star'}}
  if(v=='a'||v=='e'){const n=streak(v=='a'?1:2);return{n:fmt(n),full:fmt(n),go:'days',gu:'',word:v=='a'?'day streak':'exceeded',of:v=='a'?'day streak':'days exceeded',f:S.endless?n/Math.max(1,topRun(v=='a'?1:2)):n/S.days,icon:icon||'flame'}}
- const t=flex(live()).find(t=>t.id==v),x=d[v],num=typeof x=='number'?x:0,g=['atleast','near','atmost'].includes(t.rule)?t.share??t.goal:0,nm=low(t.name),n=t.unit=='h'?say(num,'h'):fmt(num>=100?Math.round(num):Math.round(num*10)/10),unit=t.unit=='h'?'':t.unit,tight=unit&&unit!='kcal'&&unit.length<4;
+ const t=flex(live()).find(t=>t.id==v),x=d[v],num=typeof x=='number'?x:0,g=['atleast','near','atmost'].includes(t.rule)?t.goal:0,nm=low(t.name),n=t.unit=='h'?say(num,'h'):fmt(num>=100?Math.round(num):Math.round(num*10)/10),unit=t.unit=='h'?'':t.unit,tight=unit&&unit!='kcal'&&unit.length<4;
  return{n,full:n+(tight?' '+unit:''),go:g?'/ '+fmt(g):unit||nm,gu:g?unit:'',word:unit=='kcal'?'kcal':nm,of:g?(t.rule=='atmost'?'max ':'of ')+fmt(g)+' '+(tight?unit+' '+nm:t.unit||nm):unit||nm,f:g?Math.min(1,num/g):num>0&&t.rule=='bonus'?1:0,icon:icon||t.icon}}
 const segM=new Map();
 function segs(d){let o=segM.get(d);if(o)return o;o=[];const T=d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+\.?)(?:e-?\d+)?/g)||[];let i=0,c='',x=0,y=0,sx=0,sy=0,px=0,py=0,last='';const n=()=>+T[i++];
