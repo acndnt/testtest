@@ -39,6 +39,12 @@ In pencil mode scroll to the bottom and tap **Start over**, pick your new day 1 
 
 Open the cogwheel, then **Setup**, and turn on **Endless days**. The day count reads "Day 41 of ∞" and a new square arrives every day. The page and the picture show one month of squares at a time, and every other month is under **Archive**. To set a last day again, turn it off or tap ∞ and type a number.
 
+## Title and text boxes
+
+Every day starts with the title "Todays Stats". Tap it to type another one for that day only. To start every day with something else, open the cogwheel, then **Setup**.
+
+Tapping a box that still holds a preset, or a number the app filled in, empties it so you can type. If you type nothing, it comes back. Anything you typed yourself stays when you tap it.
+
 ## Analytics
 
 Tap the bar chart at the top right, next to the book. It opens as its own page. The arrow at the top left, or a swipe in from the left edge, goes back. Each tab shows something different:
@@ -70,7 +76,7 @@ A day only needs its calories and macros logged. The dashed line on the curve is
 
 When the week is running light or heavy, a small note under the macros says what today would need to even it out. It's only a note and changes nothing. Tap its X to hide it for the day. If ending today on what you've eaten so far would put the week past saving, a second line says so. The week's average is written out under the calories.
 
-Typing a macro changes the day's calories with it: 4 a gram for protein and carbs, 9 for fat. Calories you type yourself, or that come from the shortcut, stay exactly as they are when you change a macro. Clear them to have them follow the macros again. The most a day can hold is 10,000 kcal, or twice your goal if that's more. Anything above that isn't saved, and the note says why. Once Sunday is over the week is judged: an average outside the limits on the curve fails the challenge, and the app asks before it starts over.
+Typing a macro changes the day's calories with it: 4 a gram for protein and carbs, 9 for fat. Calories you type yourself, or that come from the shortcut, stay exactly as they are when you change a macro. Clear them to have them follow the macros again. When a sync brings protein, carbs and fat but no calories, and the day has none, they're added up from the three. The most a day can hold is 10,000 kcal, or twice your goal if that's more. Anything above that isn't saved, and the note says why. Once Sunday is over the week is judged: an average outside the limits on the curve fails the challenge, and the app asks before it starts over.
 
 ## Move your days to a different bundle ID
 
