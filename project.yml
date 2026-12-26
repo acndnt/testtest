@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.6"
-    CURRENT_PROJECT_VERSION: "8"
+    MARKETING_VERSION: "5.0"
+    CURRENT_PROJECT_VERSION: "42"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -15,10 +15,13 @@ targets:
     platform: iOS
     sources:
       - path: App
-        # HealthReader.swift is listed in case an older copy is still in the repository.
-        excludes: [Web, HealthReader.swift]
+        # HealthReader.swift and WidgetFiles.swift are listed in case older copies are still in the repository.
+        excludes: [Web, HealthReader.swift, WidgetFiles.swift]
       - path: App/Web
         type: folder
+      - path: Shared
+    dependencies:
+      - target: TrackerWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.challengesquares.daily
@@ -39,3 +42,26 @@ targets:
           - CFBundleURLName: com.challengesquares.daily
             CFBundleURLSchemes: [seventyfivetracker]
         NSPhotoLibraryAddUsageDescription: 75Tracker saves your infographic to Photos when you choose Save Image.
+  TrackerWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+        excludes: [Info.plist, engine.js]
+      - path: Widgets/engine.js
+        buildPhase: resources
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.challengesquares.daily.widgets
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: "YES"
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: "75Tracker"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

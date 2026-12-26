@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import WidgetKit
 
 /// Hosts the infographic and gives it the iPhone features it needs:
 /// running the sync shortcut, the share sheet, and storage on the phone. The page handles the swipe itself.
@@ -11,6 +12,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
         + "&x-cancel=seventyfivetracker%3A%2F%2Fcancel"
         + "&x-error=seventyfivetracker%3A%2F%2Ferror"
     private var web: WKWebView!
+    private var widgetTime = UIBackgroundTaskIdentifier.invalid
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -33,6 +35,8 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
         NotificationCenter.default.addObserver(
             self, selector: #selector(becameActive), name: .squaresBecameActive, object: nil)
         NotificationCenter.default.addObserver(
+            self, selector: #selector(leaving), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(
             self, selector: #selector(numbersArrived), name: .squaresIncoming, object: nil)
     }
 
@@ -42,6 +46,20 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
 
     @objc private func becameActive() {
         web?.evaluateJavaScript("window.squaresResume && window.squaresResume()", completionHandler: nil)
+    }
+
+    /// Gives the page a few more seconds to send its widgets the last changes.
+    @objc private func leaving() {
+        guard widgetTime == .invalid else { return }
+        widgetTime = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endWidgetTime() }
+        web?.evaluateJavaScript("window.squaresPause && window.squaresPause()", completionHandler: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.endWidgetTime() }
+    }
+
+    private func endWidgetTime() {
+        guard widgetTime != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(widgetTime)
+        widgetTime = .invalid
     }
 
     // MARK: Messages from the page
@@ -61,11 +79,28 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 try store.save(id: id, value: value)
                 return (true, nil)
             case "shortcut":
-                guard let url = URL(string: Self.shortcut) else { break }
+                // The open day goes along as the shortcut's input, such as 2026-12-24.
+                let day = (body["day"] as? String) ?? ""
+                let valid = day.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil
+                guard let url = URL(string: Self.shortcut + (valid ? "&input=text&text=" + day : "")) else { break }
                 return (await UIApplication.shared.open(url), nil)
             case "incoming":
                 defer { Incoming.url = nil }
                 return (Incoming.url ?? "", nil)
+            case "widgets":
+                return (["shared": WidgetBox.folder != nil], nil)
+            case "widgetState":
+                guard let value = body["value"] as? String else { break }
+                try WidgetBox.save(state: value)
+                WidgetCenter.shared.reloadAllTimelines()
+                return (true, nil)
+            case "ticks":
+                return (WidgetBox.ticks().map { item -> [String: Any] in
+                    ["name": item.name, "day": item.tick.day, "id": item.tick.id, "on": item.tick.on]
+                }, nil)
+            case "ticked":
+                WidgetBox.remove(ticks: body["names"] as? [String] ?? [])
+                return (true, nil)
             case "share":
                 guard let name = body["name"] as? String,
                       let text = body["data"] as? String,
