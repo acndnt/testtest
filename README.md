@@ -31,6 +31,12 @@ Hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and se
 
 The app and its widgets can only share if the certificate you sign with includes **App Groups**. Any group will do, and 75Tracker finds it by itself. When it's missing, the app still works and the **Widgets** tab says so. If your signing app offers to remove app extensions or plug-ins, leave them in, because the widgets are one.
 
+## Buttons and picture shape
+
+The buttons float over the page as glass in your theme's colors. The page behind them blurs softly toward the bottom of the screen. The strip around them ignores touches, so nothing behind it moves or opens by accident, and the very bottom of the screen stays free for the swipe that leaves the app.
+
+A picture can be **Story** (9:16), **Portrait** (4:5) or **Square** (1:1). Pick one in the share window, or next to the share button while you look at the finished picture. The app remembers the last one.
+
 ## Start over
 
 In pencil mode scroll to the bottom and tap **Start over**, pick your new day 1 (today, tomorrow or any date), then **Start over** again. Every day until then is day 0: it never fills a square or adds to a streak, and the picture says when you restart. The same button brings the old run back or changes the restart day.
