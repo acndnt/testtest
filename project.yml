@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.22"
-    CURRENT_PROJECT_VERSION: "64"
+    MARKETING_VERSION: "5.31"
+    CURRENT_PROJECT_VERSION: "73"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -35,6 +35,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        CADisableMinimumFrameDurationOnPhone: true
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false

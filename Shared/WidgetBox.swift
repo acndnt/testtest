@@ -1,13 +1,20 @@
 import Foundation
 
-/// The folder 75Tracker and its widgets share. The app keeps its settings and days in it, and a widget leaves ticks in it.
-/// Sharing needs an App Group from whichever certificate signed the app, so the group's name is looked up rather than fixed.
+/// What 75Tracker and its widgets share. The app keeps its settings and days here, and a widget leaves ticks here.
+/// With an App Group on the certificate that signed the app, it's a folder, and the group's name is looked up rather than fixed.
+/// Many certificates have no App Group. The same things then go in the keychain, which every certificate allows.
 enum WidgetBox {
     struct Tick: Codable {
         var day: String
         var id: String
         var on: Bool
     }
+
+    private static let stateItems = "75Tracker.state"
+    private static let tickItems = "75Tracker.ticks"
+
+    /// Whether the app and its widgets have any way to share.
+    static var works: Bool { folder != nil || Keychain.works }
 
     static let folder: URL? = {
         let files = FileManager.default
@@ -57,33 +64,41 @@ enum WidgetBox {
 
     /// The settings and this run's days, exactly as the app's page wrote them.
     static func state() -> String? {
-        guard let url = folder?.appendingPathComponent("state.json") else { return nil }
+        guard let url = folder?.appendingPathComponent("state.json") else {
+            return Keychain.read(stateItems, "state").map { String(decoding: $0, as: UTF8.self) }
+        }
         return try? String(contentsOf: url, encoding: .utf8)
     }
 
     static func save(state: String) throws {
-        guard let url = folder?.appendingPathComponent("state.json") else { return }
+        guard let url = folder?.appendingPathComponent("state.json") else {
+            return try Keychain.write(Data(state.utf8), stateItems, "state")
+        }
         try Data(state.utf8).write(to: url, options: .atomic)
     }
 
     // MARK: Ticks
 
-    /// Ticks the app hasn't taken in yet, oldest first, with the name of the file each one is in.
+    /// Ticks the app hasn't taken in yet, oldest first, with the name each one is kept under.
     static func ticks() -> [(name: String, tick: Tick)] {
-        guard let dir = folder?.appendingPathComponent("ticks"),
-              let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return [] }
+        let dir = folder?.appendingPathComponent("ticks")
+        let names = dir.map { (try? FileManager.default.contentsOfDirectory(atPath: $0.path)) ?? [] } ?? Keychain.names(tickItems)
         return names.filter { $0.hasSuffix(".json") }.sorted().compactMap { name in
-            guard let data = try? Data(contentsOf: dir.appendingPathComponent(name)),
+            let saved = dir.map { try? Data(contentsOf: $0.appendingPathComponent(name)) } ?? Keychain.read(tickItems, name)
+            guard let data = saved,
                   let tick = try? JSONDecoder().decode(Tick.self, from: data) else { return nil }
             return (name, tick)
         }
     }
 
     static func add(_ tick: Tick) throws {
-        guard let dir = folder?.appendingPathComponent("ticks") else { return }
         let time = String(format: "%015.0f", Date().timeIntervalSince1970 * 1000)
-        let file = dir.appendingPathComponent(time + "-" + UUID().uuidString + ".json")
-        try JSONEncoder().encode(tick).write(to: file, options: .atomic)
+        let name = time + "-" + UUID().uuidString + ".json"
+        let data = try JSONEncoder().encode(tick)
+        guard let dir = folder?.appendingPathComponent("ticks") else {
+            return try Keychain.write(data, tickItems, name)
+        }
+        try data.write(to: dir.appendingPathComponent(name), options: .atomic)
     }
 
     /// The same ticks as text for the widgets' script.
@@ -92,9 +107,13 @@ enum WidgetBox {
     }
 
     static func remove(ticks names: [String]) {
-        guard let dir = folder?.appendingPathComponent("ticks") else { return }
+        let dir = folder?.appendingPathComponent("ticks")
         for name in names where name.range(of: #"^[A-Za-z0-9-]+\.json$"#, options: .regularExpression) != nil {
-            try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+            if let dir {
+                try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+            } else {
+                Keychain.remove(tickItems, name)
+            }
         }
     }
 

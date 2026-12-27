@@ -114,7 +114,7 @@ struct MirrorProvider<I: WidgetConfigurationIntent & Mirrored>: AppIntentTimelin
     private func entry(_ date: Date, _ picks: String, sample: Bool = false) -> MirrorEntry {
         let state = WidgetBox.state()
         if !sample, state == nil {
-            return MirrorEntry(date: date, problem: WidgetBox.folder == nil ? .notShared : .notOpened)
+            return MirrorEntry(date: date, problem: WidgetBox.works ? .notOpened : .notShared)
         }
         let key = WidgetBox.key(date)
         return MirrorEntry(date: date, key: key, picture: Engine.shared.draw(id, day: key, picks: picks))
@@ -161,7 +161,7 @@ struct MirrorView: View {
 
     private var message: String {
         switch entry.problem {
-        case .notShared: "The certificate on 75Tracker doesn't let it share with widgets. It needs App Groups."
+        case .notShared: "This copy of 75Tracker can't share with its widgets. Sign it again and keep its app extensions."
         case .notOpened: "Open 75Tracker once to fill this widget."
         case .notDrawn: "This widget couldn't be drawn. Open 75Tracker to try again."
         }

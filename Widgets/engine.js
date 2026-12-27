@@ -52,7 +52,8 @@ const last=()=>Math.max(lowest(),Math.min(total()-1,idx(today())));
 const PRESET='Today’s Stats';
 const preName=()=>S.name||PRESET;
 const name=(k=sel)=>D[k]?.title||preName();
-const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+const NF=[1,2].map(n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:n}));
+const fmt=n=>typeof n=='number'?NF[0].format(n):n.toLocaleString();
 const lim=t=>t.goal*(t.pct??10)/100+1e-6;
 const live=()=>S.tiles.filter(Boolean);
 const TT=()=>live();
@@ -111,8 +112,12 @@ function pal(c=S.theme.accent||Y){const light=lum(S.theme.bottom)>.5;if(c+light=
  return palIs={met:own?'#ff5574':hexMix(hsv(h,s,1),W,.72),dark:own?'#2b0009':hexMix(c,K,.18),lv:own?{1:'#99555f',1.5:'#b9364d',2:c,3:'#ad0024'}:s<.1?light?{1:'#6e6e73',1.5:'#4b4b50',2:'#1f1f23',3:'#343438'}:{1:'#b4b4b9',1.5:'#cfcfd4',2:'#ffffff',3:'#e2e2e6'}:{1:hexMix(c,'#7c7c82',.36),1.5:hexMix(c,'#7c7c82',.68),2:c,3:hsv(h,Math.min(1,s*1.1),v*.76)},
   flame:[[1,0,0,[hexMix(fl,W,.62),.36],[fl,.72]],[.56,159,383,[hexMix(fl,K,.64),.1],[fl,.95]]],lite:own?'#ec3a5c':hexMix(c,W,.84),deep:own?'#b81235':hexMix(c,K,.83),
   theme:own?lookOf(LOOKS[0]):{...duo(c),top:hexMix(c,'#17171c',.13),bottom:hexMix(c,'#070709',.035),empty:hexMix(c,'#2f2f33',.05),ink:W}}}
-const shade=t=>({...t,col:DEEP.includes(t.id)?pal().deep:LITE.includes(t.id)?pal().lite:S.theme.accent||Y});
-function tint(c,look){const p=pal(c),o=S.theme,l=look||(lum(o.bottom)>.5?duo(c,true):p.theme);S={...S,theme:{...o,...l,accent:c}};S.tiles=S.tiles.map(t=>t&&shade(t))}
+const okShift=s=>s&&['h','span','a','d'].every(k=>Number.isFinite(s[k]))?s:null;
+const lift=h=>Math.max(0,1-Math.abs((h%360+360)%360-245)/42)*.36;
+const shiftAt=(s,t,sat=.84,v=1)=>{const h=((s.h+s.span*t)%360+360)%360;return hsv(h,sat*(1-lift(h)),v)};
+const place=t=>{const k=x=>x.rule=='split'?0:x.look=='ring'?1:x.id=='kcal'?2:MAC.includes(x.id)?3:4,l=S.tiles.filter(Boolean),o=l.map((x,i)=>[k(x),i,x.id]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),i=o.findIndex(x=>x[2]==t.id);return i<0?.5:i/Math.max(1,o.length-1)};
+const shade=t=>S.theme.shift?{...t,col:shiftAt(S.theme.shift,place(t))}:({...t,col:DEEP.includes(t.id)?pal().deep:LITE.includes(t.id)?pal().lite:S.theme.accent||Y});
+function tint(c,look){const p=pal(c),o=S.theme,l=look||(lum(o.bottom)>.5?duo(c,true):p.theme);S={...S,theme:{...o,...l,accent:c,shift:okShift(l.shift)}};S.tiles=S.tiles.map(t=>t&&shade(t))}
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,k)=>{a=rgb(a);b=rgb(b);return'rgb('+a.map((v,i)=>Math.round(v*k+b[i]*(1-k)))+')'};
 const lum=h=>{const[r,g,b]=rgb(h);return(r*299+g*587+b*114)/255e3};
@@ -205,8 +210,8 @@ function bits(i){if(bodyBits[i])return bodyBits[i];const q=segs(BODY[i].o),N=[];
  const near=p=>N.reduce((b,n,j)=>{const d=Math.hypot(n.at(-2)-p[0],n.at(-1)-p[1]);return d<b[0]?[d,j]:b},[1e9,0])[1],run=l=>'M'+l[0].slice(-2).join(' ')+l.slice(1).map(n=>(n[0]==2?'C':'L')+n.slice(1).join(' ')).join(''),line=l=>l.map(p=>'L'+p.join(' ')).join('');
  // `seam` runs from where an arm leaves the outline to where it comes back.
  const arms=[0,1].map(right=>{let seam=SEAM[i].map(([x,y])=>[right?x:420-x,y]),a=near(seam[0]),b=near(seam.at(-1));if(a>b){[a,b]=[b,a];seam.reverse()}const s=N.slice(a,b+1),back=[...seam].reverse(),poly=[...s.map(n=>n.slice(-2)),...back];
-  const has=d=>{const q=segs(d);let x=0,y=0,n=0;for(let j=0;j<q.length;){const o=q[j++];if(o==3)continue;const v=q.slice(j,j+=o==2?6:2);x+=v.at(-2);y+=v.at(-1);n++}x/=n;y/=n;let c=false;for(let j=0,m=poly.length-1;j<poly.length;m=j++){const[A,B]=poly[j],[C,D]=poly[m];if(B>y!=D>y&&x<(C-A)*(y-B)/(D-B)+A)c=!c}return c};
-  return{a,b,seam,poly,f:run(s)+line(back)+'Z',s:run(s),has}});
+  const has=d=>{const q=segs(d);let x=0,y=0,n=0;for(let j=0;j<q.length;){const o=q[j++];if(o==3)continue;const v=q.slice(j,j+=o==2?6:2);x+=v.at(-2);y+=v.at(-1);n++}x/=n;y/=n;let c=false;for(let j=0,m=poly.length-1;j<poly.length;m=j++){const[A,B]=poly[j],[C,D]=poly[m];if(B>y!=D>y&&x<(C-A)*(y-B)/(D-B)+A)c=!c}return c},kept=new Map(),isArm=d=>{let v=kept.get(d);if(v==null)kept.set(d,v=has(d));return v};
+  return{a,b,seam,poly,f:run(s)+line(back)+'Z',s:run(s),has:isArm}});
  const[p,q2]=[...arms].sort((m,n)=>m.a-n.a),mid=N.slice(p.b,q2.a+1),end=[...N.slice(q2.b),...N.slice(0,p.a+1)],rest=n=>run(n).slice(1).replace(/^[^CLM]*/,'');
  return bodyBits[i]={arms,f:run(mid)+line(q2.seam)+rest(end)+line(p.seam)+'Z',s:run(mid)+run(end)}}
 const FADE=60;

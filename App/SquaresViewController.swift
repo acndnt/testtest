@@ -88,7 +88,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 defer { Incoming.url = nil }
                 return (Incoming.url ?? "", nil)
             case "widgets":
-                return (["shared": WidgetBox.folder != nil], nil)
+                return (["shared": WidgetBox.works], nil)
             case "widgetState":
                 guard let value = body["value"] as? String else { break }
                 try WidgetBox.save(state: value)
