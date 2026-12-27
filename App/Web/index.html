@@ -171,11 +171,20 @@ nav .shp button{width:min(44px,10.6vw);height:44px;min-height:0;padding:0;border
 /* A progressive blur with no color. Its radius is R*t^1.7 (R 17px, t from 0 at the top to 1 at the bottom of the screen), so the first letters under the line only soften and it climbs from there. Each layer adds what the ones before it lack at its lower end. haze() sets the height. */
 #haze{position:fixed;left:0;right:0;bottom:0;height:var(--hz,102px);z-index:5;pointer-events:none}.read #haze{height:102px}#haze i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:var(--m);mask-image:var(--m)}
 #haze i:nth-child(1){top:0%;--b:1.10px;--m:linear-gradient(#0000,#000 20.0%)}#haze i:nth-child(2){top:20%;--b:3.73px;--m:linear-gradient(#0000,#000 27.5%)}#haze i:nth-child(3){top:42%;--b:7.92px;--m:linear-gradient(#0000,#000 44.8%)}#haze i:nth-child(4){top:68%;--b:14.53px;--m:linear-gradient(#0000,#000 100.0%)}
+/* Redrawing the tiles must never move the page */
+html{overflow-anchor:none}
+/* The page scrolls by script, at three quarters of the finger's pace, and stretches past its ends. */
+html,body,dialog,#tI,#icI{touch-action:none;overscroll-behavior:none}
+main{padding-bottom:106px}
+#pull{position:fixed;z-index:3;left:50%;top:calc(var(--pt,56px) + 9px);width:40px;height:40px;margin-left:-20px;opacity:0;color:var(--dim);transform:scale(var(--ps,.6))}
+#pull svg{position:absolute;inset:0;top:0;width:100%;height:100%}#pull .ar{inset:10px;width:20px;height:20px;stroke-width:2.4}#pull .rg{transform:rotate(-90deg);stroke-width:3}#pull .rg circle{stroke:color-mix(in srgb,var(--ink) 16%,transparent)}#pull .rg .go{stroke:var(--y);stroke-dasharray:100;stroke-dashoffset:100}
+#pull .ar{transition:color .15s}#pull.armed .ar{color:var(--ink)}#pull.armed{animation:pop .26s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{40%{transform:scale(1.18)}}
+#pull.spin svg{animation:none}#pull.spin .ar{animation:sp .9s linear infinite}#pull.spin .rg{animation:sp2 .9s linear infinite}#pull.spin .go{stroke-dashoffset:72!important;transition:stroke-dashoffset .25s}@keyframes sp2{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 </style></head><body>
-<div id="pull" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg></div>
+<div id="pull" aria-hidden="true"><svg class="rg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="go" cx="22" cy="22" r="19" pathLength="100"/></svg><svg class="ar" viewBox="0 0 24 24"><path d="M19.500 9.500A8 8 0 0 0 5.200 7.700M4.500 14.500a8 8 0 0 0 14.300 1.800M5 3.500v4.500h4.500M19 20.500V16h-4.500"/></svg></div>
 <main>
 <div id="bar"><button id="undo" aria-label="Default theme" title="Default theme"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M337.11-101.3q-66.7-28.48-116.53-78.32-49.84-49.84-78.32-116.41-28.48-66.58-28.48-143.01 0-14.68 9.7-24.37 9.69-9.7 24.37-9.7 14.67 0 24.37 9.7 9.69 9.69 9.69 24.37 0 124.28 87.02 211.06Q355.96-141.2 480-141.2q124.04 0 211.07-86.9 87.02-86.9 87.02-210.94 0-124.29-84.52-211.07-84.53-86.78-208.81-86.78h-22l49.61 49.61q9.48 9.48 9.48 21.95 0 12.48-9.48 21.96t-22.08 9.36q-12.59-.12-22.07-9.6L362.74-749.09q-10.44-10.19-10.44-23.99 0-13.79 10.44-23.99l106.48-106.71q8.48-8.24 21.57-8.36 13.1-.12 21.58 8.36 8.48 8.48 8.36 21.69-.12 13.22-8.6 21.46l-55.37 55.37h23q76.44 0 143.13 28.48 66.7 28.48 116.53 78.31 49.84 49.84 78.32 116.42 28.48 66.57 28.48 142.89 0 76.31-28.48 143.01-28.48 66.69-78.32 116.53-49.83 49.84-116.53 78.32Q556.2-72.83 480-72.83q-76.2 0-142.89-28.47Z"/></svg></button><button id="dice" aria-label="Random theme" title="Random theme"><span id="cube"></span></button><button id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="dH" role="button" tabindex="0" aria-haspopup="dialog"><b id="dD"></b><p id="dR"></p></div><button id="next" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="stats" aria-label="Analytics"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M694.78-154.02q-14.66 0-24.48-9.82t-9.82-24.25v-220.24q0-14.42 9.82-24.36t24.48-9.94h77.13q14.43 0 24.37 9.94 9.94 9.94 9.94 24.36v220.24q0 14.43-9.94 24.25t-24.37 9.82h-77.13Zm-253.35 0q-14.42 0-24.24-9.82-9.82-9.82-9.82-24.25v-583.82q0-14.43 9.82-24.37 9.82-9.94 24.24-9.94h77.14q14.42 0 24.24 9.94 9.82 9.94 9.82 24.37v583.82q0 14.43-9.82 24.25t-24.24 9.82h-77.14Zm-253.34 0q-14.43 0-24.25-9.82t-9.82-24.25v-383.82q0-14.43 9.82-24.37 9.82-9.94 24.25-9.94h77.37q14.42 0 24.24 9.94 9.82 9.94 9.82 24.37v383.82q0 14.43-9.82 24.25t-24.24 9.82h-77.37Z"/></svg></button><button id="view" aria-label="Show finished view"><svg class="vb" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M512-243.3q50-25 98-37.5t102-12.5q38 0 78.5 6t69.5 16v-429q-34-17.24-72-25.12-38-7.88-76-7.88-54 0-104.5 16.5T512-670.3v427Zm-44.5 83.47q-6.98-1.5-12.46-5.73-46.76-29-99.56-45.24-52.81-16.24-107.48-16.24-36.42 0-70.87 9.12-34.46 9.12-68.98 21.64-25.39 12.43-49.52-2.8-24.13-15.24-24.13-44.27v-462.76q0-17.39 7.96-31.97 7.95-14.58 23.87-22.68 42.47-19.52 88.21-28.9 45.74-9.38 92.96-9.38 63.26 0 122.88 17.12T482-729.33q51-35.24 109.62-52.47 58.62-17.24 120.88-17.24 47.22 0 92.46 9.5 45.24 9.5 87.71 28.78 15.92 8.1 24.37 22.68 8.46 14.58 8.46 31.97v465.39q0 30.16-25.01 45.01-25.01 14.86-49.64-.57-33.52-13.52-67.98-22.14-34.45-8.62-70.87-8.62-53.76 0-105.04 16.36-51.29 16.35-97.05 45.12-5.24 4.23-12.21 5.73-6.98 1.5-15.1 1.5t-15.1-1.5ZM560-601.78q0-5.77 3.88-11.03t8.88-7.49q30-11 61.5-17t65.74-6q22 0 43 2.51 21 2.52 41 7.54 6 1.78 11 7.45t5 12.5q0 11.23-7.5 17.12-7.5 5.88-18.5 2.88-17.24-5-35.62-7.5T700-603.3q-29 0-55.88 5.38-26.88 5.38-52.64 16.38-14.21 5-22.85-.66-8.63-5.66-8.63-19.58Zm0 220q0-5.77 3.88-11.53t8.88-7.99q30-11 61.5-16.5t65.74-5.5q22 0 43 2.51 21 2.52 41 7.54 6 1.78 11 7.45t5 12.5q0 11.23-7.5 17.12-7.5 5.88-18.5 2.88-17.24-5-35.62-7.5T700-383.3q-29 0-55.88 4.88-26.88 4.88-52.64 15.88-14.21 5-22.85-.04-8.63-5.04-8.63-19.2Zm0-110q0-5.77 3.88-11.03t8.88-7.49q30-11 61.5-17t65.74-6q22 0 43 2.51 21 2.52 41 7.54 6 1.78 11 7.45t5 12.5q0 11.23-7.5 17.12-7.5 5.88-18.5 2.88-17.24-5-35.62-7.5T700-493.3q-29 0-55.88 5.38-26.88 5.38-52.64 16.38-14.21 5-22.85-.66-8.63-5.66-8.63-19.58Z"/></svg><svg class="vp" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M148.09-114.02q-14.68 0-24.37-9.7-9.7-9.69-9.7-24.37v-76.82q0-13.68 5.6-26.73 5.6-13.06 14.79-22.25l554.13-553.37q8.24-8.48 19.84-13.22t24.08-4.74q11.47 0 22.95 4.74 11.48 4.74 21.2 12.98l51.89 51.17q9.24 9.72 13.48 21.32t4.24 23.31q0 11.72-4.74 23.7-4.74 11.98-12.98 20.46L274.37-134.41q-9.44 9.19-22.37 14.79-12.93 5.6-26.61 5.6h-77.3Zm587.08-578.91 40-39.77-41.24-41.47-40.23 40 41.47 41.24Z"/></svg></button></div>
-<header id="top"><div class="acts"><h2 id="dT">Day 1</h2><p id="sub">Loading your days</p><div id="week" role="group" aria-label="This week"></div></div><div class="tl"><h1><textarea id="ttl" rows="1" maxlength="60" aria-label="Title" spellcheck="false" autocomplete="off" enterkeyhint="done" readonly>Todays Stats</textarea></h1><div class="grp"><button id="streak" hidden></button></div></div><p id="sT" aria-hidden="true"><b></b><small></small></p></header>
+<header id="top"><div class="acts"><h2 id="dT">Day 1</h2><p id="sub">Loading your days</p><div id="week" role="group" aria-label="This week"></div></div><div class="tl"><h1><textarea id="ttl" rows="1" maxlength="60" aria-label="Title" spellcheck="false" autocomplete="off" enterkeyhint="done" readonly>Today’s Stats</textarea></h1><div class="grp"><button id="streak" hidden></button></div></div><p id="sT" aria-hidden="true"><b></b><small></small></p></header>
 <div id="note" hidden><span>Tap Add to put in your first field.</span><button class="main" id="noteF">Fill all 12</button></div>
 <section aria-label="Log a day">
 <p id="left" aria-live="polite"></p>
@@ -254,7 +263,7 @@ const FONTS=['DM Sans','Lato','Space Grotesk','Anton','Playfair Display'];
 const LOOKS=[['Crimson','#2c131a','#0c0607','#ffffff','#322d2f','#eb758d','#ff0033','#dc143c'],['Dark gym','#24242d','#09090b','#ffffff','#303036','#ebcf75','#ff7300','#ffc400'],['Light','#ffffff','#ececef','#16161a','#d6d6dc','#d1b15e','#ff5a00','#ffb800'],['Midnight','#16264f','#070c1c','#ffffff','#26345c','#75c3eb','#ff006b','#5cc8ff'],['Forest','#1c3a2c','#07130d','#f4fff8','#28483a','#c8eb75','#ff8700','#b6e34a'],['Berry','#4a1638','#160510','#fff3fa','#5b2a4a','#eb75a8','#ff0022','#ff9ac6'],['Mono','#1c1c1c','#000000','#ffffff','#2e2e2e','#9a9a9a','#ffffff','#ffffff'],['Lagoon','#000000','#000000','#ffffff','#2e373a','#75ebe2','#00ffec','#19d3c5'],['Black gold','#000000','#000000','#ffffff','#303036','#ebcf75','#ff7300','#ffc400'],['Ultraviolet','#29203a','#0c0a12','#ffffff','#35313d','#a975eb','#8000ff','#a45cff']];
 const CK=['top','bottom','ink','empty','hit','beyond'],lookOf=l=>Object.fromEntries(CK.map((k,i)=>[k,l[i+1]]));
 const THEME={...lookOf(LOOKS[0]),font:'DM Sans',round:20,gap:13,align:'left',format:'story',cols:0};
-const DEF={name:'',handle:'',days:75,endless:false,start:'',zero:null,weekFrom:'',okWeeks:[],ice:[],iceAt:{},missAsk:'',hitL:'Achieved',beyL:'Exceeded',v:16,nums:'day',caps:['wake'],amoled:false,tiles:TWELVE(),blocks:Object.keys(BLK).map(k=>({k,on:true,s:100})),theme:THEME};
+const DEF={name:'',handle:'',days:75,endless:false,start:'',zero:null,weekFrom:'',stepFrom:'',okWeeks:[],ice:[],iceAt:{},missAsk:'',hitL:'Achieved',beyL:'Exceeded',v:18,nums:'day',caps:['wake'],amoled:false,tiles:TWELVE(),blocks:Object.keys(BLK).map(k=>({k,on:true,s:100})),theme:THEME};
 const SPLIT={upper:'Upper',lower:'Lower',rest:'Rest'},NEXT={upper:'lower',lower:'rest'},
 // Icons: Material Symbols Rounded, Copyright Google, Apache License 2.0. https://fonts.google.com/icons
 // The moon and the flame are traced from the owner's Google Health screenshot.
@@ -275,7 +284,7 @@ const total=()=>S.endless?Math.max(1,idx(today())+1):S.days,ofDays=()=>S.endless
 // The days of one month of the run, up to today, or up to the last day when there is one.
 const monthDays=k=>{const m=k.slice(0,7),n=total(),l=[];for(let i=Math.max(0,idx(m+'-01'));i<n;i++){const d=iso(at(start(),i));if(d.slice(0,7)!=m)break;l.push(d)}return l.length?l:[k<start()?start():k]};
 const last=()=>Math.max(lowest(),Math.min(total()-1,idx(today())));
-const PRESET='Todays Stats',preName=()=>S.name||PRESET,name=(k=sel)=>D[k]?.title||preName();
+const PRESET='Today’s Stats',preName=()=>S.name||PRESET,name=(k=sel)=>D[k]?.title||preName();
 const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
 const grp=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
 // Adds the thousands commas while a number is typed and keeps the cursor in place. With a small goal, "2,5" is left alone as a decimal.
@@ -292,13 +301,18 @@ const weekDays=k=>{const a=monday(k);return Array.from({length:7},(_,i)=>iso(at(
 // The goal and its limits never move by themselves. `wk` is the average of the week so far, for the dashed line on the curve.
 // share() is what today would need to even the week out, and only the note under the macros uses it. It stays between three quarters and one and a half times the goal.
 function share(k,g){const l=weekDays(k);if(!l.includes(k))return g;const e=eaten(l.filter(d=>d<k)),n=l.filter(d=>d>=k).length,v=(g*(e.length+n)-e.reduce((a,b)=>a+b,0))/n;return Math.abs(v-g)<5?g:Math.round(Math.max(g*.75,Math.min(g*1.5,v))/10)*10}
-function flex(T,k=sel){if(!weekly(k))return T;const wk=mean(eaten(weekDays(k).filter(d=>d<=k)));
- return T.map(t=>t.id=='kcal'?{...t,wk}:t)}
+// Steps work the same way, Monday to Sunday: a day only has to have its steps logged, and by the end of the week the logged days
+// together have to reach the goal times their number. stepFrom is the first Monday this counts for, so older weeks keep their squares.
+const isSteps=t=>t?.id=='steps'&&t.rule=='atleast'&&t.goal>0,stepsOf=T=>T.find(isSteps),stepWeek=k=>!!k&&(S.stepFrom||'')<=k&&!!stepsOf(live()),walked=l=>l.map(d=>D[d]?.steps).filter(v=>v>0),sumUp=v=>v.reduce((a,b)=>a+b,0);
+// What each day from k to the end of its week has to bring, given the days before it.
+function pace(k,g){const l=weekDays(k),e=walked(l.filter(d=>d<k)),left=l.filter(d=>d>=k).length,sum=sumUp(e),goal=g*(e.length+left);return{left,goal,q:Math.max(0,Math.ceil((goal-sum)/Math.max(1,left)))}}
+function flex(T,k=sel){const a=weekly(k),b=stepWeek(k);if(!a&&!b)return T;const l=weekDays(k).filter(d=>d<=k);
+ return T.map(t=>a&&t.id=='kcal'?{...t,wk:mean(eaten(l))}:b&&isSteps(t)?{...t,wk:mean(walked(l))}:t)}
 // A day is exceeded only when something goes past its goal, never for hitting everything exactly. With no number set, extra means a quarter over the goal.
 const extra=t=>t.bonus||(t.goal>0?t.goal*1.25:Infinity);
 function judge(d={},T=TT(),day=sel){
- const r={},miss=[],ex=[],W=weekly(day);const isN=t=>typeof d[t.id]=='number';
- for(const t of T){const v=d[t.id],n=isN(t),food=W&&t.rule=='near'&&MAC.includes(t.id);let s=0;
+ const r={},miss=[],ex=[],W=weekly(day),WS=stepWeek(day);const isN=t=>typeof d[t.id]=='number';
+ for(const t of T){const v=d[t.id],n=isN(t),food=W&&t.rule=='near'&&MAC.includes(t.id)||WS&&isSteps(t);let s=0;
   if(t.rule=='split')s=SPLIT[v]?1:0;
   else if(t.rule=='check')s=v=='done'||(v=='rest'&&t.rest)?1:0;
   else if(t.rule=='bonus'){if(n&&v>0){s=2;ex.push(v>1?fmt(v)+' '+t.name:t.name)}}
@@ -321,7 +335,7 @@ const noIce=k=>{const F=frozen(),t=Math.max(0,...F.map(usedAt))+THAW*864e5,near=
 const icy=k=>level(k)==3;
 // Each day's level is kept until that day or the tiles change, so years of squares cost next to nothing to redraw.
 let lvs=new WeakMap();
-const lvOf=(k,T=live())=>{const d=D[k];if(!d)return judge(d,T,k).lv;const o=lvs.get(d);if(o&&o.t===S.tiles&&o.w===S.weekFrom&&o.k==k)return o.v;const v=judge(d,T,k).lv;lvs.set(d,{t:S.tiles,w:S.weekFrom,k,v});return v};
+const lvOf=(k,T=live())=>{const d=D[k];if(!d)return judge(d,T,k).lv;const o=lvs.get(d);if(o&&o.t===S.tiles&&o.w===S.weekFrom&&o.sf===S.stepFrom&&o.k==k)return o.v;const v=judge(d,T,k).lv;lvs.set(d,{t:S.tiles,w:S.weekFrom,sf:S.stepFrom,k,v});return v};
 const level=(k,T=live())=>lvOf(k,T)||(iced(k)?3:0);
 const streak=(lv=1,end=last())=>{const T=live(),day=i=>iso(at(start(),i)),ok=i=>lvOf(day(i),T)>=lv;let i=Math.min(end,last()),n=0;if(i==last()&&!ok(i))i--;for(;i>=0;i--){if(ok(i))n++;else if(!iced(day(i)))break}return n};
 const FLAME='M300 62C275 240 190 300 120 400C70 470 62 540 66 610C75 800 230 905 375 905C540 905 680 770 681 600C680 470 620 340 580 280Q555 248 525 275L468 340C465 230 400 130 318 68Q305 58 300 62z',FL=[[1,0,0,['#fed752',.36],['#ffc300',.72]],[.56,159,383,['#d6a400',.1],['#ffc300',.95]]];
@@ -437,7 +451,7 @@ function arcOf(K,i,W,y0){const L=[],t0=S.theme,o=popOf(i),good=o>0,co=good?mix(p
   // The weekly average is a dashed line the height of the two limits, left out right behind the day's tick. Its number is written under the calories.
   if(wk&&(!good||Math.abs(pt(Q)[0]-wk[0])>12)){const[a,b]=wk,m=3,g=3.8*u/.6,l=(54*u-g*(m-1))/m,w=6.8*u;for(let q=0;q<m;q++)L.push(P(box(a-w/2,b-27*u+q*(l+g),w,l,1.4),{f:t0.ink}))}return{L,u,pt}}
 // Its row is always kept free, so nothing below moves when the week's first number goes in.
-const wkRow=K=>K.rule=='near'&&K.goal>0,wkLine=(K,x,y)=>{if(!(K.wk>0))return[];const s='WEEKLY AVERAGE '+fmt(Math.round(K.wk))+' kcal';return caps(s,x-capW(s,14,1)/2,y,14,mix(S.theme.ink,S.theme.bottom,.7),1)};
+const wkRow=K=>K.rule=='near'&&K.goal>0,wkLine=(K,x,y)=>{if(!(K.wk>0))return[];const s='WEEKLY AVERAGE '+fmt(Math.round(K.wk))+(isSteps(K)?' steps':' kcal');return caps(s,x-capW(s,14,1)/2,y,14,mix(S.theme.ink,S.theme.bottom,.7),1)};
 function macros(M,get,W,live){const L=[],K=M.find(t=>t.id=='kcal'),B=M.filter(t=>t.id!='kcal'),t0=S.theme,dimc=mix(t0.ink,t0.bottom,.55),tr=tone('#888888').track;let y=0;
  if(K){const i=get(K),o=popOf(i),good=o>0,co=good?mix(pal().met,K.col,o):K.col,g=' / '+fmt(K.goal),v=i.n==null?'0':fmt(Math.round(i.n)),z=54;
   if(live)L.push(X(g.trim(),W/2+6,46,z*.8,dimc),icon(K.icon,W/2-190,28,56,co));else{const w1=wid(v,z),w2=wid(g,z),x=W/2-(w1+w2)/2;L.push(X(v,x,46,z,t0.ink),X(g,x+w1,46,z,dimc),icon(K.icon,x-42,28,58,co))}
@@ -454,18 +468,24 @@ function plan(T,on){const sp=T.find(t=>t.rule=='split'),big=!!sp&&on('body'),M=i
  return{sp,big,R,K,M:M.filter(t=>t!==K),rest:b.filter(t=>t!==R)}}
 let muscles;
 const muscleSets=()=>muscles??=BODY.map(f=>{const by=new Map();for(const[d,u,l]of f.m){const q=u+'|'+l;by.set(q,(by.get(q)||'')+d)}return[...by].map(([q,d])=>[...q.split('|'),d])});
-function hero({sp,R,K,rest},get,v,W,live){const t=S.theme,cx=W/2,full=W,k=Math.min((full-W*.036)/840,1.17),off=(full-420*k)/2,sp1=Math.min(W,900)/900*22,wcol=sp.col,lv={0:'#96969a',...pal().lv},A=[],L=[],gone=[];
+const ZB=1.6;
+function hero({sp,R,K,rest},get,v,W,live,near){const t=S.theme,cx=W/2,full=W,k=Math.min((full-W*.036)/840,1.17),off=(full-420*k)/2,sp1=Math.min(W,900)/900*22,wcol=sp.col,lv={0:'#96969a',...pal().lv},A=[],L=[],gone=[];
  muscleSets();
- BODY.forEach((f,i)=>{const o={x:cx+(i?off:-off)-210*k,y:0,k};A.push(P(f.o,{...o,f:'#646468',s:'#a5a5a9',sw:2.5}));for(const[u,l,d]of muscles[i])A.push(P(d,{...o,f:lv[v=='upper'?u:v=='lower'?l:0]}))});
+ const both=(A,off,k,top)=>BODY.forEach((f,i)=>{const o={x:cx+(i?off:-off)-210*k,y:-top[i]*k,k};A.push(P(f.o,{...o,f:'#646468',s:'#a5a5a9',sw:2.5}));for(const[u,l,d]of muscles[i])A.push(P(d,{...o,f:lv[v=='upper'?u:v=='lower'?l:0]}))});if(!near)both(A,off,k,[0,0]);
  const cap=v?SPLIT[v]:live?'Pick one':'No workout',co=v?(v=='rest'?pal().met:wcol):'#8a8a92',gap=2*off-140*k;
  A.push(X(cap,cx,72*k,fitZ(cap,gap-30*k,76*k),t.ink,{a:'middle'}),P(burst(cx,184*k,42*k),{f:co}),icon(v=='rest'?'moon-star':sp.icon,cx,184*k,39*k,pal().dark),...sc(sp.id,sp.name,cx,121*k,gap-40*k,Math.max(24*k,live?25:0),mix(t.ink,t.bottom,.62),{a:'middle',w:600}));
  const out={A,L},room=2*off-130*k,u=Math.min(W,900)/1470,yc=684*k+14+13*u-4*106*u*((off-66*k)/(W-26*u))**2,y0=yc+Math.min(W,900)/900*46,y1=346*k+sp1*1.5,y2=K?yc-22-sp1:684*k-8;let H=684*k;
- if(R){const d=Math.min(y2-y1,room-2*sp1)*(W>1150?1:.8),q=d/394,y=(y1+y2-d)/2;out.ring={x:cx-d/2,y,d};for(const p of ring(R,get(R),live))L.push(move(p,cx-200*q,y-3*q,q))}
+ if(R){const d=Math.min(y2-y1,room-2*sp1)*(W>1150?1:.8),q=d/394,y=(y1+y2-d)/2;out.ring={x:cx-d/2,y,d};for(const p of ring(R,get(R),live))L.push(move(p,cx-200*q,y-3*q,q));if(R.wk>0){L.push(...wkLine(R,cx,y+d+30));if(!K)H=Math.max(H,y+d+44)}}
  if(K){const i=get(K),a=arcOf(K,i,W,y0),b=Math.round(y0+120*u+72),dimc=mix(t.ink,t.bottom,.55),o=popOf(i),c=o>0?mix(pal().met,K.col,o):K.col,g=' / '+fmt(K.goal),unit=i.pre?' avg kcal':' kcal',val=i.n==null?'0':fmt(Math.round(i.n)),z=54;L.push(...a.L);out.kcal=b;
   if(live)L.push(X(g.trim(),cx+6,b,z*.8,dimc),X('kcal',cx+6+wid(g.trim()+' ',z*.8),b,30,dimc,{w:600}),icon(K.icon,cx-194,b-18,54,c));
   else{const w0=wid(val,z),w1=wid(g,z*.8),x=cx-(w0+w1+wid(unit,30,600)-46)/2;L.push(X(val,x,b,z,t.ink),X(g,x+w0,b,z*.8,dimc),X(unit,x+w0+w1,b,30,dimc,{w:600}),icon(K.icon,x-40,b-18,56,c))}
   L.push(...wkLine(K,cx,b+32));H=b+(wkRow(K)?38:12)}
- out.h=H;return out}
+ out.h=H;
+ // Close up, each body stands about midway between the edge and the middle, never so big that a hand reaches the steps ring. A leg day
+ // goes from the top of the abs to the bottom of the quads in front, and from the glutes to the calves behind. The arms are always whole.
+ if(near){const L=[],leg=v=='lower',at=W*.335,q=Math.max(k,Math.min(leg?k*684/410:k*near,(at-(out.ring&&!leg?out.ring.d/2+W*.012:W*.075))/210));
+  both(L,at,q,leg?[142,212]:[0,0]);out.far={L,top:leg,fd:leg?.14:Math.min(.18,Math.max(.06,1-372*q/(684*k))),h:684*k}}
+ return out}
 // Small spaced capitals, set letter by letter so the page and the picture space them the same way.
 const capW=(s,z,keep)=>[...keep?s:s.toUpperCase()].reduce((a,c)=>a+wid(c,z,700,'Lato')+z*.08,-z*.08);
 const caps=(s,x,y,z,f,keep)=>{const L=[];for(const c of keep?s:s.toUpperCase()){if(c!=' ')L.push(X(c,x,y,z,f,{fam:'Lato'}));x+=wid(c,z,700,'Lato')+z*.08}return L};
@@ -528,7 +548,7 @@ function draw(cv){
  const Z=isZero(dayOf())?S.zero:null,avgM=!Z&&S.nums=='avg',sm=avgM?summary(T,days):null,day=D[dayOf()]||{},jd=judge(sm?{...day,...sm.d}:day,T,avgM?null:dayOf()).r,get=x=>info(x,day,jd[x.id],sm?.a);
  const cells=S.endless?Z?monthDays2(Z):monthDays(dayOf()||today()):null,shown=cells?.length??n;
  const on=k=>S.blocks.some(b=>b.k==k&&b.on),pl=plan((avgM?T:flex(T,dayOf())).filter(x=>x.stat!='hide'||x.rule=='split'),on),sv=SPLIT[day[pl.sp?.id]]?day[pl.sp.id]:'';
- const mk={board:w=>chips(pl.rest,get,w),macros:w=>macros(pl.M,get,w),body:w=>{const h=hero(pl,get,sv,w);return{...h,L:[...h.A,...h.L]}}};
+ const mk={board:w=>chips(pl.rest,get,w),macros:w=>macros(pl.M,get,w),body:w=>{const h=hero(pl,get,sv,w,false,tall?0:ZB);return{...h,L:[...h.A,...h.L]}}};
  const has={board:pl.rest.length,macros:pl.M.length,body:pl.big,handle:S.handle};
  let B=S.blocks.filter(b=>b.on&&BLK[b.k]&&(!(b.k in has)||has[b.k])).map(b=>({...b,z:b.s/100}));if(!B.length)return;
  const pad=tall?170:104,gp=tall?56:30,near=(b,i)=>b.k=='legend'&&B[i+1]?.k=='grid';
@@ -549,6 +569,9 @@ function draw(cv){
   if(b.k=='grid'){const gapv=L.p*t.gap/100,cell=L.p-gapv,gw=L.p*L.c-gapv,x0=(W-gw)/2,q=Z?soft(W,HH):c,ghost=Z&&!cells?[...Array(n)].map((_,i)=>{if(i>=Z.at-1)return 0;return level(iso(at(Z.from,i)),T)}):0;
    for(let i=0;i<shown;i++){const x=x0+i%L.c*L.p,yy=y+Math.floor(i/L.c)*L.p*ROW,ch=L.p*BAR;const v=cells?level(cells[i],T):Z?ghost[i]:J[i].lv||(iced(iso(at(start(),i)))?3:0);if(v==3){iceBox(q,x,yy,cell,ch,Math.min(ch/2,ch*t.round/60));continue}q.fillStyle=v==2?t.beyond:v?t.hit:t.empty;q.beginPath();q.roundRect(x,yy,cell,ch,Math.min(ch/2,ch*t.round/60));q.fill()}
    if(Z)failed(c,q.canvas,y,b.h,'Restarting '+backOn(dayOf()))}
+  // In the shorter pictures the bodies are close up and fade out where they are cropped, at the top and bottom only.
+  if(b.art?.far){const F=b.art.far,o=document.createElement('canvas');o.width=W;o.height=HH;const q=o.getContext('2d');drawOf(q,F.L,X0,y,b.z);q.globalCompositeOperation='destination-in';const ease=[[0,0],[.2,.1],[.4,.35],[.6,.65],[.8,.9],[1,1]],g=q.createLinearGradient(0,y,0,y+F.h*b.z);
+   if(F.top)for(const[p,a]of ease)g.addColorStop(p*F.fd,`rgba(0,0,0,${a})`);for(const[p,a]of ease)g.addColorStop(1-F.fd+p*F.fd,`rgba(0,0,0,${1-a})`);q.fillStyle=g;q.fillRect(0,0,W,HH);c.drawImage(o,0,0)}
   if(b.art)drawOf(c,b.art.L,X0,y,b.z);
   // The wake up line sits in the gap above the bodies, so it never moves anything.
   if(b.k=='body'&&!avgM&&day.wake){const g=bi?gaps[bi-1]+(near(B[bi-1],bi-1)?0:ext):gp,q=Math.min(b.z,g/44);drawOf(c,wakeArt(day.wake,IW/q,0),X0,y-g/2+10*q,q)}
@@ -589,7 +612,7 @@ function buildTiles(){const T=live(),pl=plan(T,()=>true),{sp,M,rest}=pl,out={};l
   art(e,(d,m,q)=>({L:macros(flexNow(M),q,W,true).L,w:W,h:H}));out.macros=el('div',{},e)}
  const adj=el('div',{id:'adj',hidden:true});adj.setAttribute('role','note');
  if(sp){const W=760,none=f=>info(f,{},0),b0=hero(pl,none,'',W,true),H=b0.h,pc=(a,b)=>a/b*100+'%',e=el('div'),v=el('div',{className:'v bd'}),top=el('div',{className:'over'}),sg=el('div',{className:'seg',id:'t-'+sp.id});for(const k in SPLIT)sg.append(...(sg.children[0]?[el('i',{textContent:'/',ariaHidden:'true'})]:[]),el('button',{id:'sp-'+k,textContent:SPLIT[k],onclick:()=>{sg.classList.add('tap');clearTimeout(sg._t);sg._t=setTimeout(()=>sg.classList.remove('tap'),260);edit(d=>{if(d[sp.id]==k)delete d[sp.id];else d[sp.id]=k})}}));
-  let key,was;const h=el('span');h.style.display='contents';v.append(h,top);live$.push({h,fn:d=>{const x=SPLIT[d[sp.id]]?d[sp.id]:'',n=x+sel+JSON.stringify(S.theme);if(n==key)return null;key=n;const f=was===x+sel?0:4;was=x+sel;return{L:hero(pl,none,x,W,true).A,w:W,h:H,fade:x?f:0}}});art(top,(d,m,q)=>({L:hero({...pl,K:pl.K&&flexNow([pl.K])[0]},q,'',W,true).L,w:W,h:H}));
+  let key,was;const h=el('span');h.style.display='contents';v.append(h,top);live$.push({h,fn:d=>{const x=SPLIT[d[sp.id]]?d[sp.id]:'',n=x+sel+JSON.stringify(S.theme);if(n==key)return null;key=n;const f=was===x+sel?0:4;was=x+sel;return{L:hero(pl,none,x,W,true).A,w:W,h:H,fade:x?f:0}}});art(top,(d,m,q)=>({L:hero({...pl,R:pl.R&&flex([pl.R])[0],K:pl.K&&flexNow([pl.K])[0]},q,'',W,true).L,w:W,h:H}));
   if(pl.R){const{x,y,d}=b0.ring,o=el('label',{className:'hit',id:'t-'+pl.R.id},inp(pl.R,`left:15%;width:70%;top:36%;height:28%;text-align:center;color:var(--ink);--m:11px;--z:${d*.193/W*100}cqw`));o.style.cssText=`left:${pc(x,W)};top:${pc(y,H)};width:${pc(d,W)};height:${pc(d,H)};border-radius:50%`;v.append(o)}
   if(pl.K)v.append(inp(pl.K,`left:${pc(W/2-154,W)};width:${pc(150,W)};top:${pc(b0.kcal-50,H)};height:${pc(62,H)};text-align:right;color:var(--ink);--z:7.1cqw`),goalB(pl.K,`left:${pc(W/2+4,W)};width:${pc(230,W)};top:${pc(b0.kcal-54,H)};height:${pc(72,H)}`));
   e.append(sg,wakeField(),v);out.body=e}
@@ -682,6 +705,10 @@ function adjust(){const e=$('adj');if(!e)return;const T=live(),K=kcalOf(T),k=tod
   else if(S.adjOff!=k&&Math.abs(q-K.goal)>=50)p('Moved daily goal: '+fmt(q)+' kcal',', or '+fmt(Math.round(q*(1-z)))+' to '+fmt(Math.round(q*(1+z)))+(q<=K.goal*.75||q>=K.goal*1.5?'. It would bring your week closer to your goal.':'. It would even out your week.'));
   if(over)p('If you end today on your current calories, this week can’t be recovered,',' no matter the deficit.');
   shut1=()=>put({adjOff:lost||over?k+'!':k})}
+ {const R=stepsOf(T);if(ready&&!nope&&R&&sel==k&&!isZero()&&idx(k)<total()&&stepWeek(k)&&S.stepOff!=k){const{left,goal,q}=pace(k,R.goal),was=shut1;
+  if(!q)p('Your steps for this week are done.',' You’ve reached '+fmt(goal)+'.');
+  else if(Math.abs(q-R.goal)>=(left>1?R.goal/100:1))p('Moved daily steps: '+fmt(q),(left>1?', each day until '+(weekDays(k).at(-1)==iso(at(monday(k),6))?'Sunday':'your last day'):', today')+'. It would bring your week to '+fmt(goal)+'.');
+  shut1=()=>{was();put({stepOff:k})}}}
  if(!P.length){e.hidden=true;return}
  // The X stays the same button while the words are the same, so a redraw in the middle of a tap can't swallow it.
  e.shut=()=>{shut1();adjust()};const words=P.map(q=>q.textContent).join('\n');if(!e.hidden&&e.words==words)return;e.words=words;const x=el('button',{onclick:()=>e.shut()});x.setAttribute('aria-label','Close this note');x.innerHTML='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';e.replaceChildren(el('div',{},...P),x);e.hidden=false}
@@ -700,7 +727,7 @@ function show(){
  if(tab=='widgets'&&$('dEdit').open)wDraws();pushWidgets();
 }
 // Sheets slide back down before they close.
-function shut(d){if(!d.open||d.classList.contains('shut'))return;if(calm())return d.close();d.classList.add('shut');setTimeout(()=>{d.close();d.classList.remove('shut')},250)}
+function shut(d){if(!d.open||d.classList.contains('shut'))return;const a=document.activeElement;if(a&&d.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();if(calm())return d.close();d.classList.add('shut');setTimeout(()=>{d.close();d.classList.remove('shut')},250)}
 let tm;function toast(t,ms=3500){$('toast').textContent=t;try{$('toast').hidePopover();$('toast').showPopover()}catch{}clearTimeout(tm);tm=setTimeout(()=>$('toast').hidePopover(),ms)}
 const go=n=>{document.activeElement?.blur?.();const o=idx(sel);sel=iso(at(start(),Math.max(lowest(),Math.min(total()-1,n))));show();const k=Math.sign(idx(sel)-o);if(k&&!calm())$('dH').animate([{opacity:0,transform:`translateX(${k*18}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})};
 $('prev').onclick=()=>go(idx(sel)-1);$('next').onclick=()=>go(idx(sel)+1);
@@ -715,8 +742,10 @@ const field=(id,label,type,val,set,o={})=>{const i=o.opts?el('select',{},...Obje
  let old=null;const wasPre=()=>o.pre!=null&&o.pre!==''&&val===o.pre;if(o.pre!=null){i.addEventListener('focus',()=>{if(wasPre()&&i.value){old=i.value;i.value=''}});i.addEventListener('blur',()=>{if(old!=null&&!i.value.trim())i.value=old;old=null})}
  const ev=()=>{let v=i.value;if(old!=null&&!v.trim()){set(o.pre);val=o.pre;return}if(type=='number'){v=num(v);if(Number.isNaN(v)||(v==null&&!o.empty)||(v!=null&&v<(o.lo??0))||v>(o.hi??1e9)||(o.int&&v%1)){i.value=pv();return toast(o.err||'Use a number for '+label.toLowerCase())}}else if(type=='range')v=+v;else if(type=='text'){v=v.trim();if(!v&&o.need){i.value=val;return toast('This needs a name')}}
   if(set(v)===false)i.value=val;else{val=v;if(type=='number')i.value=pv()}};
+ // iPhone sends no change event once a script has put commas into the box, so a typed edit is kept when the box is left, on Enter, and when its sheet closes.
+ const typed=!o.opts&&!['range','color','date'].includes(type);let dirty=false;const keep=()=>{if(dirty){dirty=false;ev()}};if(typed){i.addEventListener('input',()=>dirty=true);i.addEventListener('change',keep);i.addEventListener('blur',keep);i.addEventListener('keydown',e=>{if(e.key=='Enter')i.blur()})}
  if(type=='number')i.oninput=()=>commas(i,(val??0)<100);
- i[type=='range'||type=='color'||(type=='text'&&!o.need)?'oninput':'onchange']=ev;return el('label',{className:o.wide?'wide':''},label,i)};
+ if(!typed)i[type=='range'||type=='color'?'oninput':'onchange']=ev;else if(type=='text'&&!o.need)i.addEventListener('input',ev);return el('label',{className:o.wide?'wide':''},label,i)};
 function sorter(items,row,done){const L=el('div',{className:'list'});items.forEach((it,i)=>{const h=el('button',{className:'h',textContent:'≡'});h.setAttribute('aria-label','Move, drag or use the arrow keys');const R=el('div',{className:'row'},h,...row(it,i));R.i=i;L.append(R);
   const commit=()=>done([...L.children].map(r=>items[r.i]));
   h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);R.classList.add('drag');h.onpointermove=v=>{for(const o of L.children){if(o===R)continue;const b=o.getBoundingClientRect(),m=b.top+b.height/2,me=[...L.children].indexOf(R),ot=[...L.children].indexOf(o);if(ot<me&&v.clientY<m){o.before(R);h.setPointerCapture(e.pointerId);break}if(ot>me&&v.clientY>m&&(!o.nextSibling||v.clientY<o.nextSibling.getBoundingClientRect().top+9)){o.after(R);h.setPointerCapture(e.pointerId);break}}};
@@ -772,7 +801,7 @@ function askStart(z,def,lo,more){const t=today(),tm=iso(at(t,1)),hi=iso(at(t,365
  const quick=[[t,'Today'],[tm,'Tomorrow']].filter(q=>q[0]>=lo).map(([k,n])=>el('button',{textContent:n,id:k==t?'rToday':'rTom',onclick:()=>set(k)})),go=el('button',{id:'fGo',className:'main',textContent:'Start over'});let day;
  const set=k=>{day=k;inp.value=k;quick.forEach(q=>q.setAttribute('aria-pressed',(q.id=='rToday'?t:tm)==k));inp.className=k!=t&&k!=tm?'on':'';$('fP').textContent='Day 1 is '+dm(k)+'. '+(k>tm?'Every day until then is day 0 and doesn\u2019t count. ':k==tm?'The rest of today is day 0 and doesn\u2019t count. ':'')+'Your streak and squares clear, and you can bring them back later.'};
  inp.onchange=()=>{const v=inp.value;if(!v||v<lo||v>hi){toast('Pick a day from '+at(lo).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' on');return set(day)}set(v)};
- go.onclick=()=>{const end=iso(at(day,-1)),d=z.day<end?z.day:end;put({start:day,missAsk:t,zero:{...z,day:d,at:Math.round((at(d)-at(from))/864e5)+1}});sel=t;re();shut($('dFail'));toast(day>t?'Today is day 0. Day 1 is '+dm(day)+'.':'New run. Day 1 '+(day==t?'is today.':'was '+name(day)+'.'),4500)};
+ go.onclick=()=>{const end=iso(at(day,-1)),d=z.day<end?z.day:end;put({start:day,missAsk:t,zero:{...z,on:t,day:d,at:Math.round((at(d)-at(from))/864e5)+1}});sel=t;re();shut($('dFail'));toast(day>t?'Today is day 0. Day 1 is '+dm(day)+'.':'New run. Day 1 '+(day==t?'is today.':'was '+name(day)+'.'),4500)};
  $('fI').hidden=true;$('fT').textContent='When is your new day 1?';$('fB').replaceChildren(...[el('div',{className:'rs1'},...quick,inp),go,more].filter(Boolean));set(def<lo?lo:def);if(!$('dFail').open)$('dFail').showModal()}
 $('fail').onclick=()=>{if(ready)askFail()};
 // Tapping the flame asks before it freezes the open day, or before it takes that day's freeze back. On today it asks about
@@ -799,17 +828,21 @@ $('streak').onclick=()=>{if(!ready||document.querySelector('dialog[open]'))retur
 // Finishing a frozen day gives its freeze back while the freeze can still be removed.
 function thaw(k){if(iced(k)&&!fixed(k)&&judge(D[k],live(),k).lv){const{[k]:_,...iceAt}=S.iceAt;put({ice:S.ice.filter(x=>x!=k),iceAt});toast('Day achieved, so your freeze is back')}}
 // The first finished week of this run whose average fell outside the limits, unless it was let go. A week with nothing logged has no verdict.
-function badWeek(){const K=kcalOf(live());if(!K||K.opt||!S.start||isZero())return null;const now=monday(today());for(let m=monday(start());m<now;m=iso(at(m,7))){if(m<(S.weekFrom||'')||(S.okWeeks||[]).includes(m))continue;const l=weekDays(m),v=eaten(l),a=mean(v);if(a!=null&&Math.abs(Math.round(a)-K.goal)>lim(K))return{m,l,n:v.length,a:Math.round(a),K}}return null}
+function badWeek(){const K=kcalOf(live()),R=stepsOf(live());if(!S.start||isZero())return null;const now=monday(today());for(let m=monday(start());m<now;m=iso(at(m,7))){if((S.okWeeks||[]).includes(m))continue;const l=weekDays(m),w={m,l};
+ if(K&&!K.opt&&m>=(S.weekFrom||'')){const v=eaten(l),a=mean(v);if(a!=null&&Math.abs(Math.round(a)-K.goal)>lim(K))Object.assign(w,{n:v.length,a:Math.round(a),K})}
+ if(R&&!R.opt&&m>=(S.stepFrom||'')){const v=walked(l),sum=sumUp(v);if(v.length&&sum<R.goal*v.length)w.R={sum,n:v.length,goal:R.goal*v.length}}
+ if(w.K||w.R)return w}return null}
 // A missed day that isn't frozen ends the run, and the day after it becomes day 1. It asks once a day, since the numbers may only be missing.
 function badDay(){const T=live();if(!S.start||isZero()||idx(today())>=total()||!T.some(t=>!t.opt&&t.rule!='bonus'&&t.rule!='log'))return null;for(let i=idx(today())-1;i>=0;i--){const k=iso(at(start(),i));if(!level(k,T))return k}return null}
 function askMiss(){if(!ready||S.missAsk==today()||document.querySelector('dialog[open]'))return;const k=badDay();if(!k)return;const next=iso(at(k,1)),dt=k=>k==today()?'today':k==iso(at(today(),-1))?'yesterday':at(k).toLocaleDateString('en-US',{month:'short',day:'numeric'}).replace(' ','\u00a0'),b=(id,textContent,main,onclick)=>el('button',{id,className:main?'main':'q',textContent,onclick}),ice=!noIce(k),bye=()=>shut($('dFail'));put({missAsk:today()});
  $('fI').hidden=true;$('fT').textContent=cap(dt(k))+' was missed';$('fP').textContent='A missed day ends the challenge, so '+dt(next)+' becomes day 1.'+(ice?' A freeze keeps your run going, and you have '+leftIce()+' of '+FREEZES+' left.':' You don\u2019t have a freeze you can use on it.')+' If the numbers just aren\u2019t in yet, add them first.';
  $('fB').replaceChildren(...[ice&&b('mIce','Use a freeze',1,()=>{put({ice:[...(S.ice||[]),k],iceAt:{...S.iceAt,[k]:Date.now()},missAsk:''});go(idx(k));bye();freezeUp();toast(cap(dt(k))+' is frozen. '+leftIce()+' of '+FREEZES+' freezes left');setTimeout(askMiss,1500)}),
-  b('mFill','Fill in '+dt(k),!ice,()=>{go(idx(k));bye()}),b('mGo','Start over from '+dt(next),0,()=>{put({start:next,zero:{day:k,from:start(),at:idx(k)+1,prev:S.zero||null}});sel=iso(at(start(),last()));re();bye();toast('New run. Day 1 '+(next==today()?'is today.':'was '+dt(next)+'.'),4500)}),b('mDay','Choose another day',0,()=>askStart({day:k,from:start(),prev:S.zero||null},today(),next))].filter(Boolean));$('dFail').showModal()}
+  b('mFill','Fill in '+dt(k),!ice,()=>{go(idx(k));bye()}),b('mGo','Start over from '+dt(next),0,()=>{put({start:next,zero:{day:k,on:today(),from:start(),at:idx(k)+1,prev:S.zero||null}});sel=iso(at(start(),last()));re();bye();toast('New run. Day 1 '+(next==today()?'is today.':'was '+dt(next)+'.'),4500)}),b('mDay','Choose another day',0,()=>askStart({day:k,from:start(),prev:S.zero||null},today(),next))].filter(Boolean));$('dFail').showModal()}
 const askRun=()=>{askWeek();askMiss()};
 function askWeek(){if(!ready||document.querySelector('dialog[open]'))return;const w=badWeek();if(!w)return;const end=iso(at(w.m,6)),next=iso(at(w.m,7)),dt=k=>at(k).toLocaleDateString('en-US',{month:'short',day:'numeric'}),b=(id,textContent,main,onclick)=>el('button',{id,className:main?'main':'q',textContent,onclick}),done=(o,m)=>{put(o);sel=iso(at(start(),last()));re();shut($('dFail'));toast(m,4500);setTimeout(askWeek,400)};
- $('fI').hidden=true;$('fT').textContent='Last week missed its limits';$('fP').textContent=`${dt(w.l[0])} to ${dt(w.l.at(-1))} averaged ${fmt(w.a)} kcal${w.n<w.l.length?` over ${w.n} logged ${w.n==1?'day':'days'}`:''}. The limits are ${fmt(Math.round(w.K.goal-lim(w.K)))} to ${fmt(Math.round(w.K.goal+lim(w.K)))}, so the challenge failed. If a number is wrong, tap outside and fix it first.`;
- $('fB').replaceChildren(b('wGo','Start over from '+dt(next),1,()=>done({start:next,zero:{day:end,from:start(),at:idx(end)+1,week:w.m,prev:S.zero||null}},'New run. Day 1 was '+dt(next)+'.')),b('wDay','Choose another day',0,()=>askStart({day:end,from:start(),week:w.m,prev:S.zero||null},today(),next)),b('wKeep','Keep my run anyway',0,()=>done({okWeeks:[...(S.okWeeks||[]),w.m]},'Your run carries on')));$('dFail').showModal()}
+ $('fI').hidden=true;{const span=dt(w.l[0])+' to '+dt(w.l.at(-1)),over=n=>n<w.l.length?` over ${n} logged ${n==1?'day':'days'}`:'';$('fT').textContent=w.K?'Last week missed its limits':'Last week missed its steps';
+ $('fP').textContent=[w.K&&`${span} averaged ${fmt(w.a)} kcal${over(w.n)}. The limits are ${fmt(Math.round(w.K.goal-lim(w.K)))} to ${fmt(Math.round(w.K.goal+lim(w.K)))}${w.R?'.':', so the challenge failed.'}`,w.R&&`${w.K?'It also':span} came to ${fmt(w.R.sum)} steps${over(w.R.n)}. The week needed ${fmt(w.R.goal)}, so the challenge failed.`,'If a number is wrong, tap outside and fix it first.'].filter(Boolean).join(' ')}
+ $('fB').replaceChildren(b('wGo','Start over from '+dt(next),1,()=>done({start:next,zero:{day:end,on:today(),from:start(),at:idx(end)+1,week:w.m,prev:S.zero||null}},'New run. Day 1 was '+dt(next)+'.')),b('wDay','Choose another day',0,()=>askStart({day:end,from:start(),week:w.m,prev:S.zero||null},today(),next)),b('wKeep','Keep my run anyway',0,()=>done({okWeeks:[...(S.okWeeks||[]),w.m]},'Your run carries on')));$('dFail').showModal()}
 function backupBox(){const f=el('input',{type:'file',id:'bkF',accept:'.json,application/json',hidden:true}),a=el('button',{className:'q',id:'bkS',textContent:'Save backup'}),b=el('button',{className:'q',id:'bkR',textContent:'Restore backup'});
  a.onclick=async()=>{const t=JSON.stringify({app:'75Tracker',version:1,settings:S,days:D}),bytes=new TextEncoder().encode(t);let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));await giveFile('75Tracker-backup-'+today()+'.json','application/json',btoa(s))};
  b.onclick=()=>f.click();
@@ -834,10 +867,11 @@ const re=()=>{sel=iso(at(start(),Math.max(lowest(),Math.min(total()-1,idx(sel)))
 for(const k of['tiles','layout','theme','setup','widgets'])$('tab-'+k).onclick=()=>{tab=k;pane();show()};
 // One button flips between logging and the finished picture, and each keeps its place on the page.
 let logY=0;
+if('scrollRestoration'in history)history.scrollRestoration='manual';
 // The blur behind the buttons starts right under the weekly average line, as the page sits when it's scrolled to the top. Near the end of the page it draws back, so Start over is never blurred.
-function haze(){const T=[...document.querySelectorAll('#live text')],i=T.map(e=>e.textContent[0]||' ').join('').indexOf('WEEKLY'),z=+document.documentElement.style.zoom||1,H=innerHeight/z,
-  gap=i<0?102:H-(T[i].getBoundingClientRect().bottom+scrollY)/z,left=(document.documentElement.scrollHeight-innerHeight-scrollY)/z;
- $('haze').style.setProperty('--hz',Math.max(93,Math.min(gap,H*.45,130+left)).toFixed(1)+'px')}
+function haze(){const T=[...document.querySelectorAll('#live text')],i=T.map(e=>e.textContent[0]||' ').join('').lastIndexOf('WEEKLY'),z=+document.documentElement.style.zoom||1,H=innerHeight/z,
+  gap=i<0?102:H-(T[i].getBoundingClientRect().bottom+scrollY)/z,all=(document.documentElement.scrollHeight-innerHeight)/z,left=all-scrollY/z,end=116,want=Math.max(93,Math.min(gap,H*.45));
+ $('haze').style.setProperty('--hz',(want<=end?want:end+(want-end)*Math.min(1,left/Math.max(1,Math.min(all,want-end)))).toFixed(1)+'px')}
 addEventListener('scroll',haze,{passive:true});addEventListener('resize',()=>setTimeout(haze));
 function view(){const on=S.view=='done',was=!$('done').hidden;if(on==was)return;if(on)logY=scrollY;document.body.classList.toggle('read',on);
  for(const e of[document.querySelector('main>header'),document.querySelector('main>section')])e.hidden=on;$('done').hidden=!on;$('view').setAttribute('aria-label',on?'Show editing view':'Show finished view');show();scrollTo(0,on?0:logY);
@@ -898,8 +932,8 @@ function pickIcon(now,set,gI='tI',qI='tQ',cI='tC'){const g=$(gI),q=$(qI),c=$(cI)
   n=0;g.replaceChildren();g.scrollTop=0;more();c.textContent=!list.length?'No icon matches that. Try another word.':all?fmt(list.length)+(list.length==1?' icon':' icons'):''};
  q.oninput=find;g.onscroll=()=>{if(n<list.length&&g.scrollTop+g.clientHeight>g.scrollHeight-200)more()};find();
  library().then(l=>{if(g._my!==my)return;all=l.map(([k,d])=>['ms:'+k,d]);find()},()=>{if(g._my===my)c.textContent="The full icon list couldn't be opened on this device."})}
-function openTile(i){slot=i;const t=S.tiles[i],up=o=>{setSlot(i,{...S.tiles[i],...o});help()},help=()=>{const t=S.tiles[i];$('tN').textContent=t.name;$('tH').textContent=(t.id=='kcal'&&t.rule=='near'?'Your limits are '+fmt(Math.round(t.goal-lim(t)))+' to '+fmt(Math.round(t.goal+lim(t)))+' '+(t.unit||'')+'. The average of the week has to land between them.':RHELP[t.rule])+' Changing a goal recolors earlier days too.'};help();
- const N=['atleast','near','atmost'].includes(t.rule),P0=PRE.find(p=>p.id==t.id)||{},nf=(k,l,o)=>field('t-e-'+k,l,'number',t[k],v=>{up({[k]:v});},{...o,pre:P0[k]}),A=[field('t-e-name','Name','text',t.name,v=>up({name:v}),{need:1,pre:P0.name}),field('t-e-unit','Unit','text',t.unit,v=>up({unit:v}),{ph:'g, km, pages',pre:P0.unit}),
+function openTile(i){slot=i;const t=S.tiles[i],up=o=>{setSlot(i,{...S.tiles[i],...o});help()},help=()=>{const t=S.tiles[i];$('tN').textContent=t.name;$('tH').textContent=(t.id=='kcal'&&t.rule=='near'?'Your limits are '+fmt(Math.round(t.goal-lim(t)))+' to '+fmt(Math.round(t.goal+lim(t)))+' '+(t.unit||'')+'. The average of the week has to land between them.':isSteps(t)?'Every day needs its steps logged. By Sunday the days together have to reach '+fmt(t.goal)+' a day.':RHELP[t.rule])+' Changing a goal recolors earlier days too.'};help();
+ const N=['atleast','near','atmost'].includes(t.rule),P0=PRE.find(p=>p.id==t.id)||{},nf=(k,l,o)=>field('t-e-'+k,l,'number',t[k],v=>{const c=S.tiles[i],o={[k]:v};if(k=='goal'&&t.rule=='atleast'&&c.bonus!=null&&(c.bonus<=v||Math.abs(c.bonus-c.goal*1.25)<1)){o.bonus=Math.round(v*125)/100;const b=$('t-e-bonus');if(b)b.value=grp(o.bonus)}up(o)},{...o,pre:P0[k]}),A=[field('t-e-name','Name','text',t.name,v=>up({name:v}),{need:1,pre:P0.name}),field('t-e-unit','Unit','text',t.unit,v=>up({unit:v}),{ph:'g, km, pages',pre:P0.unit}),
  field('t-e-rule','How it counts','',t.rule,v=>{const c=S.tiles[i];up({rule:v,goal:c.goal??1,pct:c.pct??10,rest:c.rest??false});openTile(i)},{opts:RULES,wide:1})];
  if(N)A.push(nf('goal','Goal'));if(t.rule=='near')A.push(nf('pct','Hit within ± %'));if(t.rule=='atleast'||t.rule=='atmost')A.push(nf('bonus',t.rule=='atleast'?'Exceeded from':'Exceeded at or under (optional)',{empty:1,ph:t.rule=='atleast'&&t.goal>0?fmt(t.goal*1.25):''}));
  if(t.rule=='check')A.push(field('t-e-rest','Rest days','',t.rest?'y':'n',v=>up({rest:v=='y'}),{opts:{y:'Allowed, count as hit',n:'Not allowed'}}));
@@ -958,7 +992,7 @@ function within(id,o,f){const was=[S,D,sel,asOf];if(o.set)S={...S,widgets:{...S.
   if(th?.c)tint(th.c,th.l||pal(th.c).theme);if(black??(S.amoled&&!th))S={...S,theme:onBlack(S.theme)};return f()}finally{[S,D,sel,asOf]=was}}
 // Without a last day the percentage is the share of days achieved, and rings fill against the best streak or the month.
 const topRun=lv=>{let b=0,n=0;for(let i=0;i<total();i++){const l=level(iso(at(start(),i)));if(l>=lv&&l<3)b=Math.max(b,++n);else if(l!=3&&i<total()-1)n=0}return b};
-const pctDay=()=>S.endless?(([a,b])=>b?Math.floor(100*a/b+1e-9):0)(tally(Array.from({length:total()},(_,i)=>iso(at(start(),i))))):Math.round(100*Math.max(0,Math.min(1,(idx(today())+1)/S.days))),dayN=()=>isZero()?0:Math.max(0,Math.min(total(),idx(today())+1)),
+const pctDay=()=>S.endless?(([a,b])=>b?Math.floor(100*a/b+1e-9):0)(sumUp(Array.from({length:total()},(_,i)=>iso(at(start(),i))))):Math.round(100*Math.max(0,Math.min(1,(idx(today())+1)/S.days))),dayN=()=>isZero()?0:Math.max(0,Math.min(total(),idx(today())+1)),
  nHits=()=>{const T=live();let n=0;for(let i=Math.max(0,last());i>=0;i--)if(judge(D[iso(at(start(),i))],T,iso(at(start(),i))).lv)n++;return n},
  nDone=()=>{const T=checks(),J=judge(D[sel],live()).r;return[T.filter(t=>J[t.id]).length,T.length]},shortDate=()=>at(today()).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const txtOf=k=>({day:()=>'Day '+fmt(dayN())+' of '+ofDays(),pct:()=>pctDay()+'%',left:()=>S.endless?'\u221e days left':nDays(Math.max(0,S.days-Math.max(0,dayN())))+' left',hits:()=>fmt(nHits())+' achieved',tasks:()=>nDone().join(' of ')+' tasks',ice:()=>leftIce()+' of '+FREEZES+' freezes',date:()=>at(today()).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),name}[k]()),
@@ -1139,6 +1173,8 @@ function runsOf(){const t=today(),l=[],end=iso(at(start(),total()-1));if(start()
 // Days logged before the first run on record, as when the first day was moved later, still belong to all time.
 function pastOf(first){const l=[];for(const k of Object.keys(D).filter(k=>DAYK.test(k)&&k<first&&live().some(t=>D[k][t.id]!=null)).sort()){const e=l.at(-1);if(e&&iso(at(e.b,1))==k)e.b=k;else l.push({a:k,b:k})}return l}
 // Four tabs, each with its own job: how this run is going, how each task is doing, how numbers move, and everything so far.
+// Streaks look at every run, also the ones that were ended. A run that ended to start over the same day keeps that day, since it was already part of its streak.
+function streakSpan(){const R=[];let next=start();for(let z=S.zero;z;z=z.prev){const b=z.on&&z.on==next?next:z.day;if(z.from&&z.from<=b)R.unshift({a:z.from,b});next=z.from||next}return[...pastOf(R[0]?.a||start()),...R,...(start()<=today()?runsOf().slice(-1):[])]}
 const AT={over:'Overview',tasks:'Tasks',trend:'Trends',hist:'History'};let aT='over',aM='',aN=12,aR='';
 const runSpan=()=>runsOf().slice(-1),allSpan=()=>{const R=runsOf();return[...pastOf(R[0]?.a||today()),...R]};
 // One entry per day. An unfinished today is left open, so the morning never lowers a percentage.
@@ -1187,7 +1223,7 @@ function overview(o,T){const l=daysOf(runSpan()),C=countD(l),hit=C.filter(x=>x.l
  const live1=runsOf().at(-1)?.b==today(),m=monday(live1?today():l.at(-1).k),by=new Map(l.map(x=>[x.k,x])),sh=x=>x.of?x.done/x.of:0,wk=[...'MTWTFSS'].map((c,i)=>{const k=iso(at(m,i)),x=by.get(k),v=x?sh(x):0,e=el('div',{className:k==today()?'now':''}),f=el('i');f.style.height=x&&v?Math.max(12,100*v)+'%':'0';f.dataset.l=x?.fz?3:x?.lv||0;if(x?.fz)f.style.height='100%';e.append(el('small',{textContent:x?Math.round(100*v)+'%':'\u00a0'}),el('span',{},f),el('b',{textContent:c}));return img(e,at(k).toLocaleDateString('en-US',{weekday:'long'})+', '+(x?Math.round(100*v)+'% of tasks done':'nothing yet'))}),
   avg=(a,b)=>mean(countD(l).filter(x=>x.k>=a&&x.k<b).map(x=>100*sh(x))),now=avg(m,'9999'),was=avg(iso(at(m,-7)),m),d=now==null||was==null?null:Math.round(now)-Math.round(was);
  // The longest runs, centered like a bell, with the dates they began and ended
- const best=lv=>{const R=[];let c=null,s;const end=()=>{if(c)R.push(c);c=null};for(const x of l){if(x.s!==s){end();s=x.s}if(x.lv>=lv)c={n:(c?.n||0)+1,a:c?.a||x.k,b:x.k};else if(!x.fz&&!x.open)end()}end();return R.sort((a,b)=>b.n-a.n||(a.b<b.b?1:-1))};
+ const every=daysOf(streakSpan()),best=lv=>{const R=[];let c=null,s;const end=()=>{if(c)R.push(c);c=null};for(const x of every){if(x.s!==s){end();s=x.s}if(x.lv>=lv)c={n:(c?.n||0)+1,a:c?.a||x.k,b:x.k};else if(!x.fz&&!x.open)end()}end();return R.sort((a,b)=>b.n-a.n||(a.b<b.b?1:-1))};
  const group=(lv,f,name,id)=>{const R=best(lv),top=R[0]?.n||0,now=live1?streak(lv):0,fl=el('span');fl.innerHTML=flameSvg(top?f:ASH,id);return el('div',{className:'sg'},el('header',{},fl,el('h4',{textContent:name}),el('b',{textContent:nDays(top)})),...R.slice(0,3).map(r=>{const b=el('i',{textContent:fmt(r.n)});b.dataset.l=lv;b.style.width=Math.max(12,100*r.n/top)+'%';return el('div',{className:'sb'},el('small',{textContent:aDay(r.a)}),el('span',{},b),el('small',{textContent:aDay(r.b)}))}),dim(top?now?now>=top?'That\u2019s the one you\u2019re on now.':'You\u2019re on '+nDays(now)+' now, '+fmt(top-now)+' short of it.':'No streak right now.':'None yet.'))};
  o.append(head,sec(live1?'This week':'Final week',el('div',{className:'wkc'},...wk),dim(now==null?'Your week fills in as you go.':Math.round(now)+'% of tasks done'+(d==null?'.':d?', '+(d>0?'up ':'down ')+points(d)+' on '+(live1?'last week.':'the week before.'):', the same as '+(live1?'last week.':'the week before.')))),sec('Streaks',group(1,FL,'Highest streak','as0_'),group(2,pal().flame,'Highest exceeded streak','as1_')))}
 
@@ -1241,7 +1277,7 @@ function history1(o,T){const l=daysOf(allSpan()),C=countD(l),ms=byMonth(l),R=run
  if(R.length>1){const len=r=>Math.round((at(r.b)-at(r.a))/864e5)+1,big=Math.max(...R.map(len));o.append(sec('Runs',el('div',{className:'rn'},...[...R].reverse().slice(0,8).map((r,i)=>{const b=el('i');b.style.width=Math.max(3,100*len(r)/big)+'%';b.className=i||r.b!=today()?'':'on';return el('div',{},el('span',{},aSpan(r.a,r.b),el('b',{textContent:nDays(len(r))})),b)}))))}
  // Records, each with the day it happened
  const rec=T.filter(t=>['atleast','bonus','atmost'].includes(t.rule)).map(t=>{const less=t.rule=='atmost',d=l.filter(x=>!(less&&x.open)&&typeof D[x.k]?.[t.id]=='number'&&D[x.k][t.id]>0).reduce((a,x)=>!a||(less?D[x.k][t.id]<D[a.k][t.id]:D[x.k][t.id]>D[a.k][t.id])?x:a,null);return d&&[(less?'Lowest ':'Most ')+low(t.name),aNum(D[d.k][t.id],t),aDay(d.k,d.k.slice(0,4)!=today().slice(0,4))]}).filter(Boolean),
-  one=(lv,n)=>{const b=longest(l,lv);return b.n&&[n,nDays(b.n),aSpan(b.a,b.b)]},mt=ms.map(([m,d])=>{const[a,b]=tally(d.map(x=>x.k));return{m,a,b}}).filter(x=>x.b>=7).sort((a,b)=>b.a/b.b-a.a/a.b||b.a-a.a)[0];
+  every=daysOf(streakSpan()),one=(lv,n)=>{const b=longest(every,lv);return b.n&&[n,nDays(b.n),aSpan(b.a,b.b)]},mt=ms.map(([m,d])=>{const[a,b]=tally(d.map(x=>x.k));return{m,a,b}}).filter(x=>x.b>=7).sort((a,b)=>b.a/b.b-a.a/a.b||b.a-a.a)[0];
  o.append(sec('Records',list([...(R.length>1?[one(1,'Highest streak'),one(2,'Highest exceeded streak')]:[]),...rec,ms.length>1&&mt&&['Best month',pc0(mt.a,mt.b)+'%',aMon(mt.m)],['Days logged',fmt(l.filter(x=>T.some(t=>D[x.k]?.[t.id]!=null)).length),'of '+fmt(l.length)]].filter(Boolean))))}
 
 function ana(){const o=$('anO'),T=live(),W=Math.max(220,o.clientWidth||340);for(const b of $('anT').children)b.setAttribute('aria-selected',b.id=='an-'+aT);if(aM&&!T.some(t=>t.id==aM))aM='';
@@ -1269,6 +1305,9 @@ function take(id,v){if(id=='settings'){S={...DEF,...v,theme:{...THEME,...v.theme
  if((v.v||0)<12){const o=S.theme,c=o.accent||Y,i=[['#dc143c','#960a26'],['#ffc400','#ff7300'],['#ffb800','#ff5a00'],['#5cc8ff','#ff5fa2'],['#b6e34a','#ff9d2e'],['#ff9ac6','#ff3d57'],['#9a9a9a','#ffffff']].findIndex(l=>l[0]==o.hit&&l[1]==o.beyond);S={...S,v:12};if(i>=0)S.theme={...o,hit:LOOKS[i][5],beyond:LOOKS[i][6]};else if(o.hit==c&&[O,hexMix(c,'#000000',.62)].includes(o.beyond))S.theme={...o,...duo(c,lum(o.bottom)>.5)}}
  if((v.v||0)<16){const m=o=>o&&(o.accent||o.c)=='#9a9a9a',o=S.theme;S={...S,v:16};if(m(o)&&o.hit=='#9a9a9a'){S.theme={...o,accent:'#ffffff'};S.tiles=S.tiles.map(t=>t&&shade(t))}if(S.widgets)S.widgets=Object.fromEntries(Object.entries(S.widgets).map(([k,w])=>[k,m(w.th)&&w.th.n=='Mono'?{...w,th:{...w.th,c:'#ffffff'}}:w]))}
  if((v.v||0)<15){S={...S,weekFrom:monday(today())};moved=true}
+ if((v.v||0)<17){S={...S,v:17,stepFrom:monday(today())};moved=true}
+ // Every day starts as Today’s Stats again, whatever an earlier version had saved.
+ if((v.v||0)<18){S={...S,v:18,name:''};moved=true}
  if((v.v||0)<14){const g=o=>o.gap==17?{...o,gap:13}:o;S={...S,theme:g(S.theme),...(S.mine?{mine:S.mine.map(g)}:{})}}
  if((v.v||0)<13){if(S.beyL=='PR')S.beyL='Exceeded'}
  Object.assign(ICON,S.icons)
@@ -1308,7 +1347,7 @@ function took(got){const k=got.day||today(),now=k==today(),name=now?'today':at(k
  const a=list(came.map(f=>f=='steps'?fmt(got.steps)+' steps':word(f)));toast(a[0].toUpperCase()+a.slice(1)+' synced'+(now?'.':' for '+name+'.')+(sum?' Calories were added up from them.':'')+(none.length?` Nothing came back for ${list(none.map(word))}.`:''),none.length?6000:3500)}
 let seen=today();window.squaresResume=()=>{if(!ready)return;if(seen!=today()){seen=today();if(!S.askDay||S.askDay==today())go(last());setTimeout(askRun,600)}window.squaresIncoming();widgetTicks();pushWidgets()};
 // Leaving the app sends the widgets what they show right away.
-window.squaresPause=()=>pushWidgets(0);
+window.squaresPause=()=>{document.activeElement?.blur?.();pushWidgets(0)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app)window.squaresResume()});
 async function sync(){if(!ready)return;if(later())go(last());if(app&&live().some(t=>SYNCS.includes(t.id))){document.activeElement?.blur?.();return runShortcut()}if(!live().some(t=>t.id=='steps'))return toast('Add the Steps field first');let v=0;try{v=whole(await navigator.clipboard.readText())}catch{}
  if(v>0&&v<200000)return setSteps(v);$('stDay').textContent='day '+(idx(sel)+1);$('stIn').value='';$('dSteps').showModal()}
@@ -1324,14 +1363,41 @@ function zoomer(){const c=$('done');let g=null,t=null;const on=()=>S.view=='done
  for(const k of['touchend','touchcancel'])addEventListener(k,e=>{if(e.touches.length<2)drop()});
  // A trackpad pinch, or Ctrl and the mouse wheel, does the same on a computer.
  addEventListener('wheel',e=>{if(!on())return;e.preventDefault();if(!e.ctrlKey)return;if(!g)g=hold(e.clientX,e.clientY);put(g.l+g.x,g.t+g.y,lim(g.s*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))/150)));clearTimeout(t);t=setTimeout(drop,220)},{passive:false})}
-function pull(){let y0=null,h=0,busy=false;const p=$('pull'),set=v=>{h=v;p.style.height=v+'px';p.style.opacity=Math.min(1,v/64);p.firstChild.style.transform=`rotate(${v*4}deg)`};
- addEventListener('touchstart',e=>{y0=!busy&&!e.target.closest?.('nav')&&S.view!='done'&&scrollY<=0&&e.touches.length==1&&!document.querySelector('dialog[open]')?e.touches[0].clientY:null},{passive:true});
- addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;if(d<=0||scrollY>0){if(h)set(0);return}if(e.cancelable)e.preventDefault();set(Math.min(90,d*.5))},{passive:false});
- const end=async()=>{if(y0==null)return;y0=null;if(h<60)return set(0);busy=true;set(56);p.classList.add('spin');await Promise.all([sync(),new Promise(z=>setTimeout(z,500))]);p.classList.remove('spin');set(0);busy=false};addEventListener('touchend',end);addEventListener('touchcancel',()=>{y0=null;set(0)})}
+// Touch scrolling. The page moves a little less than the finger, keeps gliding after a flick, and stretches past either end before it springs back.
+// Pulled down far enough, the ring at the top closes and letting go syncs. Sideways opens the day before or after. A sheet at its top is dragged down to close it.
+const buzz=k=>{if(app)ask('haptic',{kind:k}).catch(()=>{})};
+function glide(){const PACE=.75,SLOP=8,ARM=64,page=document.scrollingElement,main=document.querySelector('main'),bar=$('bar'),ring=$('pull');let g=null,raf=0,off=0,lean=0,busy=false,armed=false;
+ const H=()=>innerHeight,soft=(x,d=H())=>(1-1/(x*.55/d+1))*d,hard=(o,d=H())=>(1/(1-o/d)-1)*d/.55,
+  max=e=>e==page?page.scrollHeight-innerHeight:e.scrollHeight-e.clientHeight,top=(e,y)=>e==page?scrollTo(0,y):e.scrollTop=y,inner=e=>e.id=='tI'||e.id=='icI',
+  pick=t=>{if(!t?.closest||t.closest('nav,input[type=range],#wheel,.row .h'))return null;const i=t.closest('#tI,#icI');if(i&&max(i)>1)return i;const d=t.closest('dialog');return d?d==t?null:d:document.querySelector('dialog[open]')||S.view=='done'?null:page};
+ // The date bar stays where it is while everything under it moves.
+ const move=(e,o,x=0)=>{off=o;lean=x;if(e==page){main.style.transform=o||x?`translate(${x}px,${o}px)`:'';bar.style.transform=o||x?`translate(${-x}px,${-o}px)`:'';
+   const p=Math.max(0,Math.min(1,o/ARM));ring.style.setProperty('--pt',bar.offsetHeight+'px');ring.style.setProperty('--ps',.6+.4*p);ring.style.opacity=Math.min(1,Math.max(0,o-8)/30);if(!busy){ring.querySelector('.go').style.strokeDashoffset=100-100*p;ring.querySelector('.ar').style.transform=`rotate(${p*180}deg)`;const a=o>=ARM;if(a!=armed){armed=a;ring.classList.toggle('armed',a);if(a&&g)buzz('light')}}}
+  else if(o>0&&sheet(e))e.style.transform=`translateY(${o}px)`;else{e.style.transform='';const s=e.firstElementChild;if(s)s.style.transform=o?`translateY(${o}px)`:''}},
+  sheet=e=>e.id!='dAna';
+ const stop=()=>{cancelAnimationFrame(raf);raf=0};
+ // Back to rest without wobbling, starting at the speed it already has.
+ const spring=(e,to,v=0,then)=>{stop();const x0=off-to,l0=lean,w=.0125,t0=performance.now(),f=()=>{const t=performance.now()-t0,q=Math.exp(-w*t),x=(x0+(v+w*x0)*t)*q,l=l0*(1+w*t)*q;if(calm()||(Math.abs(x)<.4&&Math.abs(l)<.4&&t>60)){move(e,to);raf=0;then?.();return}move(e,to+x,l);raf=requestAnimationFrame(f)};f()};
+ const fling=(e,v)=>{stop();const at1=()=>e==page?scrollY:e.scrollTop;let y=at1(),set=y,t0=performance.now();const f=()=>{const t=performance.now(),dt=Math.min(40,t-t0);t0=t;if(Math.abs(at1()-set)>2||e!=page&&!e.isConnected){raf=0;return}y+=v*dt;v*=.998**dt;const m=max(e);if(y<0||y>m){top(e,y<0?0:m);raf=0;if(!inner(e)&&!calm()&&!(e!=page&&y<0&&sheet(e)))spring(e,0,-v*.7);return}top(e,y);set=at1();if(Math.abs(v)<.03){raf=0;return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+ const run=async()=>{busy=true;armed=false;ring.classList.remove('armed');ring.classList.add('spin');ring.querySelector('.ar').style.transform='';spring(page,58);await Promise.all([Promise.resolve().then(sync).catch(()=>{}),new Promise(z=>setTimeout(z,700))]);ring.classList.remove('spin');busy=false;if(!g)spring(page,0)};
+ addEventListener('touchstart',e=>{if(e.touches.length!=1){if(g){const q=g.e;g=null;if(off||lean)spring(q,0)}return}const el=pick(e.target);if(!el||busy)return;const was=!!raf;stop();const t=e.touches[0];g={e:el,x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,top:el==page?scrollY:el.scrollTop,raw:off?Math.sign(off)*(el!=page&&off>0&&sheet(el)?Math.abs(off):hard(Math.abs(off))):0,lock:'',held:was,pts:[[e.timeStamp,t.clientX,t.clientY]]}},{passive:true});
+ addEventListener('touchmove',e=>{if(!g){if(busy&&e.cancelable)e.preventDefault();return}const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+  if(!g.lock){if(Math.max(Math.abs(dx),Math.abs(dy))<SLOP)return;g.lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';g.x=t.clientX;g.y=t.clientY;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&(g.lock=='y'||g.e==page))a.blur()}
+  if(e.cancelable)e.preventDefault();g.pts.push([e.timeStamp,t.clientX,t.clientY]);if(g.pts.length>12)g.pts.shift();
+  if(g.lock=='x'){if(g.e==page&&!calm()){const d=t.clientX-g.x;move(page,0,Math.sign(d)*soft(Math.abs(d),130))}return}
+  const m=max(g.e),want=g.top-g.raw*PACE-(t.clientY-g.y)*PACE,y=Math.max(0,Math.min(m,want)),over=(y-want)/PACE;top(g.e,y);
+  if(!inner(g.e)&&!calm()||g.e==page&&over>0)move(g.e,over?g.e!=page&&over>0&&sheet(g.e)?over:Math.sign(over)*soft(Math.abs(over)):0)},{passive:false});
+ const end=e=>{if(!g)return;const q=g;g=null;if(!q.lock){if(q.held&&e.cancelable)e.preventDefault();if(off||lean)spring(q.e,0);return}
+  let p=q.pts.filter(a=>e.timeStamp-a[0]<100);if(p.length<2&&e.timeStamp-q.pts.at(-1)[0]<90)p=q.pts.slice(-2);const a=p[0],b=p.at(-1),dt=a?b[0]-a[0]:0,vx=dt>8?(b[1]-a[1])/dt:0,vy=dt>8?(b[2]-a[2])/dt:0;
+  if(q.lock=='x'){const d=q.pts.at(-1)[1]-q.x;if(q.e==page){const n=$(d<0?'next':'prev');if(e.type=='touchend'&&(Math.abs(d)>70||Math.abs(vx)>.45&&Math.abs(d)>24&&vx*d>0)&&!n.disabled){buzz('tick');n.click()}spring(page,0)}return}
+  if(off){if(q.e==page&&off>=ARM&&e.type=='touchend')return run();if(q.e!=page&&off>0&&sheet(q.e)&&(off>110||off>24&&vy>.6)){const d=q.e;d.addEventListener('close',()=>{d.style.transform='';off=0},{once:true});return shut(d)}return spring(q.e,0)}
+  if(e.type=='touchend'&&Math.abs(vy)>.08)fling(q.e,Math.max(-3.2,Math.min(3.2,-vy*PACE)))};
+ addEventListener('touchend',end,{passive:false});addEventListener('touchcancel',end)
+ addEventListener('wheel',()=>{if(!off)stop()},{passive:true})}
 function dbStore(col){const q={};
  return{busy:id=>!!q[id],save(id,get){const s=q[id];if(s){s.again=true;return}const r=q[id]={again:true};(async()=>{await new Promise(z=>setTimeout(z,350));
    while(r.again){r.again=false;const w=()=>col.doc(id).set(JSON.parse(JSON.stringify(get())));try{await w()}catch(e){if(e.code=='unavailable'){await new Promise(z=>setTimeout(z,900));try{await w();continue}catch{}}toast("That didn't save. Check your connection and edit it again.")}}delete q[id]})()}}}
-function boot(){ready=true;if(unsummed){unsummed=false;const k=today();store.save('d-'+k,()=>D[k])}if(moved){moved=false;put({})}document.fonts.load(font(700,40,S.theme.font)).then(show,()=>{});if(!sel||idx(sel)<lowest()||idx(sel)>last())sel=iso(at(start(),last()));buildTiles();show();view();setTimeout(askRun,600);widgetTicks()}
+function boot(){ready=true;if(unsummed){unsummed=false;const k=today();store.save('d-'+k,()=>D[k])}if(moved){moved=false;put({})}document.fonts.load(font(700,40,S.theme.font)).then(()=>{show()},()=>{});if(!sel||idx(sel)<lowest()||idx(sel)>last())sel=iso(at(start(),last()));buildTiles();show();view();setTimeout(askRun,600);widgetTicks()}
 // On a computer the phone screen is scaled to the window height, as the Hive preview does.
 function fitScreen(){const z=innerWidth>600?Math.max(.7,Math.min(1.8,innerHeight/844)):1;document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--appH',innerHeight/z+'px')}
 addEventListener('resize',fitScreen);fitScreen();
@@ -1340,7 +1406,7 @@ async function init(d){
  buildTiles();show();
  Promise.all([font(700,40,S.theme.font),'400 40px Lato','italic 400 40px Lato'].map(f=>document.fonts.load(f))).then(show,()=>{});
 
- pull();zoomer();
+ glide();zoomer();
  if(app){try{store=await appStore()}catch{return $('sub').textContent="Your saved days couldn't be opened. Close the app and open it again."}boot();window.squaresIncoming();return}
  if(!window.claude?.use){store=localStore();return boot()}
  const slow=setTimeout(()=>$('sub').textContent="Your saved days can't be reached yet",10000);

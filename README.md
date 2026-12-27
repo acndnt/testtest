@@ -31,7 +31,17 @@ Hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and se
 
 The app and its widgets can only share if the certificate you sign with includes **App Groups**. Any group will do, and 75Tracker finds it by itself. When it's missing, the app still works and the **Widgets** tab says so. If your signing app offers to remove app extensions or plug-ins, leave them in, because the widgets are one.
 
+## Moving around
+
+The page moves about three quarters as far as your finger, and glides on after a flick. Pull past the top or bottom and it springs back.
+
+- **Sync:** pull down at the top until the ring is full, then let go.
+- **Other days:** swipe sideways.
+- **Close a sheet:** pull it down from its top.
+
 ## Buttons and picture shape
+
+Portrait and Square pictures show the bodies close up, fading out where they are cropped, with whole arms and hands. A leg day shows the top of the abs to the bottom of the quads in front, and the glutes to the calves behind. Story shows the whole bodies.
 
 The buttons float over the page as glass in your theme's colors. The page behind them blurs softly toward the bottom of the screen. The strip around them ignores touches, so nothing behind it moves or opens by accident, and the very bottom of the screen stays free for the swipe that leaves the app.
 
@@ -47,7 +57,7 @@ Open the cogwheel, then **Setup**, and turn on **Endless days**. The day count r
 
 ## Title and text boxes
 
-Every day starts with the title "Todays Stats". Tap it to type another one for that day only. To start every day with something else, open the cogwheel, then **Setup**.
+Every day starts with the title "Today’s Stats". Tap it to type another one for that day only. To start every day with something else, open the cogwheel, then **Setup**.
 
 Tapping a box that still holds a preset, or a number the app filled in, empties it so you can type. If you type nothing, it comes back. Anything you typed yourself stays when you tap it.
 
@@ -92,6 +102,14 @@ Signing 75Tracker with another bundle ID installs it as a separate, empty app. T
 2. In pencil mode open the cogwheel, then **Setup**, choose **Save backup**, and save the file to **Files**.
 3. Install the copy with the new bundle ID, open **Setup** there, choose **Restore backup**, pick the file, and tap the button again to confirm.
 4. Check your days, then delete the old copy.
+
+## Steps by the week
+
+Steps work like calories. A day only needs its steps logged, so a low day keeps its square and your streak. By the end of Sunday the week has to reach its total: 7 days at 20,000 is 140,000 steps. Only logged days in this run count, so a run that starts on Friday needs 60,000 that week.
+
+The goal itself never moves. The week's average is written out under the ring, and the note under the macros says how many steps each remaining day needs to reach the total. Do more one day and that number drops, do less and it rises. Reaching the exceeded number on a day still counts as exceeded.
+
+Once Sunday is over, a week short of its total fails the challenge, and the app asks before it starts over. Weeks from before this update are still judged day by day.
 
 ## Sync steps and macros with a shortcut
 

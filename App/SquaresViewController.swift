@@ -101,6 +101,13 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
             case "ticked":
                 WidgetBox.remove(ticks: body["names"] as? [String] ?? [])
                 return (true, nil)
+            case "haptic":
+                if body["kind"] as? String == "tick" {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                } else {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
+                return (true, nil)
             case "share":
                 guard let name = body["name"] as? String,
                       let text = body["data"] as? String,
