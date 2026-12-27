@@ -8,14 +8,20 @@ struct SyncError: LocalizedError {
 
 /// Reads one day's steps, calories and macros from Apple Health. It never writes anything.
 /// iPhone apps share health data through Apple's Health store. Steps come only from Google Health.
-/// Food comes from Google Health too, unless another app logged it more fully that day: Google Health can show food it read from
-/// Apple Health, and that food stays under the name of the app that logged it.
+/// Food comes from Fitia. What Fitia doesn't have that day comes from Google Health, and only when neither has any food does another
+/// app count. Each number is read from one app, so food that two apps share is never counted twice.
 final class HealthReader {
     private struct Answer: Encodable {
         /// False when nothing from Google Health can be read here.
         let google: Bool
         /// The day's totals by name: steps, kcal, protein, carbs and fat. A total that's missing isn't in Health.
         let numbers: [String: Int]
+        /// The names of the apps the food came from.
+        let food: [String]
+    }
+
+    private enum Maker: Int {
+        case fitia, google, other
     }
 
     private let health = HKHealthStore()
@@ -75,16 +81,26 @@ final class HealthReader {
             numbers["steps"] = try await dailyTotals(steps, unit: .count(), sources: shared, start: start, end: end)[day]
         }
         let meals = try await mealsByApp(start: start, end: end)
-        if meals.contains(where: \.google) { google = true }
-        // One app per day, so food that two apps share is never counted twice. Google Health wins a tie.
-        let best = meals.max { a, b in
-            let (x, y) = (a.days[day]?.count ?? 0, b.days[day]?.count ?? 0)
-            if x != y { return x < y }
-            if a.google != b.google { return b.google }
-            return a.id > b.id
+        if meals.contains(where: { $0.maker == .google }) { google = true }
+        var from: [String] = []
+        for app in ranked(meals) {
+            for (name, total) in app.totals where numbers[name] == nil {
+                numbers[name] = total
+                if !from.contains(app.name) { from.append(app.name) }
+            }
         }
-        for (name, total) in best?.days[day] ?? [:] { numbers[name] = total }
-        return Answer(google: google, numbers: numbers)
+        return Answer(google: google, numbers: numbers, food: from)
+    }
+
+    /// Fitia first, then Google Health. Without either, the one other app that logged that day most fully.
+    private func ranked(_ meals: [Meals]) -> [Meals] {
+        let logged = meals.filter { !$0.totals.isEmpty }
+        let known = logged.filter { $0.maker != .other }.sorted { $0.maker.rawValue < $1.maker.rawValue }
+        if !known.isEmpty { return known }
+        let best = logged.max { a, b in
+            a.totals.count == b.totals.count ? a.id > b.id : a.totals.count < b.totals.count
+        }
+        return best.map { [$0] } ?? []
     }
 
     private func googleOnly(_ type: HKSampleType) async throws -> Set<HKSource>? {
@@ -96,25 +112,52 @@ final class HealthReader {
         id.contains("fitbit") || name.contains("fitbit") || name.contains("google health")
     }
 
-    private struct Meals {
-        let id: String
-        let google: Bool
-        var days: [String: [String: Int]] = [:]
+    private func maker(_ source: HKSource) -> Maker {
+        let (id, name) = (source.bundleIdentifier.lowercased(), source.name.lowercased())
+        if id.contains("fitia") || name.contains("fitia") { return .fitia }
+        return isGoogle(id, name) ? .google : .other
     }
 
-    /// Daily calories and macros, kept apart by the app that logged them.
+    private struct Meals {
+        let id: String
+        let name: String
+        let maker: Maker
+        var totals: [String: Int] = [:]
+    }
+
+    /// The day's calories and macros, kept apart by the app that logged them.
     private func mealsByApp(start: Date, end: Date) async throws -> [Meals] {
         var apps: [String: Meals] = [:]
         for food in foods {
-            for source in try await sources(food.type, where: { _, _ in true }) {
-                let id = source.bundleIdentifier
-                var app = apps[id] ?? Meals(id: id, google: isGoogle(id.lowercased(), source.name.lowercased()))
-                let totals = try await dailyTotals(food.type, unit: food.unit, sources: [source], start: start, end: end)
-                for (day, total) in totals where total > 0 { app.days[day, default: [:]][food.name] = total }
+            let bySource = Dictionary(grouping: try await sources(food.type, where: { _, _ in true }), by: \.bundleIdentifier)
+            for (id, found) in bySource {
+                guard let source = found.first else { continue }
+                var app = apps[id] ?? Meals(id: id, name: source.name, maker: maker(source))
+                let total = try await loggedTotal(food.type, unit: food.unit, sources: Set(found), start: start, end: end)
+                if total > 0 { app.totals[food.name] = total }
                 apps[id] = app
             }
         }
         return Array(apps.values)
+    }
+
+    /// Adds up every entry an app logged that day and rounds once at the end, the way the app shows its own total. Health's own daily
+    /// sums can merge entries that overlap in time, or spread one entry over two days.
+    private func loggedTotal(
+        _ type: HKQuantityType, unit: HKUnit, sources: Set<HKSource>, start: Date, end: Date
+    ) async throws -> Int {
+        let predicate = inRange(start, end, sources)
+        return try await withCheckedThrowingContinuation { done in
+            health.execute(HKSampleQuery(
+                sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil
+            ) { _, found, error in
+                if let error {
+                    return Self.isUndecided(error) ? done.resume(returning: 0) : done.resume(throwing: error)
+                }
+                let sum = (found ?? []).reduce(0.0) { $0 + (($1 as? HKQuantitySample)?.quantity.doubleValue(for: unit) ?? 0) }
+                done.resume(returning: Int(sum.rounded()))
+            })
+        }
     }
 
     /// A kind of data nobody has decided on yet counts as empty, so the rest still syncs.

@@ -88,7 +88,7 @@ A missed day that isn't frozen ends the run, and the day after it becomes day 1.
 
 ## Calories by the week
 
-A day only needs its calories and macros logged. The dashed line on the curve is the average so far, Monday to Sunday, counting only logged days in this run. The calorie goal, its limits and the macro goals never move by themselves. To change one, tap the goal next to the number, or open the cogwheel and pick the tile under **Tiles**. The limits sit 10% below and above the calorie goal.
+A day only needs its calories and macros logged. The dashed line on the curve is the average so far, Monday to Sunday, counting every logged day, also days before a restart. The week itself is still judged only on the days in the current run. The calorie goal, its limits and the macro goals never move by themselves. To change one, tap the goal next to the number, or open the cogwheel and pick the tile under **Tiles**. The limits sit 10% below and above the calorie goal.
 
 When the week is running light or heavy, a small note under the macros says what today would need to even it out. It's only a note and changes nothing. Tap its X to hide it for the day. If ending today on what you've eaten so far would put the week past saving, a second line says so. The week's average is written out under the calories.
 
@@ -107,7 +107,7 @@ Signing 75Tracker with another bundle ID installs it as a separate, empty app. T
 
 Steps work like calories. A day only needs its steps logged, so a low day keeps its square and your streak. By the end of Sunday the week has to reach its total: 7 days at 20,000 is 140,000 steps. Only logged days in this run count, so a run that starts on Friday needs 60,000 that week.
 
-The goal itself never moves. The week's average is written out under the ring, and the note under the macros says how many steps each remaining day needs to reach the total. Do more one day and that number drops, do less and it rises. Reaching the exceeded number on a day still counts as exceeded.
+The goal itself never moves. The week's average is written out under the ring and also counts days before a restart, and the note under the macros says how many steps each remaining day needs to reach the total. Do more one day and that number drops, do less and it rises. Reaching the exceeded number on a day still counts as exceeded.
 
 Once Sunday is over, a week short of its total fails the challenge, and the app asks before it starts over. Weeks from before this update are still judged day by day.
 
@@ -118,7 +118,8 @@ Swiping down in pencil mode reads the open day's steps, calories, protein, carbs
 1. In Google Health, open **Connections > Apps and services > Apple Health** and turn on sharing for steps and nutrition.
 2. In 75Tracker, swipe down, choose **Turn On All**, then **Allow**.
 
-- Steps come only from Google Health. Food comes from the app that logged that day most fully, one app per day, so nothing counts twice.
+- Steps come only from Google Health. Calories and macros come from Fitia, and anything Fitia doesn't have that day comes from Google Health. Another app counts only when neither has any food. Each number comes from one app, so nothing counts twice, and the message after a swipe names the app.
+- To see what Fitia shares, open the Health app and look at **Browse > Nutrition > Dietary Energy > Show All Data**. If Fitia isn't listed there, turn on its Apple Health sync in Fitia's profile and allow every nutrition switch.
 - A swipe replaces the numbers in the app with the ones from Health. Anything Health doesn't have is left as it was.
 - After a swipe has worked, 75Tracker also reads today by itself each time it opens. That never replaces a number you typed.
 - The Health question comes up on the first swipe and not again. To bring it back, open the cogwheel, then **Setup**, and choose **Ask again**.
@@ -131,3 +132,7 @@ Swiping down in pencil mode reads the open day's steps, calories, protein, carbs
 - `project.yml` describes the Xcode project. Inside it the project is still called ChallengeSquares, and the bundle ID is unchanged, so installing over the older app keeps your saved days.
 
 Icons are Material Symbols (Apache License 2.0). Fonts are DM Sans, Lato, Anton, Space Grotesk and Playfair Display (SIL Open Font License).
+
+## Timestamp
+
+A saved picture shows the time it was exported, such as 19:30:07, under the squares, lined up with their right edge. Turn **Timestamp** off above **Save or share** to leave it out. The app remembers the choice.
