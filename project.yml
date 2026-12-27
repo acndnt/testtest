@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.37"
-    CURRENT_PROJECT_VERSION: "79"
+    MARKETING_VERSION: "5.39"
+    CURRENT_PROJECT_VERSION: "81"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -15,8 +15,8 @@ targets:
     platform: iOS
     sources:
       - path: App
-        # HealthReader.swift and WidgetFiles.swift are listed in case older copies are still in the repository.
-        excludes: [Web, HealthReader.swift, WidgetFiles.swift]
+        # WidgetFiles.swift is listed in case an older copy is still in the repository.
+        excludes: [Web, WidgetFiles.swift]
       - path: App/Web
         type: folder
       - path: Shared
@@ -39,10 +39,12 @@ targets:
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        CFBundleURLTypes:
-          - CFBundleURLName: com.challengesquares.daily
-            CFBundleURLSchemes: [seventyfivetracker]
+        NSHealthShareUsageDescription: 75Tracker reads your steps, calories, protein, carbs and fat to fill in your day.
         NSPhotoLibraryAddUsageDescription: 75Tracker saves your infographic to Photos when you choose Save Image.
+    entitlements:
+      path: App/ChallengeSquares.entitlements
+      properties:
+        com.apple.developer.healthkit: true
   TrackerWidgets:
     type: app-extension
     platform: iOS

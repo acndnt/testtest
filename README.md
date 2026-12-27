@@ -17,7 +17,7 @@ If the Actions tab shows no **Build IPA**, the `.github` folder didn't upload. C
 
 With a free Apple ID the app stops opening after 7 days. Install the same IPA again over it, and don't delete the app first, because that deletes your saved days.
 
-75Tracker has no Apple Health access and never asks for it. Any certificate that can install apps will do.
+Syncing with Apple Health needs a certificate whose profile includes **HealthKit**. Without it the app still installs and works, but a swipe says it has no access, and you type your numbers in.
 
 ## Widgets
 
@@ -92,7 +92,7 @@ A day only needs its calories and macros logged. The dashed line on the curve is
 
 When the week is running light or heavy, a small note under the macros says what today would need to even it out. It's only a note and changes nothing. Tap its X to hide it for the day. If ending today on what you've eaten so far would put the week past saving, a second line says so. The week's average is written out under the calories.
 
-Typing a macro changes the day's calories with it: 4 a gram for protein and carbs, 9 for fat. Calories you type yourself, or that come from the shortcut, stay exactly as they are when you change a macro. Clear them to have them follow the macros again. When a sync brings protein, carbs and fat but no calories, and the day has none, they're added up from the three. The most a day can hold is 10,000 kcal, or twice your goal if that's more. Anything above that isn't saved, and the note says why. Once Sunday is over the week is judged: an average outside the limits on the curve fails the challenge, and the app asks before it starts over.
+Typing a macro changes the day's calories with it: 4 a gram for protein and carbs, 9 for fat. Calories you type yourself, or that come from Apple Health, stay exactly as they are when you change a macro. Clear them to have them follow the macros again. When a sync brings protein, carbs and fat but no calories, and the day has none, they're added up from the three. The most a day can hold is 10,000 kcal, or twice your goal if that's more. Anything above that isn't saved, and the note says why. Once Sunday is over the week is judged: an average outside the limits on the curve fails the challenge, and the app asks before it starts over.
 
 ## Move your days to a different bundle ID
 
@@ -111,45 +111,22 @@ The goal itself never moves. The week's average is written out under the ring, a
 
 Once Sunday is over, a week short of its total fails the challenge, and the app asks before it starts over. Weeks from before this update are still judged day by day.
 
-## Sync steps and macros with a shortcut
+## Sync steps and macros with Apple Health
 
-Swiping down in pencil mode runs a shortcut named **75Tracker**. It reads the open day's numbers from Apple Health and opens 75Tracker again with them. Build it once in Apple's Shortcuts app:
+Swiping down in pencil mode reads the open day's steps, calories, protein, carbs and fat from Apple Health. 75Tracker only reads. It never writes to Health.
 
-1. Tap **+** and name the shortcut `75Tracker`, exactly like that.
-2. Add **Get Dates from Input** and give it **Shortcut Input**. This is the day that's open in 75Tracker.
-3. Add **Find Health Samples**. Set **Type** to **Steps** and **Start Date** to **is on**, then tap the date and pick the **Dates** variable. Add a filter: **Source**, **contains**, `Google`.
-4. Add four more **Find Health Samples** the same way, with these types in this order: **Dietary Energy**, **Protein**, **Carbohydrates**, **Total Fat**. If you log food in another app, put that app's name in **Source** for these four.
-5. Add a **Text** action with these twelve lines. Under `day:` insert **Shortcut Input**. On each other empty line, insert the matching **Health Samples** variable, then tap it and choose **Value**.
+1. In Google Health, open **Connections > Apps and services > Apple Health** and turn on sharing for steps and nutrition.
+2. In 75Tracker, swipe down, choose **Turn On All**, then **Allow**.
 
-   ```
-   day:
-
-   steps:
-
-   calories:
-
-   protein:
-
-   carbs:
-
-   fat:
-
-   ```
-
-6. Add **Stop and Output** and give it the **Text**.
-7. Open 75Tracker, swipe down, and allow it to read each type.
-
-**Already have the shortcut?** Three changes let it read any day:
-
-1. At the very top, add **Get Dates from Input** with **Shortcut Input**.
-2. In all five **Find Health Samples**, change **Start Date** from **is today** to **is on**, tap the date and pick **Dates**.
-3. At the top of the **Text**, add a line that says `day:` and a line under it with **Shortcut Input**.
-
-It fills in the day that's open. A shortcut without the `day:` line still works for today, and 75Tracker never puts its numbers on another day. Calories have to be in kcal or kJ. Every number that comes back replaces the one in the app exactly. Anything that comes back empty is left as it was, and synced calories are never worked out from macros.
+- Steps come only from Google Health. Food comes from the app that logged that day most fully, one app per day, so nothing counts twice.
+- A swipe replaces the numbers in the app with the ones from Health. Anything Health doesn't have is left as it was.
+- After a swipe has worked, 75Tracker also reads today by itself each time it opens. That never replaces a number you typed.
+- The Health question comes up on the first swipe and not again. To bring it back, open the cogwheel, then **Setup**, and choose **Ask again**.
+- If nothing comes in, open the Health app, tap your picture, then **Apps**, and turn everything on. 75Tracker can be listed under another name if its certificate also signed another app.
 
 ## What's inside
 
-- `App/` holds the Swift code: storage, running the shortcut and the share sheet.
+- `App/` holds the Swift code: storage, Apple Health and the share sheet.
 - `App/Web/index.html` is the interface, with its fonts built in, so it works offline.
 - `project.yml` describes the Xcode project. Inside it the project is still called ChallengeSquares, and the bundle ID is unchanged, so installing over the older app keeps your saved days.
 
