@@ -33,7 +33,7 @@ The app and its widgets can only share if the certificate you sign with includes
 
 ## Moving around
 
-The page moves about three quarters as far as your finger, and glides on after a flick. Pull past the top or bottom and it springs back.
+The page moves a little less than your finger, and glides on after a flick. Pull past the top or bottom and it springs back.
 
 - **Sync:** pull down at the top until the ring is full, then let go.
 - **Other days:** swipe sideways.

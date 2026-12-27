@@ -173,17 +173,21 @@ nav .shp button{width:min(44px,10.6vw);height:44px;min-height:0;padding:0;border
 #haze i:nth-child(1){top:0%;--b:1.10px;--m:linear-gradient(#0000,#000 20.0%)}#haze i:nth-child(2){top:20%;--b:3.73px;--m:linear-gradient(#0000,#000 27.5%)}#haze i:nth-child(3){top:42%;--b:7.92px;--m:linear-gradient(#0000,#000 44.8%)}#haze i:nth-child(4){top:68%;--b:14.53px;--m:linear-gradient(#0000,#000 100.0%)}
 /* Redrawing the tiles must never move the page */
 html{overflow-anchor:none}
-/* The page scrolls by script, at three quarters of the finger's pace, and stretches past its ends. */
-html,body,dialog,#tI,#icI{touch-action:none;overscroll-behavior:none}
+/* The page and sheets are moved by script, at 0.85 of the finger's pace, and stretch past their ends. Each is kept as one layer, so moving it costs nothing to draw. */
+html,body,dialog{touch-action:none;overscroll-behavior:none}#tI,#icI{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body:not(.read) main,.sh{will-change:transform}
 main{padding-bottom:106px}
+#bar{width:100%;max-width:460px;margin:0 auto 22px}
 #pull{position:fixed;z-index:3;left:50%;top:calc(var(--pt,56px) + 9px);width:40px;height:40px;margin-left:-20px;opacity:0;color:var(--dim);transform:scale(var(--ps,.6))}
 #pull svg{position:absolute;inset:0;top:0;width:100%;height:100%}#pull .ar{inset:10px;width:20px;height:20px;stroke-width:2.4}#pull .rg{transform:rotate(-90deg);stroke-width:3}#pull .rg circle{stroke:color-mix(in srgb,var(--ink) 16%,transparent)}#pull .rg .go{stroke:var(--y);stroke-dasharray:100;stroke-dashoffset:100}
 #pull .ar{transition:color .15s}#pull.armed .ar{color:var(--ink)}#pull.armed{animation:pop .26s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{40%{transform:scale(1.18)}}
 #pull.spin svg{animation:none}#pull.spin .ar{animation:sp .9s linear infinite}#pull.spin .rg{animation:sp2 .9s linear infinite}#pull.spin .go{stroke-dashoffset:72!important;transition:stroke-dashoffset .25s}@keyframes sp2{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+/* The moving colors fill real letters. Clipping a background to text could show its whole box while the page sprang back. */
+#live+#fail{background:none;-webkit-background-clip:border-box;background-clip:border-box;animation:none;will-change:transform;text-indent:0;letter-spacing:0}#fail svg{display:block;height:44px;overflow:visible}
 </style></head><body>
 <div id="pull" aria-hidden="true"><svg class="rg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="go" cx="22" cy="22" r="19" pathLength="100"/></svg><svg class="ar" viewBox="0 0 24 24"><path d="M19.500 9.500A8 8 0 0 0 5.200 7.700M4.500 14.500a8 8 0 0 0 14.300 1.800M5 3.500v4.500h4.500M19 20.500V16h-4.500"/></svg></div>
-<main>
 <div id="bar"><button id="undo" aria-label="Default theme" title="Default theme"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M337.11-101.3q-66.7-28.48-116.53-78.32-49.84-49.84-78.32-116.41-28.48-66.58-28.48-143.01 0-14.68 9.7-24.37 9.69-9.7 24.37-9.7 14.67 0 24.37 9.7 9.69 9.69 9.69 24.37 0 124.28 87.02 211.06Q355.96-141.2 480-141.2q124.04 0 211.07-86.9 87.02-86.9 87.02-210.94 0-124.29-84.52-211.07-84.53-86.78-208.81-86.78h-22l49.61 49.61q9.48 9.48 9.48 21.95 0 12.48-9.48 21.96t-22.08 9.36q-12.59-.12-22.07-9.6L362.74-749.09q-10.44-10.19-10.44-23.99 0-13.79 10.44-23.99l106.48-106.71q8.48-8.24 21.57-8.36 13.1-.12 21.58 8.36 8.48 8.48 8.36 21.69-.12 13.22-8.6 21.46l-55.37 55.37h23q76.44 0 143.13 28.48 66.7 28.48 116.53 78.31 49.84 49.84 78.32 116.42 28.48 66.57 28.48 142.89 0 76.31-28.48 143.01-28.48 66.69-78.32 116.53-49.83 49.84-116.53 78.32Q556.2-72.83 480-72.83q-76.2 0-142.89-28.47Z"/></svg></button><button id="dice" aria-label="Random theme" title="Random theme"><span id="cube"></span></button><button id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="dH" role="button" tabindex="0" aria-haspopup="dialog"><b id="dD"></b><p id="dR"></p></div><button id="next" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="stats" aria-label="Analytics"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M694.78-154.02q-14.66 0-24.48-9.82t-9.82-24.25v-220.24q0-14.42 9.82-24.36t24.48-9.94h77.13q14.43 0 24.37 9.94 9.94 9.94 9.94 24.36v220.24q0 14.43-9.94 24.25t-24.37 9.82h-77.13Zm-253.35 0q-14.42 0-24.24-9.82-9.82-9.82-9.82-24.25v-583.82q0-14.43 9.82-24.37 9.82-9.94 24.24-9.94h77.14q14.42 0 24.24 9.94 9.82 9.94 9.82 24.37v583.82q0 14.43-9.82 24.25t-24.24 9.82h-77.14Zm-253.34 0q-14.43 0-24.25-9.82t-9.82-24.25v-383.82q0-14.43 9.82-24.37 9.82-9.94 24.25-9.94h77.37q14.42 0 24.24 9.94 9.82 9.94 9.82 24.37v383.82q0 14.43-9.82 24.25t-24.24 9.82h-77.37Z"/></svg></button><button id="view" aria-label="Show finished view"><svg class="vb" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M512-243.3q50-25 98-37.5t102-12.5q38 0 78.5 6t69.5 16v-429q-34-17.24-72-25.12-38-7.88-76-7.88-54 0-104.5 16.5T512-670.3v427Zm-44.5 83.47q-6.98-1.5-12.46-5.73-46.76-29-99.56-45.24-52.81-16.24-107.48-16.24-36.42 0-70.87 9.12-34.46 9.12-68.98 21.64-25.39 12.43-49.52-2.8-24.13-15.24-24.13-44.27v-462.76q0-17.39 7.96-31.97 7.95-14.58 23.87-22.68 42.47-19.52 88.21-28.9 45.74-9.38 92.96-9.38 63.26 0 122.88 17.12T482-729.33q51-35.24 109.62-52.47 58.62-17.24 120.88-17.24 47.22 0 92.46 9.5 45.24 9.5 87.71 28.78 15.92 8.1 24.37 22.68 8.46 14.58 8.46 31.97v465.39q0 30.16-25.01 45.01-25.01 14.86-49.64-.57-33.52-13.52-67.98-22.14-34.45-8.62-70.87-8.62-53.76 0-105.04 16.36-51.29 16.35-97.05 45.12-5.24 4.23-12.21 5.73-6.98 1.5-15.1 1.5t-15.1-1.5ZM560-601.78q0-5.77 3.88-11.03t8.88-7.49q30-11 61.5-17t65.74-6q22 0 43 2.51 21 2.52 41 7.54 6 1.78 11 7.45t5 12.5q0 11.23-7.5 17.12-7.5 5.88-18.5 2.88-17.24-5-35.62-7.5T700-603.3q-29 0-55.88 5.38-26.88 5.38-52.64 16.38-14.21 5-22.85-.66-8.63-5.66-8.63-19.58Zm0 220q0-5.77 3.88-11.53t8.88-7.99q30-11 61.5-16.5t65.74-5.5q22 0 43 2.51 21 2.52 41 7.54 6 1.78 11 7.45t5 12.5q0 11.23-7.5 17.12-7.5 5.88-18.5 2.88-17.24-5-35.62-7.5T700-383.3q-29 0-55.88 4.88-26.88 4.88-52.64 15.88-14.21 5-22.85-.04-8.63-5.04-8.63-19.2Zm0-110q0-5.77 3.88-11.03t8.88-7.49q30-11 61.5-17t65.74-6q22 0 43 2.51 21 2.52 41 7.54 6 1.78 11 7.45t5 12.5q0 11.23-7.5 17.12-7.5 5.88-18.5 2.88-17.24-5-35.62-7.5T700-493.3q-29 0-55.88 5.38-26.88 5.38-52.64 16.38-14.21 5-22.85-.66-8.63-5.66-8.63-19.58Z"/></svg><svg class="vp" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M148.09-114.02q-14.68 0-24.37-9.7-9.7-9.69-9.7-24.37v-76.82q0-13.68 5.6-26.73 5.6-13.06 14.79-22.25l554.13-553.37q8.24-8.48 19.84-13.22t24.08-4.74q11.47 0 22.95 4.74 11.48 4.74 21.2 12.98l51.89 51.17q9.24 9.72 13.48 21.32t4.24 23.31q0 11.72-4.74 23.7-4.74 11.98-12.98 20.46L274.37-134.41q-9.44 9.19-22.37 14.79-12.93 5.6-26.61 5.6h-77.3Zm587.08-578.91 40-39.77-41.24-41.47-40.23 40 41.47 41.24Z"/></svg></button></div>
+<main>
 <header id="top"><div class="acts"><h2 id="dT">Day 1</h2><p id="sub">Loading your days</p><div id="week" role="group" aria-label="This week"></div></div><div class="tl"><h1><textarea id="ttl" rows="1" maxlength="60" aria-label="Title" spellcheck="false" autocomplete="off" enterkeyhint="done" readonly>Today’s Stats</textarea></h1><div class="grp"><button id="streak" hidden></button></div></div><p id="sT" aria-hidden="true"><b></b><small></small></p></header>
 <div id="note" hidden><span>Tap Add to put in your first field.</span><button class="main" id="noteF">Fill all 12</button></div>
 <section aria-label="Log a day">
@@ -579,6 +583,9 @@ function draw(cv){
 }
 
 // ---------- page
+// Start over is drawn as letters filled with a slowly moving gradient.
+function failT(t){const e=$('fail');if(e._t==t)return;e._t=t;const up=t.toUpperCase(),w=Math.ceil(wid(up,15,800,'DM Sans')+3*up.length),st=['l','y','d','y','l'].map((v,i)=>`<stop offset="${i/4}" style="stop-color:var(--${v})"/>`).join('');
+ e.setAttribute('aria-label',t);e.innerHTML=`<svg width="${w}" height="44" viewBox="0 0 ${w} 44" aria-hidden="true"><defs><linearGradient id="fTn" gradientUnits="userSpaceOnUse" x1="0" x2="${2*w}" y1="0" y2="0" spreadMethod="repeat">${st}${calm()?'':`<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="${-2*w} 0" dur="5s" repeatCount="indefinite"/>`}</linearGradient></defs><text x="${w/2+1.5}" text-anchor="middle" y="27.5" fill="url(#fTn)" style="font:800 15px 'DM Sans',sans-serif;letter-spacing:3px;text-transform:uppercase">${t}</text></svg>`}
 const num=s=>{s=s.trim();if(!s)return null;s=/^\d{1,3}([,\s]\d{3})+(\.\d+)?$/.test(s)?s.replace(/[,\s]/g,''):s.replace(',','.');const v=Number(s);return isFinite(v)&&v>=0?v:NaN};
 const el=(tag,p={},...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids);return e};
 const parse=(f,s)=>{const m=f.unit=='h'&&s.trim().match(/^(\d+)\s*[h:]\s*(\d*)\s*m?$/i);return m?+m[1]+(+m[2]||0)/60:num(s)};
@@ -720,7 +727,7 @@ function show(){
  $('prev').disabled=i<=lowest();$('next').disabled=i>=total()-1;
  for(const f of live()){if(f.rule=='split'){for(const k in SPLIT)$('sp-'+k)?.setAttribute('aria-pressed',d[f.id]==k);continue}const m=$('i-'+f.id);if(m){m.disabled=!ready||later();if(document.activeElement!==m){m.value=show1(f,d[f.id]);snug(m)}}}
  $('left').textContent=!ready||!live().length?'':later()?'Coming up':level(sel)==3?'Frozen':isZero(sel)?'Failed. '+(sel==today()?'Restarting '+backOn(sel):'This was day 0'):j.lv==2?S.beyL:j.lv?S.hitL:!Object.keys(d).length?'Fill in your fields to color this day':j.miss.length?owed(j.miss):'Mark a tile as needed to color your days';
- squares();note();adjust();woke();$('fail').textContent=isZero()?'Restore':'Start over';if(ready){streaks();week();fitTtl()}
+ squares();note();adjust();woke();failT(isZero()?'Restore':'Start over');if(ready){streaks();week();fitTtl()}
  const no=!live().length;$('note').hidden=!(ready&&no)||S.view=='done';
  for(const b of document.querySelectorAll('.shp button'))b.setAttribute('aria-pressed',b.dataset.f==S.theme.format);
  drawLive();haze();if(!$('done').hidden)paint($('done'));if($('dShare').open)paint($('card'));if($('dAna').open)ana();if($('dEdit').open){paint($('mini'));if(tab=='theme')halves()}
@@ -869,10 +876,11 @@ for(const k of['tiles','layout','theme','setup','widgets'])$('tab-'+k).onclick=(
 let logY=0;
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 // The blur behind the buttons starts right under the weekly average line, as the page sits when it's scrolled to the top. Near the end of the page it draws back, so Start over is never blurred.
-function haze(){const T=[...document.querySelectorAll('#live text')],i=T.map(e=>e.textContent[0]||' ').join('').lastIndexOf('WEEKLY'),z=+document.documentElement.style.zoom||1,H=innerHeight/z,
-  gap=i<0?102:H-(T[i].getBoundingClientRect().bottom+scrollY)/z,all=(document.documentElement.scrollHeight-innerHeight)/z,left=all-scrollY/z,end=116,want=Math.max(93,Math.min(gap,H*.45));
- $('haze').style.setProperty('--hz',(want<=end?want:end+(want-end)*Math.min(1,left/Math.max(1,Math.min(all,want-end)))).toFixed(1)+'px')}
-addEventListener('scroll',haze,{passive:true});addEventListener('resize',()=>setTimeout(haze));
+let hazeG=null,hazeH=0;
+function haze(){if($('live').closest('main').style.transform&&hazeG)return;const T=[...document.querySelectorAll('#live text')],i=T.map(e=>e.textContent[0]||' ').join('').lastIndexOf('WEEKLY'),z=+document.documentElement.style.zoom||1,H=innerHeight/z,
+  gap=i<0?102:H-(T[i].getBoundingClientRect().bottom+scrollY)/z,all=(document.documentElement.scrollHeight-innerHeight)/z;hazeG={all,want:Math.max(93,Math.min(gap,H*.45))};hazeAt(scrollY/z)}
+function hazeAt(y){if(!hazeG)return;const{all,want}=hazeG,end=116,left=Math.max(0,all-y),h=want<=end?want:end+(want-end)*Math.min(1,left/Math.max(1,Math.min(all,want-end)));if(Math.abs(h-hazeH)>.4||h==want&&hazeH!=h){hazeH=h;$('haze').style.setProperty('--hz',h.toFixed(1)+'px')}}
+addEventListener('scroll',()=>hazeAt(scrollY/(+document.documentElement.style.zoom||1)),{passive:true});addEventListener('resize',()=>setTimeout(haze));
 function view(){const on=S.view=='done',was=!$('done').hidden;if(on==was)return;if(on)logY=scrollY;document.body.classList.toggle('read',on);
  for(const e of[document.querySelector('main>header'),document.querySelector('main>section')])e.hidden=on;$('done').hidden=!on;$('view').setAttribute('aria-label',on?'Show editing view':'Show finished view');show();scrollTo(0,on?0:logY);
  if(!calm())for(const e of document.querySelectorAll('main>:not(#bar)'))e.animate([{opacity:0},{opacity:1}],{duration:120})}
@@ -915,7 +923,7 @@ function lucky(){const now=toHsv(S.theme.accent||Y)[0],R=(a,b)=>a+Math.random()*
  $('undo').onclick=()=>{clearTimeout(roll);roll=0;relook(plain);if(!calm())$('undo').firstChild.animate([{transform:'none'},{transform:'rotate(-360deg)'}],{duration:520,easing:'cubic-bezier(.3,1.2,.5,1)'})}}
 // Settings opened again within 5 seconds are where they were left. After that they start at the top, and after 30 on Tiles.
 let leftAt=0,leftY=0;
-$('dEdit').addEventListener('scroll',()=>{if($('dEdit').open&&!$('dEdit').classList.contains('shut'))leftY=$('dEdit').scrollTop},{passive:true});
+$('dEdit').addEventListener('scroll',()=>{if($('dEdit').open&&!$('dEdit')._gl&&!$('dEdit').classList.contains('shut'))leftY=$('dEdit').scrollTop},{passive:true});
 $('dEdit').addEventListener('close',()=>leftAt=Date.now());
 $('edit').onclick=()=>{if(!ready||$('dEdit').open)return;const away=Date.now()-leftAt;if(away>=30000)tab='tiles';const y=away>=5000?0:leftY;$('dEdit').showModal();pane();show();$('dEdit').scrollTop=leftY=y};
 const setSlot=(i,t)=>{put({tiles:S.tiles.map((x,n)=>n==i?t:x)});buildTiles();show();if($('dEdit').open)pane()};
@@ -1363,37 +1371,58 @@ function zoomer(){const c=$('done');let g=null,t=null;const on=()=>S.view=='done
  for(const k of['touchend','touchcancel'])addEventListener(k,e=>{if(e.touches.length<2)drop()});
  // A trackpad pinch, or Ctrl and the mouse wheel, does the same on a computer.
  addEventListener('wheel',e=>{if(!on())return;e.preventDefault();if(!e.ctrlKey)return;if(!g)g=hold(e.clientX,e.clientY);put(g.l+g.x,g.t+g.y,lim(g.s*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))/150)));clearTimeout(t);t=setTimeout(drop,220)},{passive:false})}
-// Touch scrolling. The page moves a little less than the finger, keeps gliding after a flick, and stretches past either end before it springs back.
-// Pulled down far enough, the ring at the top closes and letting go syncs. Sideways opens the day before or after. A sheet at its top is dragged down to close it.
+// Touch scrolling. The page moves a little less than the finger, glides on after a flick, and stretches past either end before it springs back.
+// While it moves, the content is one layer that the phone's graphics chip slides, and a glide is handed over whole, so a busy moment can't make it stutter or stop.
+// The real scroll position is only set once, at rest. Pulled down far enough, the ring at the top closes and letting go syncs. Sideways opens the day before or after.
 const buzz=k=>{if(app)ask('haptic',{kind:k}).catch(()=>{})};
-function glide(){const PACE=.75,SLOP=8,ARM=64,page=document.scrollingElement,main=document.querySelector('main'),bar=$('bar'),ring=$('pull');let g=null,raf=0,off=0,lean=0,busy=false,armed=false;
- const H=()=>innerHeight,soft=(x,d=H())=>(1-1/(x*.55/d+1))*d,hard=(o,d=H())=>(1/(1-o/d)-1)*d/.55,
-  max=e=>e==page?page.scrollHeight-innerHeight:e.scrollHeight-e.clientHeight,top=(e,y)=>e==page?scrollTo(0,y):e.scrollTop=y,inner=e=>e.id=='tI'||e.id=='icI',
-  pick=t=>{if(!t?.closest||t.closest('nav,input[type=range],#wheel,.row .h'))return null;const i=t.closest('#tI,#icI');if(i&&max(i)>1)return i;const d=t.closest('dialog');return d?d==t?null:d:document.querySelector('dialog[open]')||S.view=='done'?null:page};
- // The date bar stays where it is while everything under it moves.
- const move=(e,o,x=0)=>{off=o;lean=x;if(e==page){main.style.transform=o||x?`translate(${x}px,${o}px)`:'';bar.style.transform=o||x?`translate(${-x}px,${-o}px)`:'';
-   const p=Math.max(0,Math.min(1,o/ARM));ring.style.setProperty('--pt',bar.offsetHeight+'px');ring.style.setProperty('--ps',.6+.4*p);ring.style.opacity=Math.min(1,Math.max(0,o-8)/30);if(!busy){ring.querySelector('.go').style.strokeDashoffset=100-100*p;ring.querySelector('.ar').style.transform=`rotate(${p*180}deg)`;const a=o>=ARM;if(a!=armed){armed=a;ring.classList.toggle('armed',a);if(a&&g)buzz('light')}}}
-  else if(o>0&&sheet(e))e.style.transform=`translateY(${o}px)`;else{e.style.transform='';const s=e.firstElementChild;if(s)s.style.transform=o?`translateY(${o}px)`:''}},
-  sheet=e=>e.id!='dAna';
- const stop=()=>{cancelAnimationFrame(raf);raf=0};
- // Back to rest without wobbling, starting at the speed it already has.
- const spring=(e,to,v=0,then)=>{stop();const x0=off-to,l0=lean,w=.0125,t0=performance.now(),f=()=>{const t=performance.now()-t0,q=Math.exp(-w*t),x=(x0+(v+w*x0)*t)*q,l=l0*(1+w*t)*q;if(calm()||(Math.abs(x)<.4&&Math.abs(l)<.4&&t>60)){move(e,to);raf=0;then?.();return}move(e,to+x,l);raf=requestAnimationFrame(f)};f()};
- const fling=(e,v)=>{stop();const at1=()=>e==page?scrollY:e.scrollTop;let y=at1(),set=y,t0=performance.now();const f=()=>{const t=performance.now(),dt=Math.min(40,t-t0);t0=t;if(Math.abs(at1()-set)>2||e!=page&&!e.isConnected){raf=0;return}y+=v*dt;v*=.998**dt;const m=max(e);if(y<0||y>m){top(e,y<0?0:m);raf=0;if(!inner(e)&&!calm()&&!(e!=page&&y<0&&sheet(e)))spring(e,0,-v*.7);return}top(e,y);set=at1();if(Math.abs(v)<.03){raf=0;return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
- const run=async()=>{busy=true;armed=false;ring.classList.remove('armed');ring.classList.add('spin');ring.querySelector('.ar').style.transform='';spring(page,58);await Promise.all([Promise.resolve().then(sync).catch(()=>{}),new Promise(z=>setTimeout(z,700))]);ring.classList.remove('spin');busy=false;if(!g)spring(page,0)};
- addEventListener('touchstart',e=>{if(e.touches.length!=1){if(g){const q=g.e;g=null;if(off||lean)spring(q,0)}return}const el=pick(e.target);if(!el||busy)return;const was=!!raf;stop();const t=e.touches[0];g={e:el,x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,top:el==page?scrollY:el.scrollTop,raw:off?Math.sign(off)*(el!=page&&off>0&&sheet(el)?Math.abs(off):hard(Math.abs(off))):0,lock:'',held:was,pts:[[e.timeStamp,t.clientX,t.clientY]]}},{passive:true});
+function glide(){const PACE=.85,SLOP=6,ARM=64,DECAY=.998,W0=.0115,main=document.querySelector('main'),bar=$('bar'),ring=$('pull');let g=null,M=null,busy=false,armed=false;
+ const zm=()=>+document.documentElement.style.zoom||1,soft=(x,d=innerHeight/zm())=>(1-1/(x*.55/d+1))*d,hard=(o,d=innerHeight/zm())=>(1/(1-o/d)-1)*d/.55,sheet=e=>e&&e.id!='dAna',
+  // Icon lists keep the phone's own scrolling.
+  pick=t=>{if(!t?.closest||t.closest('nav,input[type=range],#wheel,.row .h'))return;const i=t.closest('#tI,#icI');if(i&&i.scrollHeight>i.clientHeight+1)return;const d=t.closest('dialog');return d?d==t?undefined:d:document.querySelector('dialog[open]')||S.view=='done'?undefined:null};
+ // M is what is moving: a sheet, or the page when `e` is null. `y` is where it is, below 0 or above `max` when stretched.
+ const start=e=>{const z=zm();if(e){const b=e.querySelector('.sh'),y=e.scrollTop,max=Math.max(0,e.scrollHeight-e.clientHeight);e._gl=1;e.scrollTop=0;const r=b.getBoundingClientRect().top,k=[...b.querySelectorAll(':scope>header,.ah,#pre,#wP')].filter(q=>q.offsetParent&&getComputedStyle(q).position=='sticky').map(q=>{const n=(q.getBoundingClientRect().top-r)/z;return{q,n,t:parseFloat(getComputedStyle(q).top)||0}});M={e,b,y,max,z,k,base:0,x:0,down:0}}
+   else M={e,b:main,y:scrollY/z,max:Math.max(0,(document.documentElement.scrollHeight-innerHeight)/z),z,k:[],base:scrollY/z,x:0,down:0};put1(M.y)},
+  at=(y,x=0)=>`translate3d(${x.toFixed(2)}px,${(M.base-y).toFixed(2)}px,0)`,stuck=(s,y)=>`translate3d(0,${(Math.max(s.n-y,s.t)-Math.max(s.n,s.t)+y).toFixed(2)}px,0)`,
+  side=()=>{if(M.e)return;hazeAt(M.y);const o=Math.max(0,-M.y),p=Math.min(1,o/ARM);ring.style.setProperty('--ps',.6+.4*p);ring.style.opacity=Math.min(1,Math.max(0,o-8)/30);if(busy)return;ring.querySelector('.go').style.strokeDashoffset=100-100*p;ring.querySelector('.ar').style.transform=`rotate(${p*180}deg)`;const a=o>=ARM;if(a!=armed){armed=a;ring.classList.toggle('armed',a);if(a&&g)buzz('light')}},
+  put1=(y,x=0)=>{M.y=y;M.x=x;M.b.style.transform=at(y,x);for(const s of M.k)s.q.style.transform=stuck(s,y);side()},
+  pullSheet=o=>{M.down=o;M.e.style.transform=o?`translateY(${o}px)`:''},
+  halt=()=>{if(!M?.run)return;const i=now(),r=M.run;M.run=null;cancelAnimationFrame(r.raf);if(r.down)pullSheet(i.y);else put1(i.y,i.x);for(const a of r.A){a.onfinish=null;a.cancel()}},
+  now=()=>{const r=M.run,f=Math.max(0,Math.min(1,(r.A[0].currentTime||0)/r.dur))*(r.Y.length-1),i=Math.floor(f),n=Math.min(i+1,r.Y.length-1),u=f-i,q=(l,i,n)=>l[i]+(l[n]-l[i])*u;return{y:q(r.Y,i,n),x:q(r.X,i,n)}},
+  // At rest the layer goes back to normal and the real position is set, both in the same frame.
+  rest=()=>{if(!M)return;halt();const{e,y,z,max}=M,t=Math.max(0,Math.min(max,y));if(M.down)pullSheet(0);if(!e){put1(t);M.b.style.transform='';M=null;if(Math.abs(scrollY/z-t)>.3)scrollTo(0,t*z);haze()}else{M.b.style.transform='';for(const s of M.k)s.q.style.transform='';M=null;e.scrollTop=t;e._gl=0}},
+  drop=()=>{if(!M)return;if(M.run){for(const a of M.run.A){a.onfinish=null;a.cancel()}cancelAnimationFrame(M.run.raf)}M.b.style.transform='';for(const s of M.k)s.q.style.transform='';if(M.e){M.e.style.transform='';M.e._gl=0}else{M.y=0;side()}M=null},
+  // Plays a list of places, one for each 60th of a second.
+  play=(Y,X,then,down)=>{halt();if(calm()||Y.length<2){if(down)pullSheet(Y.at(-1));else put1(Y.at(-1),X.at(-1));return then()}const dur=(Y.length-1)*1000/60,o={duration:dur,easing:'linear',fill:'forwards'},el=down?M.e:M.b,A=[el.animate(Y.map((y,i)=>({transform:down?`translateY(${y.toFixed(2)}px)`:at(y,X[i])})),o),...(down?[]:M.k.map(s=>s.q.animate(Y.map(y=>({transform:stuck(s,y)})),o)))],r=M.run={A,Y,X,dur,down,raf:0},
+    tick=()=>{if(M?.run!=r)return;if(!down&&!M.e){M.y=now().y;side()}r.raf=requestAnimationFrame(tick)};r.raf=requestAnimationFrame(tick);
+    A[0].onfinish=()=>{if(M?.run!=r)return;M.run=null;cancelAnimationFrame(r.raf);if(down)pullSheet(Y.at(-1));else put1(Y.at(-1),X.at(-1));for(const a of A)a.cancel();then()}},
+  // Back to `to` without wobbling, starting at the speed it already has.
+  back=(x0,v,to,n=0)=>{const L=[];for(let i=n;i<90;i++){const t=i*1000/60,x=(x0-to+(v+W0*(x0-to))*t)*Math.exp(-W0*t);L.push(to+x);if(t>80&&Math.abs(x)<.25)break}L[L.length-1]=to;return L},
+  spring=(to=0,v=0,then=rest)=>{const Y=back(M.y,v,to),l=M.x,X=Y.map((_,i)=>{const t=i*1000/60;return i==Y.length-1?0:l*(1+W0*t)*Math.exp(-W0*t)});play(Y,X,then)},
+  fling=v=>{const Y=[M.y];let y=M.y;const m=M.max,q=DECAY**(1000/60),step=(1-q)/-Math.log(DECAY);while(Math.abs(v)>.02&&Y.length<600){y+=v*step;v*=q;if(y<0||y>m){const to=y<0?0:m;if(to==0&&sheet(M.e))Y.push(0);else{Y.push(to);Y.push(...back(to,Math.max(-2.4,Math.min(2.4,v*.7)),to,1))}break}Y.push(y)}play(Y,Y.map(()=>0),rest)},
+  run=async()=>{busy=true;armed=false;ring.classList.remove('armed');ring.classList.add('spin');ring.querySelector('.ar').style.transform='';spring(-58,0,()=>{});await Promise.all([Promise.resolve().then(sync).catch(()=>{}),new Promise(z=>setTimeout(z,700))]);ring.classList.remove('spin');busy=false;if(M&&!M.e&&!g){halt();spring()}};
+ const lay=()=>ring.style.setProperty('--pt',bar.offsetHeight+'px');lay();addEventListener('resize',()=>{lay();if(!g)rest()});
+ addEventListener('touchstart',e=>{if(e.touches.length!=1){if(g){g=null;settle()}return}const el=pick(e.target);if(busy)return;if(el===undefined){if(M&&!M.run)rest();return}if(M&&M.e!==el)rest();const held=!!M?.run;halt();const t=e.touches[0];g={e:el,x:t.clientX,y:t.clientY,lock:'',held,pts:[[e.timeStamp,t.clientX,t.clientY]]}},{passive:true});
  addEventListener('touchmove',e=>{if(!g){if(busy&&e.cancelable)e.preventDefault();return}const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
-  if(!g.lock){if(Math.max(Math.abs(dx),Math.abs(dy))<SLOP)return;g.lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';g.x=t.clientX;g.y=t.clientY;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&(g.lock=='y'||g.e==page))a.blur()}
-  if(e.cancelable)e.preventDefault();g.pts.push([e.timeStamp,t.clientX,t.clientY]);if(g.pts.length>12)g.pts.shift();
-  if(g.lock=='x'){if(g.e==page&&!calm()){const d=t.clientX-g.x;move(page,0,Math.sign(d)*soft(Math.abs(d),130))}return}
-  const m=max(g.e),want=g.top-g.raw*PACE-(t.clientY-g.y)*PACE,y=Math.max(0,Math.min(m,want)),over=(y-want)/PACE;top(g.e,y);
-  if(!inner(g.e)&&!calm()||g.e==page&&over>0)move(g.e,over?g.e!=page&&over>0&&sheet(g.e)?over:Math.sign(over)*soft(Math.abs(over)):0)},{passive:false});
- const end=e=>{if(!g)return;const q=g;g=null;if(!q.lock){if(q.held&&e.cancelable)e.preventDefault();if(off||lean)spring(q.e,0);return}
-  let p=q.pts.filter(a=>e.timeStamp-a[0]<100);if(p.length<2&&e.timeStamp-q.pts.at(-1)[0]<90)p=q.pts.slice(-2);const a=p[0],b=p.at(-1),dt=a?b[0]-a[0]:0,vx=dt>8?(b[1]-a[1])/dt:0,vy=dt>8?(b[2]-a[2])/dt:0;
-  if(q.lock=='x'){const d=q.pts.at(-1)[1]-q.x;if(q.e==page){const n=$(d<0?'next':'prev');if(e.type=='touchend'&&(Math.abs(d)>70||Math.abs(vx)>.45&&Math.abs(d)>24&&vx*d>0)&&!n.disabled){buzz('tick');n.click()}spring(page,0)}return}
-  if(off){if(q.e==page&&off>=ARM&&e.type=='touchend')return run();if(q.e!=page&&off>0&&sheet(q.e)&&(off>110||off>24&&vy>.6)){const d=q.e;d.addEventListener('close',()=>{d.style.transform='';off=0},{once:true});return shut(d)}return spring(q.e,0)}
-  if(e.type=='touchend'&&Math.abs(vy)>.08)fling(q.e,Math.max(-3.2,Math.min(3.2,-vy*PACE)))};
- addEventListener('touchend',end,{passive:false});addEventListener('touchcancel',end)
- addEventListener('wheel',()=>{if(!off)stop()},{passive:true})}
+  if(!g.lock){if(Math.max(Math.abs(dx),Math.abs(dy))<SLOP){if(g.held&&e.cancelable)e.preventDefault();return}g.lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';g.x=t.clientX;g.y=t.clientY;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&(g.lock=='y'||!g.e))a.blur();if(!M)start(g.e);
+    g.from=M.y<0?-hard(-M.y)*PACE:M.y>M.max?M.max+hard(M.y-M.max)*PACE:M.y;g.down=M.down}
+  if(e.cancelable)e.preventDefault();g.pts.push([e.timeStamp,t.clientX,t.clientY]);if(g.pts.length>12)g.pts.shift();const z=M.z;
+  if(g.lock=='x'){if(!g.e&&!calm()){const d=(t.clientX-g.x)/z;put1(M.y,Math.sign(d)*soft(Math.abs(d),130))}return}
+  const w=g.from-g.down*PACE-(t.clientY-g.y)/z*PACE;
+  if(w<0){if(sheet(g.e)){put1(0);pullSheet(-w/PACE)}else put1(calm()&&g.e?0:-soft(-w/PACE))}else{if(M.down)pullSheet(0);put1(w>M.max?calm()?M.max:M.max+soft((w-M.max)/PACE):w)}},{passive:false});
+ // A finger lifted without a flick: whatever is stretched goes back, and anything else stays where it is.
+ const settle=()=>{if(!M||M.run)return;if(M.down)play(back(M.down,0,0),back(M.down,0,0),rest,1);else if(M.y<0||M.y>M.max||M.x)spring(Math.max(0,Math.min(M.max,M.y)));else rest()};
+ const end=e=>{if(!g)return;const q=g;g=null;if(!q.lock){if(q.held&&e.cancelable)e.preventDefault();return settle()}
+  // The speed of the last tenth of a second. A finger that rested first doesn't flick.
+  const last=q.pts.at(-1),still=e.timeStamp-last[0]>130,p=q.pts.filter(a=>last[0]-a[0]<=100),a=p.length>1?p[0]:q.pts.at(-2)||last,dt=last[0]-a[0],ok=!still&&dt>0&&e.type=='touchend',vx=ok?(last[1]-a[1])/dt:0,vy=ok?(last[2]-a[2])/dt:0;
+  if(q.lock=='x'){const d=last[1]-q.x;if(!q.e){const n=$(d<0?'next':'prev');if(e.type=='touchend'&&(Math.abs(d)>70||Math.abs(vx)>.45&&Math.abs(d)>24&&vx*d>0)&&!n.disabled){buzz('tick');n.click()}}return settle()}
+  if(M.down){if(M.down>110||M.down>24&&vy>.6){const d=M.e;d.addEventListener('close',drop,{once:true});return shut(d)}return settle()}
+  if(!q.e&&-M.y>=ARM&&e.type=='touchend')return run();
+  if(M.y<0||M.y>M.max)return settle();
+  if(Math.abs(vy)>.06)return fling(Math.max(-6,Math.min(6,-vy/M.z*PACE)));settle()};
+ addEventListener('touchend',end,{passive:false});addEventListener('touchcancel',end);
+ for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(M?.e==d)drop()});
+ // A wheel, a key or the app itself moving the page takes over from a glide.
+ addEventListener('wheel',()=>{if(M&&!g&&!busy)rest()},{passive:true});addEventListener('scroll',()=>{if(M&&!M.e&&!g&&!busy&&Math.abs(scrollY/M.z-M.base)>2)drop()},{passive:true})}
 function dbStore(col){const q={};
  return{busy:id=>!!q[id],save(id,get){const s=q[id];if(s){s.again=true;return}const r=q[id]={again:true};(async()=>{await new Promise(z=>setTimeout(z,350));
    while(r.again){r.again=false;const w=()=>col.doc(id).set(JSON.parse(JSON.stringify(get())));try{await w()}catch(e){if(e.code=='unavailable'){await new Promise(z=>setTimeout(z,900));try{await w();continue}catch{}}toast("That didn't save. Check your connection and edit it again.")}}delete q[id]})()}}}
