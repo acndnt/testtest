@@ -109,26 +109,6 @@ enum WidgetBox {
         try data.write(to: dir.appendingPathComponent(name), options: .atomic)
     }
 
-    private static let flipping = NSLock()
-
-    /// Turns a task on or off for a day. It reads the shared file directly, without the widgets' script, so a tap never waits for a
-    /// widget that is being drawn. Two quick taps are taken one after the other.
-    static func flip(_ task: String, day: String) throws {
-        flipping.lock()
-        defer { flipping.unlock() }
-        try add(Tick(day: day, id: task, on: !isDone(task, day: day)))
-    }
-
-    /// Whether a task is done on a day, with the ticks still waiting for the app counted in.
-    static func isDone(_ task: String, day: String) -> Bool {
-        if let last = ticks().last(where: { $0.tick.day == day && $0.tick.id == task }) { return last.tick.on }
-        guard let text = state(),
-              let all = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
-              let days = all["D"] as? [String: Any],
-              let value = (days[day] as? [String: Any])?[task] as? String else { return false }
-        return value == "done" || value == "rest"
-    }
-
     /// The same ticks as text for the widgets' script.
     static func waiting() -> String {
         (try? JSONEncoder().encode(ticks().map(\.tick))).map { String(decoding: $0, as: UTF8.self) } ?? "[]"

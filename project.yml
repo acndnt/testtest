@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.48"
-    CURRENT_PROJECT_VERSION: "90"
+    MARKETING_VERSION: "5.49"
+    CURRENT_PROJECT_VERSION: "91"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -40,6 +40,9 @@ targets:
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.challengesquares.daily
+            CFBundleURLSchemes: [seventyfivetracker]
         NSHealthShareUsageDescription: 75Tracker reads your steps, calories, protein, carbs and fat to fill in your day.
         NSPhotoLibraryAddUsageDescription: 75Tracker saves your infographic to Photos when you choose Save Image.
     entitlements:

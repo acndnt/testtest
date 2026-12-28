@@ -15,8 +15,8 @@ enum LastTime {
                                 "free": Double(os_proc_available_memory() / 1_048_576)])
     }
 
-    static func tapped(_ problem: String) {
-        WidgetBox.note("tap", ["at": now, "error": problem])
+    static func tapped() {
+        WidgetBox.note("tap", ["at": now])
     }
 
     static var read: [String: Any] {

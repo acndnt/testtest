@@ -9,6 +9,12 @@ struct ChallengeSquaresApp: App {
             SquaresScreen()
                 .ignoresSafeArea()
                 .background(Color.black)
+                .onOpenURL { url in
+                    guard let tap = Tap(url) else { return }
+                    Taps.waiting.append(tap)
+                    LastTime.tapped()
+                    NotificationCenter.default.post(name: .squaresTapped, object: nil)
+                }
         }
         .onChange(of: phase) { _, now in
             if now == .active {
@@ -18,7 +24,13 @@ struct ChallengeSquaresApp: App {
     }
 }
 
+/// Tasks tapped on a widget, held until the page has loaded and takes them in.
+@MainActor enum Taps {
+    static var waiting: [Tap] = []
+}
+
 extension Notification.Name {
+    static let squaresTapped = Notification.Name("squaresTapped")
     static let squaresBecameActive = Notification.Name("squaresBecameActive")
 }
 

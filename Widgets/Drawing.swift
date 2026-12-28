@@ -7,8 +7,7 @@ struct Picture {
         let name: String
         let frame: CGRect
         let done: Bool
-        let on: UIImage
-        let off: UIImage
+        let image: UIImage
     }
 
     let background: [[Double]]
@@ -29,8 +28,8 @@ enum Drawing {
             guard let id = cell["id"] as? String, let name = cell["name"] as? String,
                   let on = cell["on"] as? [Part], let off = cell["off"] as? [Part] else { return nil }
             let frame = CGRect(x: number(cell["x"]), y: number(cell["y"]), width: number(cell["w"]), height: number(cell["h"]))
-            return .init(id: id, name: name, frame: frame, done: cell["now"] as? Bool ?? false,
-                         on: image(on, frame), off: image(off, frame))
+            let done = cell["now"] as? Bool ?? false
+            return .init(id: id, name: name, frame: frame, done: done, image: image(done ? on : off, frame))
         }
         return Picture(background: background, image: image(parts, CGRect(origin: .zero, size: space)), cells: cells)
     }

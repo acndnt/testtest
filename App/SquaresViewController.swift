@@ -32,6 +32,12 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
             self, selector: #selector(becameActive), name: .squaresBecameActive, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(leaving), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(tapped), name: .squaresTapped, object: nil)
+    }
+
+    @objc private func tapped() {
+        web?.evaluateJavaScript("window.squaresTapped && window.squaresTapped()", completionHandler: nil)
     }
 
     @objc private func becameActive() {
@@ -79,7 +85,11 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 try WidgetBox.save(state: value)
                 WidgetCenter.shared.reloadAllTimelines()
                 return (true, nil)
+            case "taps":
+                defer { Taps.waiting = [] }
+                return (Taps.waiting.map { ["day": $0.day, "id": $0.task, "on": $0.on] as [String: Any] }, nil)
             case "ticks":
+                // Left by a version that ticked inside the widget.
                 return (WidgetBox.ticks().map { item -> [String: Any] in
                     ["name": item.name, "day": item.tick.day, "id": item.tick.id, "on": item.tick.on]
                 }, nil)

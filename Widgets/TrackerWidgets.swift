@@ -65,9 +65,6 @@ struct RingsWidget: Widget {
     }
 }
 
-/// Every widget's id, the ones with tasks first.
-let mirrors = ["a2", "a2x", "two", "m1", "d6", "g0", "c8", "c7", "r2"]
-
 @MainActor
 private func mirror<I: WidgetConfigurationIntent & Mirrored>(
     _ id: String, _ intent: I.Type, _ name: String, _ about: String
@@ -87,7 +84,6 @@ struct MirrorEntry: TimelineEntry {
     }
 
     let date: Date
-    var widget = ""
     var key = ""
     var picture: Picture?
     var problem = Problem.notDrawn
@@ -122,7 +118,7 @@ struct MirrorProvider<I: WidgetConfigurationIntent & Mirrored>: AppIntentTimelin
         }
         let keys = dates.map(WidgetBox.key)
         let pictures = Engine.shared.draw(id, days: keys, picks: picks)
-        return dates.indices.map { MirrorEntry(date: dates[$0], widget: id, key: keys[$0], picture: pictures[$0]) }
+        return dates.indices.map { MirrorEntry(date: dates[$0], key: keys[$0], picture: pictures[$0]) }
     }
 }
 
@@ -139,10 +135,15 @@ struct MirrorView: View {
                 ZStack(alignment: .topLeading) {
                     art(picture.image).frame(width: size.width, height: size.height)
                     ForEach(picture.cells, id: \.id) { cell in
-                        Toggle(isOn: cell.done, intent: TickTask(day: entry.key, task: cell.id, widget: entry.widget)) { Text(cell.name) }
-                            .toggleStyle(CellStyle(cell: cell))
-                            .frame(width: cell.frame.width * scale, height: cell.frame.height * scale)
-                            .offset(x: cell.frame.minX * scale, y: cell.frame.minY * scale)
+                        // A link, not a button. iOS runs a button's code inside the widgets, and ticks made that way got lost on
+                        // an iPhone where the app was signed with Feather. A link opens the app, and the app does the ticking.
+                        Link(destination: Tap(day: entry.key, task: cell.id, on: !cell.done).url) {
+                            art(cell.image).contentShape(Rectangle())
+                        }
+                        .accessibilityLabel(Text(cell.name))
+                        .accessibilityValue(Text(cell.done ? "Done" : "Not done"))
+                        .frame(width: cell.frame.width * scale, height: cell.frame.height * scale)
+                        .offset(x: cell.frame.minX * scale, y: cell.frame.minY * scale)
                     }
                 }
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -184,54 +185,8 @@ private func art(_ image: UIImage) -> some View {
     }
 }
 
-/// Shows a task ticked or not the moment it's tapped.
-struct CellStyle: ToggleStyle {
-    let cell: Picture.Cell
-
-    func makeBody(configuration: Configuration) -> some View {
-        art(configuration.isOn ? cell.on : cell.off)
-            .contentShape(Rectangle())
-            .accessibilityLabel(Text(cell.name))
-            .accessibilityValue(Text(configuration.isOn ? "Done" : "Not done"))
-    }
-}
-
 extension Color {
     init(parts: [Double]) {
         self.init(red: parts[0], green: parts[1], blue: parts[2])
-    }
-}
-
-// MARK: Ticking
-
-/// Leaves a tick for the app, which stays the one place where days are kept. The widgets count it in until the app opens.
-struct TickTask: AppIntent {
-    static let title: LocalizedStringResource = "Tick a task"
-    static let isDiscoverable: Bool = false
-
-    @Parameter(title: "Day") var day: String
-    @Parameter(title: "Task") var task: String
-    @Parameter(title: "Widget") var widget: String
-
-    init() {}
-
-    init(day: String, task: String, widget: String) {
-        self.day = day
-        self.task = task
-        self.widget = widget
-    }
-
-    /// A tick that couldn't be kept isn't thrown. The widget redraws without it, and Settings says why.
-    func perform() async throws -> some IntentResult {
-        do {
-            try WidgetBox.flip(task, day: day)
-            LastTime.tapped("")
-        } catch {
-            LastTime.tapped((error as? Keychain.Failure).map { "code \($0.status)" } ?? error.localizedDescription)
-        }
-        // The one that was tapped comes first, so its count doesn't wait for the others to be drawn.
-        WidgetCenter.shared.reloadTimelines(ofKind: widget)
-        for other in mirrors where other != widget { WidgetCenter.shared.reloadTimelines(ofKind: other) }
-        return .result()
     }
 }
