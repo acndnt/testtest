@@ -128,7 +128,8 @@ struct MirrorView: View {
     let entry: MirrorEntry
 
     // iOS blanks out pictures in the stand-in it shows first. This one is already the real picture, so it can stay visible.
-    var body: some View { shown.unredacted() }
+    // A new picture replaces the old one at once. Fading between them would make a count that already changed flicker.
+    var body: some View { shown.unredacted().transaction { $0.animation = nil } }
 
     @ViewBuilder private var shown: some View {
         if let picture = entry.picture {
@@ -144,8 +145,8 @@ struct MirrorView: View {
                                     art(cell.done ? cell.on : cell.off).contentShape(Rectangle())
                                 }
                             } else {
-                                Toggle(isOn: cell.done, intent: TickInApp(day: entry.key, task: cell.id)) { Text(cell.name) }
-                                    .toggleStyle(CellStyle(cell: cell))
+                                Toggle(isOn: cell.done, intent: TickInWidget(day: entry.key, task: cell.id)) { Text(cell.name) }
+                                    .toggleStyle(CellStyle(cell: cell, picture: picture, scale: scale, box: box.size))
                             }
                         }
                         .accessibilityLabel(Text(cell.name))
@@ -158,7 +159,7 @@ struct MirrorView: View {
                 .position(x: box.size.width / 2, y: box.size.height / 2)
             }
             .containerBackground(for: .widget) {
-                LinearGradient(colors: picture.background.map(Color.init(parts:)), startPoint: .top, endPoint: .bottom)
+                backdrop(picture)
             }
         } else {
             Text(message)
@@ -193,12 +194,54 @@ private func art(_ image: UIImage) -> some View {
 }
 
 /// Shows a task ticked or not the moment it's tapped.
+/// The count changes in the same moment, before the widget is drawn again: the new one is already here, hidden until the tap.
 struct CellStyle: ToggleStyle {
     let cell: Picture.Cell
+    let picture: Picture
+    let scale: CGFloat
+    let box: CGSize
 
     func makeBody(configuration: Configuration) -> some View {
-        art(configuration.isOn ? cell.on : cell.off).contentShape(Rectangle())
+        art(configuration.isOn ? cell.on : cell.off)
+            .contentShape(Rectangle())
+            .overlay(alignment: .topLeading) {
+                if let count = cell.count {
+                    CountPatch(count: count, picture: picture, scale: scale, box: box)
+                        .offset(x: (picture.countArea.minX - cell.frame.minX) * scale, y: (picture.countArea.minY - cell.frame.minY) * scale)
+                        .opacity(configuration.isOn == cell.done ? 0 : 1)
+                }
+            }
     }
+}
+
+/// A count with the widget's own background behind it, so it covers the count below.
+struct CountPatch: View {
+    // Tinted and clear Home Screens take the background away. The count then changes when the widget is drawn again.
+    @Environment(\.widgetRenderingMode) private var mode
+    let count: UIImage
+    let picture: Picture
+    let scale: CGFloat
+    let box: CGSize
+
+    var body: some View {
+        let area = picture.countArea
+        let top = (box.height - Drawing.space.height * scale) / 2 + area.minY * scale
+        ZStack(alignment: .topLeading) {
+            if mode == .fullColor {
+                // The whole widget's background, moved so the part behind the count is the part that shows.
+                backdrop(picture).frame(width: area.width * scale, height: box.height).offset(y: -top)
+                art(count).frame(width: area.width * scale, height: area.height * scale)
+            }
+        }
+        .frame(width: area.width * scale, height: area.height * scale, alignment: .topLeading)
+        .clipped()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+private func backdrop(_ picture: Picture) -> LinearGradient {
+    LinearGradient(colors: picture.background.map(Color.init(parts:)), startPoint: .top, endPoint: .bottom)
 }
 
 extension Color {

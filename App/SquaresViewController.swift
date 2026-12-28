@@ -90,7 +90,9 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 return (Taps.waiting.map { ["day": $0.day, "id": $0.task, "on": $0.on] as [String: Any] }, nil)
             case "ticks":
                 // Ticked on a widget while the app was closed.
-                return (WidgetBox.ticks().map { item -> [String: Any] in
+                let ticks = WidgetBox.ticks()
+                LastTap.note(ticks.map(\.name))
+                return (ticks.map { item -> [String: Any] in
                     ["name": item.name, "day": item.tick.day, "id": item.tick.id, "on": item.tick.on]
                 }, nil)
             case "ticked":
