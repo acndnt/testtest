@@ -85,6 +85,7 @@ struct MirrorEntry: TimelineEntry {
     }
 
     let date: Date
+    let id: String
     var key = ""
     var picture: Picture?
     var problem = Problem.notDrawn
@@ -103,22 +104,28 @@ struct MirrorProvider: TimelineProvider {
     /// so it starts at midnight by itself. Before that it would only double the time a change in the app takes to show.
     func getTimeline(in context: Context, completion: @escaping (Timeline<MirrorEntry>) -> Void) {
         let now = Date()
-        var entries = [entry(now)]
         let calendar = Calendar.current
-        if calendar.component(.hour, from: now) >= 18, let later = calendar.date(byAdding: .day, value: 1, to: now) {
+        let hour = calendar.component(.hour, from: now)
+        // Someone is looking at a widget they just tapped, so it only draws today. Tomorrow follows a few minutes later, or right
+        // away in the last hour before midnight.
+        let tapped = Tapped.take(id), hurry = tapped && hour < 23
+        var entries = [entry(now)]
+        if hour >= 18, !hurry, let later = calendar.date(byAdding: .day, value: 1, to: now) {
             entries.append(entry(calendar.startOfDay(for: later)))
         }
-        let wait: TimeInterval = entries.allSatisfy { $0.picture != nil } ? 60 * 60 : 5 * 60
+        let wait: TimeInterval = entries.allSatisfy { $0.picture != nil } && !(hurry && hour >= 18) ? 60 * 60 : 5 * 60
         completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(wait))))
+        // The other widgets come after the one that was tapped, so it never waits for them.
+        if tapped { Tapped.reloadOthers(id) }
     }
 
     /// The widget gallery shows an empty challenge when there's nothing from the app yet.
     private func entry(_ date: Date, sample: Bool = false) -> MirrorEntry {
         if !sample, WidgetBox.state() == nil {
-            return MirrorEntry(date: date, problem: WidgetBox.works ? .notOpened : .notShared)
+            return MirrorEntry(date: date, id: id, problem: WidgetBox.works ? .notOpened : .notShared)
         }
         let key = WidgetBox.key(date)
-        return MirrorEntry(date: date, key: key, picture: Engine.shared.draw(id, day: key))
+        return MirrorEntry(date: date, id: id, key: key, picture: Engine.shared.draw(id, day: key))
     }
 }
 
@@ -128,7 +135,7 @@ struct MirrorView: View {
     let entry: MirrorEntry
 
     // iOS blanks out pictures in the stand-in it shows first. This one is already the real picture, so it can stay visible.
-    // A new picture replaces the old one at once. Fading between them would make a count that already changed flicker.
+    // A new picture replaces the old one at once, so an old and a new count never show through each other.
     var body: some View { shown.unredacted().transaction { $0.animation = nil } }
 
     @ViewBuilder private var shown: some View {
@@ -137,7 +144,7 @@ struct MirrorView: View {
                 let scale = min(box.size.width / Drawing.space.width, box.size.height / Drawing.space.height)
                 let size = CGSize(width: Drawing.space.width * scale, height: Drawing.space.height * scale)
                 ZStack(alignment: .topLeading) {
-                    art(picture.image).frame(width: size.width, height: size.height)
+                    art(picture.image).contentTransition(.identity).frame(width: size.width, height: size.height)
                     ForEach(picture.cells, id: \.id) { cell in
                         Group {
                             if picture.opens {
@@ -145,8 +152,8 @@ struct MirrorView: View {
                                     art(cell.done ? cell.on : cell.off).contentShape(Rectangle())
                                 }
                             } else {
-                                Toggle(isOn: cell.done, intent: TickInWidget(day: entry.key, task: cell.id)) { Text(cell.name) }
-                                    .toggleStyle(CellStyle(cell: cell, picture: picture, scale: scale, box: box.size))
+                                Toggle(isOn: cell.done, intent: TickInWidget(day: entry.key, task: cell.id, widget: entry.id)) { Text(cell.name) }
+                                    .toggleStyle(CellStyle(cell: cell))
                             }
                         }
                         .accessibilityLabel(Text(cell.name))
@@ -159,7 +166,7 @@ struct MirrorView: View {
                 .position(x: box.size.width / 2, y: box.size.height / 2)
             }
             .containerBackground(for: .widget) {
-                backdrop(picture)
+                LinearGradient(colors: picture.background.map(Color.init(parts:)), startPoint: .top, endPoint: .bottom)
             }
         } else {
             Text(message)
@@ -194,54 +201,12 @@ private func art(_ image: UIImage) -> some View {
 }
 
 /// Shows a task ticked or not the moment it's tapped.
-/// The count changes in the same moment, before the widget is drawn again: the new one is already here, hidden until the tap.
 struct CellStyle: ToggleStyle {
     let cell: Picture.Cell
-    let picture: Picture
-    let scale: CGFloat
-    let box: CGSize
 
     func makeBody(configuration: Configuration) -> some View {
-        art(configuration.isOn ? cell.on : cell.off)
-            .contentShape(Rectangle())
-            .overlay(alignment: .topLeading) {
-                if let count = cell.count {
-                    CountPatch(count: count, picture: picture, scale: scale, box: box)
-                        .offset(x: (picture.countArea.minX - cell.frame.minX) * scale, y: (picture.countArea.minY - cell.frame.minY) * scale)
-                        .opacity(configuration.isOn == cell.done ? 0 : 1)
-                }
-            }
+        art(configuration.isOn ? cell.on : cell.off).contentShape(Rectangle())
     }
-}
-
-/// A count with the widget's own background behind it, so it covers the count below.
-struct CountPatch: View {
-    // Tinted and clear Home Screens take the background away. The count then changes when the widget is drawn again.
-    @Environment(\.widgetRenderingMode) private var mode
-    let count: UIImage
-    let picture: Picture
-    let scale: CGFloat
-    let box: CGSize
-
-    var body: some View {
-        let area = picture.countArea
-        let top = (box.height - Drawing.space.height * scale) / 2 + area.minY * scale
-        ZStack(alignment: .topLeading) {
-            if mode == .fullColor {
-                // The whole widget's background, moved so the part behind the count is the part that shows.
-                backdrop(picture).frame(width: area.width * scale, height: box.height).offset(y: -top)
-                art(count).frame(width: area.width * scale, height: area.height * scale)
-            }
-        }
-        .frame(width: area.width * scale, height: area.height * scale, alignment: .topLeading)
-        .clipped()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-private func backdrop(_ picture: Picture) -> LinearGradient {
-    LinearGradient(colors: picture.background.map(Color.init(parts:)), startPoint: .top, endPoint: .bottom)
 }
 
 extension Color {

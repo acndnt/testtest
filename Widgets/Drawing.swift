@@ -9,15 +9,11 @@ struct Picture {
         let done: Bool
         let on: UIImage
         let off: UIImage
-        /// How many tasks are done once this one is tapped, drawn to go over the count in the picture.
-        let count: UIImage?
     }
 
     let background: [[Double]]
     let image: UIImage
     let cells: [Cell]
-    /// Where the count is.
-    let countArea: CGRect
     /// Whether a tap on a task opens the app, as chosen in Settings.
     let opens: Bool
 }
@@ -31,16 +27,14 @@ enum Drawing {
 
     static func picture(_ all: [String: Any]) -> Picture? {
         guard let background = all["bg"] as? [[Double]], let parts = all["L"] as? [Part] else { return nil }
-        let area = (all["count"] as? [Double]).map { CGRect(x: $0[0], y: $0[1], width: $0[2], height: $0[3]) } ?? .zero
         let cells = (all["cells"] as? [Part] ?? []).compactMap { cell -> Picture.Cell? in
             guard let id = cell["id"] as? String, let name = cell["name"] as? String,
                   let on = cell["on"] as? [Part], let off = cell["off"] as? [Part] else { return nil }
             let frame = CGRect(x: number(cell["x"]), y: number(cell["y"]), width: number(cell["w"]), height: number(cell["h"]))
             return .init(id: id, name: name, frame: frame, done: cell["now"] as? Bool ?? false,
-                         on: image(on, frame), off: image(off, frame),
-                         count: (cell["count"] as? [Part]).map { image($0, area) })
+                         on: image(on, frame), off: image(off, frame))
         }
-        return Picture(background: background, image: image(parts, CGRect(origin: .zero, size: space)), cells: cells, countArea: area,
+        return Picture(background: background, image: image(parts, CGRect(origin: .zero, size: space)), cells: cells,
                        opens: all["opens"] as? Bool ?? false)
     }
 

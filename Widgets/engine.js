@@ -306,12 +306,7 @@ function flat(L,fam){const out=[];for(const p of L){
  else if(p.body)out.push({b:flat(p.body,fam),m:fadeOf(p)})}return out}
 // `state` is what the app shared, and `ticks` are the ones it hasn't taken in yet.
 function load(state,ticks){const q=JSON.parse(state);S={...DEF,...q.S,theme:{...THEME,...q.S?.theme}};D=q.D||{};Object.assign(ICON,S.icons);sel=null;for(const t of JSON.parse(ticks||'[]')){if(!checks().some(c=>c.id==t.id))continue;const d={...(D[t.day]||{})};if(t.on)d[t.id]='done';else delete d[t.id];D={...D,[t.day]:d}}}
-// The count at the top of a tasks widget, and where it is: its first two parts, as they'd be with one task tapped.
-const COUNT={a2:[39.6,26,15],a2x:[29.6,22,13]};
-function tapped(id,o,cells){const m=COUNT[id];if(!m)return null;const all=cells.map(q=>within(id,o,()=>{const k=today(),d={...(D[k]||{})};if(q.now)delete d[q.id];else d[q.id]='done';D={...D,[k]:d};return WART[id](id,WD.cols()).slice(0,2)}));
- // As wide as the widest, and the one in the picture is never more than a digit wider.
- const w=Math.max(0,...all.map(L=>L[1].x+wid(L[1].t,L[1].z,L[1].w,L[1].fam)));return{all,area:[12,m[0]-m[1],w+m[1]-12,m[1]*1.25]}}
-function widget(id,day,set){const o={day,set:JSON.parse(set||'{}')},a=wArt(id,o),n=tapped(id,o,a.cells);return JSON.stringify({bg:a.bg.map(rgba),opens:!!S.tapOpens,L:flat(a.L,a.fam),...(n?{count:n.area}:{}),cells:a.cells.map((q,i)=>({...(n?{count:flat(n.all[i],a.fam)}:{}),id:q.id,name:q.name,x:q.x,y:q.y,w:q.w,h:q.h,now:q.now,on:flat(q.on,a.fam),off:flat(q.off,a.fam)}))})}
+function widget(id,day,set){const a=wArt(id,{day,set:JSON.parse(set||'{}')});return JSON.stringify({bg:a.bg.map(rgba),opens:!!S.tapOpens,L:flat(a.L,a.fam),cells:a.cells.map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,w:q.w,h:q.h,now:q.now,on:flat(q.on,a.fam),off:flat(q.off,a.fam)}))})}
 function isDone(id,day){return D[day]?.[id]=='done'||D[day]?.[id]=='rest'}
 // The choices a widget's Edit sheet offers, straight from what the app has now.
 function choices(){return JSON.stringify({value:Object.entries(valOpts()),task:checks().map(t=>[t.id,t.name]),theme:looks().map(l=>[l[0],l[0]]),icon:Object.keys(ICON).map(k=>[k,cap(k.replace(/^ms:/,'').replace(/[-_]/g,' '))])})}
