@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.46"
-    CURRENT_PROJECT_VERSION: "88"
+    MARKETING_VERSION: "5.47"
+    CURRENT_PROJECT_VERSION: "89"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -22,6 +22,8 @@ targets:
       - path: Shared
     dependencies:
       - target: TrackerWidgets
+      # Named so that Xcode always writes out the action behind the widgets' tasks, in the app and in the widgets.
+      - sdk: AppIntents.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.challengesquares.daily
@@ -54,6 +56,8 @@ targets:
       - path: Widgets/engine.js
         buildPhase: resources
       - path: Shared
+    dependencies:
+      - sdk: AppIntents.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.challengesquares.daily.widgets

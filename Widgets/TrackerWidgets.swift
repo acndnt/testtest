@@ -18,9 +18,6 @@ struct TrackerWidgets: WidgetBundle {
     }
 }
 
-/// Every widget's id, the ones with tasks first.
-let mirrors = ["a2", "a2x", "two", "m1", "d6", "g0", "c8", "c7", "r2"]
-
 // Each widget only has a name, an id and an edit sheet. The app's own code draws all of them, so they always match it.
 struct SquaresWidget: Widget {
     var body: some WidgetConfiguration {
@@ -199,33 +196,5 @@ struct CellStyle: ToggleStyle {
 extension Color {
     init(parts: [Double]) {
         self.init(red: parts[0], green: parts[1], blue: parts[2])
-    }
-}
-
-// MARK: Ticking
-
-/// Leaves a tick for the app, which stays the one place where days are kept. The widgets count it in until the app opens.
-struct TickTask: AppIntent {
-    static let title: LocalizedStringResource = "Tick a task"
-    static let isDiscoverable: Bool = false
-
-    @Parameter(title: "Day") var day: String
-    @Parameter(title: "Task") var task: String
-    @Parameter(title: "Widget") var widget: String
-
-    init() {}
-
-    init(day: String, task: String, widget: String) {
-        self.day = day
-        self.task = task
-        self.widget = widget
-    }
-
-    func perform() async throws -> some IntentResult {
-        try WidgetBox.flip(task, day: day)
-        // The one that was tapped comes first, so its count doesn't wait for the others to be drawn.
-        WidgetCenter.shared.reloadTimelines(ofKind: widget)
-        for other in mirrors where other != widget { WidgetCenter.shared.reloadTimelines(ofKind: other) }
-        return .result()
     }
 }

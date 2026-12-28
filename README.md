@@ -26,8 +26,8 @@ Hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and se
 - Change what a widget shows, its icons and its colors in the app: pencil mode, the cogwheel, then **Widgets**. This changes every copy of that widget.
 - To change one copy only, hold it and tap **Edit Widget**. Anything left on **Set in the app** keeps following the app. A color from the wheel shows up in the **Theme** list once you save it as a theme in the app.
 - If a widget from an older version has no **Edit Widget**, remove it and add it again.
-- The widgets refresh at midnight, after every tap and about once an hour. If one ever stops answering taps, opening 75Tracker wakes it, and no tap that was counted is lost.
-- On **Tasks** and **Tasks with the week**, tap a task to tick it off or undo it. The app takes the tick in the next time it opens. iPhone doesn't allow this while it's locked.
+- The widgets refresh at midnight, after every tap and about once an hour.
+- On **Tasks** and **Tasks with the week**, tap a task to tick it off or undo it. iPhone runs the tap in 75Tracker in the background, without opening it, and the app shows the tick the next time it opens. If a tick doesn't stay, open the cogwheel, then **Widgets**. A line there says when the last tap arrived, or what went wrong. iPhone doesn't allow this while it's locked.
 - A new day starts by itself at midnight. Numbers and settings follow whenever you change them in the app.
 
 The widgets don't need **App Groups** on your certificate. If it has a group, 75Tracker finds it and uses it. If it doesn't, the app and its widgets share through the iPhone's keychain instead. The app and its widgets have to be signed together with the same certificate, which is what Feather does. If your signing app offers to remove app extensions or plug-ins, leave them in, because the widgets are one. In keychain mode, iPhone may keep that shared copy of this run after you delete the app.
