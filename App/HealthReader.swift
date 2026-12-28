@@ -6,15 +6,17 @@ struct SyncError: LocalizedError {
     init(_ text: String) { errorDescription = text }
 }
 
-/// Reads one day's steps, calories and macros from Apple Health. It never writes anything.
+/// Reads one day's steps, calories, macros and sleep from Apple Health. It never writes anything.
 /// iPhone apps share health data through Apple's Health store. Steps come only from Google Health.
 /// Food comes from Fitia. What Fitia doesn't have that day comes from Google Health, and only when neither has any food does another
-/// app count. Each number is read from one app, so food that two apps share is never counted twice.
+/// app count. Each number is read from one app, so food that two apps share is never counted twice. Sleep comes from Google Health, or
+/// from another app when Google Health has none.
 final class HealthReader {
     private struct Answer: Encodable {
         /// False when nothing from Google Health can be read here.
         let google: Bool
-        /// The day's totals by name: steps, kcal, protein, carbs and fat. A total that's missing isn't in Health.
+        /// The day's totals by name: steps, kcal, protein, carbs and fat. `wake` and `bed` are minutes after that day's midnight, so falling
+        /// asleep at 12:30 the next morning is 1470. Anything that's missing isn't in Health.
         let numbers: [String: Int]
         /// The names of the apps the food came from.
         let food: [String]
@@ -26,6 +28,7 @@ final class HealthReader {
 
     private let health = HKHealthStore()
     private let steps = HKQuantityType(.stepCount)
+    private let sleep = HKCategoryType(.sleepAnalysis)
     private let foods: [(name: String, type: HKQuantityType, unit: HKUnit)] = [
         ("kcal", HKQuantityType(.dietaryEnergyConsumed), .kilocalorie()),
         ("protein", HKQuantityType(.dietaryProtein), .gram()),
@@ -41,19 +44,21 @@ final class HealthReader {
         return f
     }()
 
-    /// Remembers across launches that the Health question has been shown.
-    private let askedKey = "askedForAppleHealth"
+    /// Remembers across launches that the Health question has been shown. The name changes when there's more to read, so it's asked once more.
+    private let askedKey = "askedForAppleHealthWithSleep"
 
     /// The Health question comes up once, on the first swipe (`mayAsk`). After that only the button in Setup (`again`) brings it back.
-    /// Reading by itself never shows it, so opening the app can't either.
-    func readJSON(day: String, mayAsk: Bool, again: Bool) async throws -> String {
+    /// Reading by itself never shows it, so opening the app can't either. `sleepOnly` is for older nights, whose other numbers are settled.
+    func readJSON(day: String, mayAsk: Bool, again: Bool, sleepOnly: Bool) async throws -> String {
         guard let date = dayName.date(from: day) else { throw SyncError("That day couldn't be read") }
         guard HKHealthStore.isHealthDataAvailable() else { throw SyncError("Apple Health isn't available on this device") }
         let start = calendar.startOfDay(for: date)
         guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { throw SyncError("That day couldn't be read") }
         do {
             if again || (mayAsk && !UserDefaults.standard.bool(forKey: askedKey)) { try await ask() }
-            let answer = try await collect(start: start, end: end)
+            let answer = sleepOnly
+                ? Answer(google: false, numbers: try await sleepTimes(start: start, end: end), food: [])
+                : try await collect(start: start, end: end)
             return String(decoding: try JSONEncoder().encode(answer), as: UTF8.self)
         } catch let error as HKError where error.code == .errorDatabaseInaccessible {
             throw SyncError("Unlock your iPhone and swipe down again")
@@ -64,7 +69,7 @@ final class HealthReader {
         // Set before asking, so a question that gets interrupted doesn't come back by itself.
         UserDefaults.standard.set(true, forKey: askedKey)
         do {
-            try await health.requestAuthorization(toShare: [], read: Set(foods.map { $0.type as HKObjectType } + [steps]))
+            try await health.requestAuthorization(toShare: [], read: Set(foods.map { $0.type as HKObjectType } + [steps, sleep]))
         } catch {
             // Nothing was shown, so the next swipe may ask.
             UserDefaults.standard.set(false, forKey: askedKey)
@@ -89,7 +94,50 @@ final class HealthReader {
                 if !from.contains(app.name) { from.append(app.name) }
             }
         }
+        numbers.merge(try await sleepTimes(start: start, end: end)) { first, _ in first }
         return Answer(google: google, numbers: numbers, food: from)
+    }
+
+    /// When the day began and when it ended: the end of the night before it, and the start of the night after it.
+    private func sleepTimes(start: Date, end: Date) async throws -> [String: Int] {
+        guard let from = calendar.date(byAdding: .day, value: -1, to: start),
+              let to = calendar.date(byAdding: .day, value: 1, to: end) else { return [:] }
+        let pieces = try await sleepPieces(from: from, to: to)
+        var times: [String: Int] = [:]
+        if let night = Nights.main(pieces, endingFrom: start, to: end) { times["wake"] = clock(night.end, after: start) }
+        if let night = Nights.main(pieces, endingFrom: end, to: to), night.start > start.addingTimeInterval(12 * 3600) {
+            times["bed"] = clock(night.start, after: start)
+        }
+        return times
+    }
+
+    /// Minutes by the clock on the wall, so the night the clocks change still reads right.
+    private func clock(_ date: Date, after start: Date) -> Int {
+        let t = calendar.dateComponents([.hour, .minute], from: date)
+        let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day ?? 0
+        return days * 1440 + (t.hour ?? 0) * 60 + (t.minute ?? 0)
+    }
+
+    private func sleepPieces(from: Date, to: Date) async throws -> [Nights.Piece] {
+        let predicate = HKQuery.predicateForSamples(withStart: from, end: to, options: [])
+        return try await withCheckedThrowingContinuation { done in
+            health.execute(HKSampleQuery(
+                sampleType: sleep, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil
+            ) { _, found, error in
+                if let error {
+                    return Self.isUndecided(error) ? done.resume(returning: []) : done.resume(throwing: error)
+                }
+                done.resume(returning: (found ?? []).compactMap { sample -> Nights.Piece? in
+                    guard let sample = sample as? HKCategorySample,
+                          sample.value != HKCategoryValueSleepAnalysis.awake.rawValue else { return nil }
+                    let source = sample.sourceRevision.source
+                    return Nights.Piece(
+                        app: source.bundleIdentifier, preferred: Self.maker(source) == .google,
+                        asleep: sample.value != HKCategoryValueSleepAnalysis.inBed.rawValue,
+                        start: sample.startDate, end: sample.endDate)
+                })
+            })
+        }
     }
 
     /// Fitia first, then Google Health. Without either, the one other app that logged that day most fully.
@@ -104,15 +152,15 @@ final class HealthReader {
     }
 
     private func googleOnly(_ type: HKSampleType) async throws -> Set<HKSource>? {
-        let found = try await sources(type, where: isGoogle)
+        let found = try await sources(type, where: Self.isGoogle)
         return found.isEmpty ? nil : found
     }
 
-    private func isGoogle(_ id: String, _ name: String) -> Bool {
+    private static func isGoogle(_ id: String, _ name: String) -> Bool {
         id.contains("fitbit") || name.contains("fitbit") || name.contains("google health")
     }
 
-    private func maker(_ source: HKSource) -> Maker {
+    private static func maker(_ source: HKSource) -> Maker {
         let (id, name) = (source.bundleIdentifier.lowercased(), source.name.lowercased())
         if id.contains("fitia") || name.contains("fitia") { return .fitia }
         return isGoogle(id, name) ? .google : .other
@@ -132,7 +180,7 @@ final class HealthReader {
             let bySource = Dictionary(grouping: try await sources(food.type, where: { _, _ in true }), by: \.bundleIdentifier)
             for (id, found) in bySource {
                 guard let source = found.first else { continue }
-                var app = apps[id] ?? Meals(id: id, name: source.name, maker: maker(source))
+                var app = apps[id] ?? Meals(id: id, name: source.name, maker: Self.maker(source))
                 let total = try await loggedTotal(food.type, unit: food.unit, sources: Set(found), start: start, end: end)
                 if total > 0 { app.totals[food.name] = total }
                 apps[id] = app

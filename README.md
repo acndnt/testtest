@@ -19,6 +19,19 @@ With a free Apple ID the app stops opening after 7 days. Install the same IPA ag
 
 Syncing with Apple Health needs a certificate whose profile includes **HealthKit**. Without it the app still installs and works, but a swipe ends with **Error**, and you type your numbers in.
 
+## Timeline
+
+The last button at the bottom opens the day as a timeline: the tiles with a time in order, then **Any time today**, then midnight and today's square. Every page rises over the one before it. Pull its tab down, tap the tab, or press Backspace on a keyboard to go back, or tap the house for the tracker.
+
+- Tap a circle to log it, and tap it again to take it back. Type numbers in place. Tap a tile's name to change its time, goal or look in Settings.
+- **When** in a tile's settings is either a time or any time that day.
+- Hold a tile and drag it to another time, or below the divider for any time. That changes the one day, and **Every day** keeps it.
+- The iPhone alerts you when a tile with a time is due, unless it's done. **Done** on the alert ticks it, and **In 30 minutes** asks again. Turn alerts off in **Settings > Setup**, or for one tile in its settings.
+
+### Rolling split
+
+Set the pattern, such as upper, lower, upper, rest, and say which one today is. It repeats whatever the weekday. Today's session is selected for you, on the timeline and in pencil mode. Tap it again to skip it, and it moves to the next day. A day you never opened counts as missed and waits too, except a rest day, which moves on by itself. Logging a different session than the plan stops the split and clears it, until you set it again. Change it from the workout on the timeline, or in the workout tile's settings.
+
 ## Widgets
 
 Hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and search for 75Tracker. There are nine medium widgets, and each one mirrors today from the app.
@@ -113,15 +126,16 @@ Once Sunday is over, a week short of its total fails the challenge, and the app 
 
 ## Sync steps and macros with Apple Health
 
-Swiping down in pencil mode reads the open day's steps, calories, protein, carbs and fat from Apple Health. 75Tracker only reads. It never writes to Health.
+Swiping down in pencil mode reads the open day's steps, calories, protein, carbs, fat and sleep from Apple Health. 75Tracker only reads. It never writes to Health.
 
-1. In Google Health, open **Connections > Apps and services > Apple Health** and turn on sharing for steps and nutrition.
+1. In Google Health, open **Connections > Apps and services > Apple Health** and turn on sharing for steps, nutrition and sleep.
 2. In 75Tracker, swipe down, choose **Turn On All**, then **Allow**.
 
 - Steps come only from Google Health. Calories and macros come from Fitia, and anything Fitia doesn't have that day comes from Google Health. Another app counts only when neither has any food. Each number comes from one app, so nothing counts twice, and the line under **Apple Health** in **Setup** names the app after a swipe.
+- **Wake up** is the end of your longest sleep that ended that day. **Wind down** is when you fell asleep that night, so it comes in the next morning. Google Health comes first, and another app or watch counts when it has no sleep. Naps under three hours don't count. A time you set or clear yourself stays until you swipe.
 - To see what Fitia shares, open the Health app and look at **Browse > Nutrition > Dietary Energy > Show All Data**. If Fitia isn't listed there, turn on its Apple Health sync in Fitia's profile and allow every nutrition switch.
 - A swipe replaces the numbers in the app with the ones from Health. Anything Health doesn't have is left as it was.
-- After a swipe has worked, 75Tracker also reads today by itself each time it opens. That never replaces a number you typed.
+- After a swipe has worked, 75Tracker also reads today by itself each time it opens, and any night of the last week that's still missing. That never replaces a number you typed.
 - The Health question comes up on the first swipe and not again. To bring it back, open the cogwheel, then **Setup**, and choose **Ask again**.
 - A swipe ends with **Synchronised** or **Error**. The reason for an error is under **Apple Health** in **Setup**.
 - If nothing comes in, open the Health app, tap your picture, then **Apps**, and turn everything on. 75Tracker can be listed under another name if its certificate also signed another app.

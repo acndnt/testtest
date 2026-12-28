@@ -34,10 +34,16 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
             self, selector: #selector(leaving), name: UIApplication.willResignActiveNotification, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(tapped), name: .squaresTapped, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(due), name: .squaresDue, object: nil)
     }
 
     @objc private func tapped() {
         web?.evaluateJavaScript("window.squaresTapped && window.squaresTapped()", completionHandler: nil)
+    }
+
+    @objc private func due() {
+        web?.evaluateJavaScript("window.squaresDue && window.squaresDue()", completionHandler: nil)
     }
 
     @objc private func becameActive() {
@@ -77,7 +83,8 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
             case "health":
                 guard let day = body["day"] as? String else { break }
                 return (try await health.readJSON(
-                    day: day, mayAsk: body["ask"] as? Bool ?? false, again: body["again"] as? Bool ?? false), nil)
+                    day: day, mayAsk: body["ask"] as? Bool ?? false, again: body["again"] as? Bool ?? false,
+                    sleepOnly: body["sleep"] as? Bool ?? false), nil)
             case "widgets":
                 return (["shared": WidgetBox.works, "tap": LastTap.read], nil)
             case "widgetState":
@@ -104,6 +111,13 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 } else {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
+                return (true, nil)
+            case "alertsAllowed":
+                return (try await Reminders.shared.allowed(), nil)
+            case "dueTapped":
+                return (Reminders.shared.takeTapped(), nil)
+            case "alerts":
+                try await Reminders.shared.replace(with: body["list"] as? [[String: Any]] ?? [])
                 return (true, nil)
             case "share":
                 guard let name = body["name"] as? String,

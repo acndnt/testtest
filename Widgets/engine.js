@@ -226,13 +226,13 @@ const WD={
  week(x,y,w,d,c){const m=monday(sel),T=live();return[...'MTWTFSS'].flatMap((l,i)=>{const k=iso(at(m,i)),n=idx(k),v=n>=0&&n<total()&&k<=today()?level(k,T):0,now=k==today(),X0=x+i*(w-d)/6,cx=X0+d/2,cy=y+d/2,b=d/10,L=[];
    if(v==3)L.push({ice:[X0,y,d,d,d/2]});else if(v)L.push(P(disc(cx,cy,d/2),{f:c.A}));if(v!=3&&(!v||now))L.push(P(disc(cx,cy,d/2-b/2),{s:now?c.ink:c.line,sw:b}));
    L.push(X(l,cx,cy+d*.179,d/2,v==3?'#0b2b3d':v?c.on:now?c.ink:c.dim,{fam:'Lato',a:'middle'}));return L})},
- trained(){const t=live().find(t=>t.rule=='split');return t?(D[sel]||{})[t.id]:''},
+ trained(){if(WD.as!=null)return WD.as;const t=live().find(t=>t.rule=='split');return t?(D[sel]||{})[t.id]:''},
  // The streaks, flames first, ending at x. The exceeded days are part of the achieved streak, never on top of it.
  flames(k,x,y,c){const L=[],a=streak(),e=streak(2);for(const[n,f,on]of[[e,pal().flame,k=='e'||k=='both'&&e],[a,icy(sel)?ICED:FL,k=='a'||k=='both']]){if(!on)continue;const s=fmt(n);x-=wid(s,15,900);L.push(X(s,x,y+14.9,15,c.ink,{w:900}));x-=18.6;L.push({fl:[x,y-1.6,20,f]});x-=10}return L},
  // The body looks at what was trained: from the head to the knees on an upper day, the abs to the knees on a lower day (from behind,
  // the glutes to the calves), and the core on a rest day. `cx` is its middle, `w` its width and `y` the space above its head. Whatever
  // the widget has no room for dissolves long before its edge, so nothing looks cut. `lim` is where the left and right hands must be gone.
- tone(){const v=WD.trained(),lv={0:'#96969a',...pal().lv};return(u,l)=>lv[v=='upper'?u:v=='lower'?l:0]},
+ tone(){const v=WD.trained(),l0=pal().lv,lv={0:'#96969a',...(WD.pale?Object.fromEntries(Object.entries(l0).map(([k,c])=>[k,hexMix(c,'#96969a',.42)])):l0)};return(u,l)=>lv[v=='upper'?u:v=='lower'?l:0]},
  whole(i,o){const f=WD.tone();muscleSets();return[P(BODY[i].o,{...o,f:'#646468',s:'#a5a5a9',sw:2.5}),...muscles[i].map(([u,l,d])=>P(d,{...o,f:f(u,l)}))]},
  inked(i,o,t){const f=WD.tone();return BODY[i].m.filter(m=>t(m[0])).map(m=>P(m[0],{...o,f:f(m[1],m[2])}))},
  trunk(i,o){const b=bits(i);return[P(b.f,{...o,f:'#646468'}),P(b.s,{...o,s:'#a5a5a9',sw:2.5}),...WD.inked(i,o,d=>!b.arms.some(a=>a.has(d)))]},

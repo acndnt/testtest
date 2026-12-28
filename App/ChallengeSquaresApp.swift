@@ -4,6 +4,10 @@ import SwiftUI
 struct ChallengeSquaresApp: App {
     @Environment(\.scenePhase) private var phase
 
+    init() {
+        Reminders.shared.start()
+    }
+
     var body: some Scene {
         WindowGroup {
             SquaresScreen()
@@ -30,6 +34,7 @@ struct ChallengeSquaresApp: App {
 
 extension Notification.Name {
     static let squaresTapped = Notification.Name("squaresTapped")
+    static let squaresDue = Notification.Name("squaresDue")
     static let squaresBecameActive = Notification.Name("squaresBecameActive")
 }
 
