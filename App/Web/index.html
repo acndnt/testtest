@@ -1328,10 +1328,12 @@ function wCanvas(cv,id,o){const r=Math.min(3,Math.max(2,devicePixelRatio||1)),a=
 // The first ones, which are in view, are drawn at once and the rest one a frame.
 let wRaf=0;const wDraws=()=>{cancelAnimationFrame(wRaf);const l=[...document.querySelectorAll('canvas[data-w]')].filter(c=>c.closest('dialog').open).sort((a,b)=>(b.id=='wC')-(a.id=='wC')),one=c=>wCanvas(c,c.dataset.w),step=()=>{const c=l.shift();if(!c)return;if(c.isConnected)one(c);wRaf=requestAnimationFrame(step)};l.splice(0,4).forEach(one);step()};
 const wPut=(id,o)=>{const w={...wSet(id),...o};for(const k in w)if(w[k]==null)delete w[k];put({widgets:{...S.widgets,[id]:w}});wDraws();pushWidgets()};
-let shared=null,tapped=null;
-const tapSays=()=>!tapped?.at?'No tap on a widget has reached the app yet.':(tapped.error?'A tap on a widget couldn\u2019t be saved':'Last tap on a widget saved')+' on '+new Date(tapped.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})+(tapped.error?': '+tapped.error:'')+'.';
+let shared=null,wLast=null;
+const wSays=()=>{const{draw:d={},tap:t={}}=wLast||{},when=a=>new Date(a).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}),n=wOf(d.widget)?.n||'one';
+ return(!d.at?'The widgets haven\u2019t drawn yet.':d.state=='started'&&Date.now()-d.at>2e4?'iPhone closed the widgets while they were drawing '+n+' on '+when(d.at)+'.':d.state=='failed'?n+' couldn\u2019t be drawn on '+when(d.at)+'.':'Widgets last drawn on '+when(d.at)+(d.free?', with '+d.free+' MB of memory to spare':'')+'.')
+ +(!t.at?' No tap on a widget has arrived yet.':t.error?' A tap on '+when(t.at)+' couldn\u2019t be saved: '+t.error+'.':' Last tap saved on '+when(t.at)+'.')};
 function widgetList(){return[el('p',{className:'dim',textContent:'Every widget mirrors today from this app. Tap one to choose what it shows and its colors.'}),
- ...(app&&shared!==null?[el('p',{className:shared?'dim':'warn',id:'wNo',textContent:shared?'To add one, hold an empty spot on your Home Screen, then tap Edit, Add Widget and 75Tracker. To change that copy alone, hold it and tap Edit Widget.':'This copy can\u2019t share with its widgets, so they stay empty on the Home Screen. Sign it again in your signing app and keep its app extensions.'}),...(shared?[el('p',{className:'dim',id:'wTap',textContent:tapSays()})]:[])]:[]),
+ ...(app&&shared!==null?[el('p',{className:shared?'dim':'warn',id:'wNo',textContent:shared?'To add one, hold an empty spot on your Home Screen, then tap Edit, Add Widget and 75Tracker. To change that copy alone, hold it and tap Edit Widget.':'This copy can\u2019t share with its widgets, so they stay empty on the Home Screen. Sign it again in your signing app and keep its app extensions.'}),...(shared?[el('p',{className:'dim',id:'wTap',textContent:wSays()})]:[])]:[]),
  el('div',{className:'wl2'},...WG.map(w=>{const c=el('canvas'),b=el('button',{id:'w-'+w.id,onclick:()=>openWidget(w.id)},c,el('b',{textContent:w.n}));c.dataset.w=w.id;c.setAttribute('aria-hidden','true');return b}))]}
 const TH_ON='on';
 function openWidget(id){const w=wOf(id),D0=$('dWid');$('wN').textContent=w.n;const cv=$('wC');cv.dataset.w=id;cv.setAttribute('aria-label',w.n+' widget');
@@ -1357,7 +1359,7 @@ function openIcon(id,k,now,done){const set=n=>{wPut(id,{ic:{...wSet(id).ic,[k]:n
 let pushT,sent;
 const pushWidgets=(ms=300)=>{if(!app||!ready)return;clearTimeout(pushT);pushT=setTimeout(shareNow,ms)};
 // The run's days, and on a day 0 that day too, since its tasks can be ticked.
-async function shareNow(){try{const st=await ask('widgets');shared=!!st?.shared;tapped=st?.tap;const wt=$('wTap');if(wt)wt.textContent=tapSays();if(!shared)return;const a=iso(at(start(),Math.min(0,lowest()))),{zero,...s}=S,v=JSON.stringify({S:{...s,zero:zero&&{...zero,prev:null}},D:Object.fromEntries(Object.entries(D).filter(([k])=>k>=a))});if(v==sent)return;await ask('widgetState',{value:v});sent=v}catch{}}
+async function shareNow(){try{const st=await ask('widgets');shared=!!st?.shared;wLast=st?.last;const wt=$('wTap');if(wt)wt.textContent=wSays();if(!shared)return;const a=iso(at(start(),Math.min(0,lowest()))),{zero,rolls:_,...s}=S,v=JSON.stringify({S:{...s,zero:zero&&{...zero,prev:null}},D:Object.fromEntries(Object.entries(D).filter(([k])=>k>=a))});if(v==sent)return;await ask('widgetState',{value:v});sent=v}catch{}}
 // Takes in what was ticked on the Home Screen. A task that has left the app, or a day outside the challenge, is passed over.
 async function widgetTicks(){if(!app||!ready)return;let l=[];try{l=await ask('ticks')}catch{}if(!Array.isArray(l)||!l.length)return;const T=checks(),ch=new Set();
  for(const{day:k,id,on}of l){if(!DAYK.test(k)||!T.some(t=>t.id==id)||idx(k)<lowest()||idx(k)>last())continue;const d={...(D[k]||{})};if(on)d[id]='done';else delete d[id];D={...D,[k]:d};ch.add(k)}

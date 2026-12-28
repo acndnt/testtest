@@ -73,7 +73,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 return (try await health.readJSON(
                     day: day, mayAsk: body["ask"] as? Bool ?? false, again: body["again"] as? Bool ?? false), nil)
             case "widgets":
-                return (["shared": WidgetBox.works, "tap": LastTap.read], nil)
+                return (["shared": WidgetBox.works, "last": LastTime.read], nil)
             case "widgetState":
                 guard let value = body["value"] as? String else { break }
                 try WidgetBox.save(state: value)

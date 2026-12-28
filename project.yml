@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.47"
-    CURRENT_PROJECT_VERSION: "89"
+    MARKETING_VERSION: "5.48"
+    CURRENT_PROJECT_VERSION: "90"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -20,10 +20,9 @@ targets:
       - path: App/Web
         type: folder
       - path: Shared
+        excludes: [TickTask.swift, LastTap.swift]
     dependencies:
       - target: TrackerWidgets
-      # Named so that Xcode always writes out the action behind the widgets' tasks, in the app and in the widgets.
-      - sdk: AppIntents.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.challengesquares.daily
@@ -52,12 +51,14 @@ targets:
     platform: iOS
     sources:
       - path: Widgets
-        excludes: [Info.plist, engine.js]
+        excludes: [Info.plist, engine.js, Glyphs]
       - path: Widgets/engine.js
         buildPhase: resources
+      - path: Widgets/Glyphs
+        type: folder
       - path: Shared
-    dependencies:
-      - sdk: AppIntents.framework
+        # TickTask.swift and LastTap.swift are listed in case copies from 5.47 are still in the repository.
+        excludes: [TickTask.swift, LastTap.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.challengesquares.daily.widgets

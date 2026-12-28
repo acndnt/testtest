@@ -65,6 +65,9 @@ struct RingsWidget: Widget {
     }
 }
 
+/// Every widget's id, the ones with tasks first.
+let mirrors = ["a2", "a2x", "two", "m1", "d6", "g0", "c8", "c7", "r2"]
+
 @MainActor
 private func mirror<I: WidgetConfigurationIntent & Mirrored>(
     _ id: String, _ intent: I.Type, _ name: String, _ about: String
@@ -80,7 +83,7 @@ private func mirror<I: WidgetConfigurationIntent & Mirrored>(
 
 struct MirrorEntry: TimelineEntry {
     enum Problem {
-        case notShared, notOpened, notDrawn
+        case loading, notShared, notOpened, notDrawn
     }
 
     let date: Date
@@ -93,34 +96,33 @@ struct MirrorEntry: TimelineEntry {
 struct MirrorProvider<I: WidgetConfigurationIntent & Mirrored>: AppIntentTimelineProvider {
     let id: String
 
-    func placeholder(in context: Context) -> MirrorEntry { entry(Date(), "{}", sample: true) }
+    /// Shown for a moment, on every widget at once. It stays empty, so it costs nothing.
+    func placeholder(in context: Context) -> MirrorEntry { MirrorEntry(date: Date(), problem: .loading) }
 
     func snapshot(for intent: I, in context: Context) async -> MirrorEntry {
-        entry(Date(), intent.picks.json, sample: context.isPreview)
+        entries([Date()], intent.picks.json, sample: context.isPreview)[0]
     }
 
-    /// Now and the next midnight, so a new day starts by itself. The system asks again every hour too: an iPhone can stop answering
-    /// taps on a widget whose timeline has been left alone for many hours, such as overnight. One that couldn't be drawn tries again sooner.
+    /// Now and the next midnight, so a new day starts by itself. The system asks again every hour too, and sooner for one
+    /// that couldn't be drawn.
     func timeline(for intent: I, in context: Context) async -> Timeline<MirrorEntry> {
-        let picks = intent.picks.json
         let now = Date()
-        var entries = [entry(now, picks)]
         let calendar = Calendar.current
-        if let later = calendar.date(byAdding: .day, value: 1, to: now) {
-            entries.append(entry(calendar.startOfDay(for: later), picks))
-        }
+        let later = calendar.date(byAdding: .day, value: 1, to: now).map(calendar.startOfDay)
+        let entries = self.entries([now] + (later.map { [$0] } ?? []), intent.picks.json)
         let wait: TimeInterval = entries.allSatisfy { $0.picture != nil } ? 60 * 60 : 5 * 60
         return Timeline(entries: entries, policy: .after(now.addingTimeInterval(wait)))
     }
 
     /// The widget gallery shows an empty challenge when there's nothing from the app yet.
-    private func entry(_ date: Date, _ picks: String, sample: Bool = false) -> MirrorEntry {
-        let state = WidgetBox.state()
-        if !sample, state == nil {
-            return MirrorEntry(date: date, problem: WidgetBox.works ? .notOpened : .notShared)
+    private func entries(_ dates: [Date], _ picks: String, sample: Bool = false) -> [MirrorEntry] {
+        if !sample, WidgetBox.state() == nil {
+            let problem: MirrorEntry.Problem = WidgetBox.works ? .notOpened : .notShared
+            return dates.map { MirrorEntry(date: $0, problem: problem) }
         }
-        let key = WidgetBox.key(date)
-        return MirrorEntry(date: date, widget: id, key: key, picture: Engine.shared.draw(id, day: key, picks: picks))
+        let keys = dates.map(WidgetBox.key)
+        let pictures = Engine.shared.draw(id, days: keys, picks: picks)
+        return dates.indices.map { MirrorEntry(date: dates[$0], widget: id, key: keys[$0], picture: pictures[$0]) }
     }
 }
 
@@ -164,6 +166,7 @@ struct MirrorView: View {
 
     private var message: String {
         switch entry.problem {
+        case .loading: ""
         case .notShared: "This copy of 75Tracker can't share with its widgets. Sign it again and keep its app extensions."
         case .notOpened: "Open 75Tracker once to fill this widget."
         case .notDrawn: "This widget couldn't be drawn. Open 75Tracker to try again."
@@ -196,5 +199,39 @@ struct CellStyle: ToggleStyle {
 extension Color {
     init(parts: [Double]) {
         self.init(red: parts[0], green: parts[1], blue: parts[2])
+    }
+}
+
+// MARK: Ticking
+
+/// Leaves a tick for the app, which stays the one place where days are kept. The widgets count it in until the app opens.
+struct TickTask: AppIntent {
+    static let title: LocalizedStringResource = "Tick a task"
+    static let isDiscoverable: Bool = false
+
+    @Parameter(title: "Day") var day: String
+    @Parameter(title: "Task") var task: String
+    @Parameter(title: "Widget") var widget: String
+
+    init() {}
+
+    init(day: String, task: String, widget: String) {
+        self.day = day
+        self.task = task
+        self.widget = widget
+    }
+
+    /// A tick that couldn't be kept isn't thrown. The widget redraws without it, and Settings says why.
+    func perform() async throws -> some IntentResult {
+        do {
+            try WidgetBox.flip(task, day: day)
+            LastTime.tapped("")
+        } catch {
+            LastTime.tapped((error as? Keychain.Failure).map { "code \($0.status)" } ?? error.localizedDescription)
+        }
+        // The one that was tapped comes first, so its count doesn't wait for the others to be drawn.
+        WidgetCenter.shared.reloadTimelines(ofKind: widget)
+        for other in mirrors where other != widget { WidgetCenter.shared.reloadTimelines(ofKind: other) }
+        return .result()
     }
 }

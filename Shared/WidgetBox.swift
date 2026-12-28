@@ -12,6 +12,7 @@ enum WidgetBox {
 
     private static let stateItems = "75Tracker.state"
     private static let tickItems = "75Tracker.ticks"
+    private static let noteItems = "75Tracker.notes"
 
     /// Whether the app and its widgets have any way to share.
     static var works: Bool { folder != nil || Keychain.works }
@@ -142,6 +143,23 @@ enum WidgetBox {
                 Keychain.remove(tickItems, name)
             }
         }
+    }
+
+    // MARK: Notes
+
+    /// A few words about the last time something happened. Losing one doesn't matter, so nothing is thrown.
+    static func note(_ name: String, _ what: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: what) else { return }
+        if let folder {
+            try? data.write(to: folder.appendingPathComponent(name + "-note.json"), options: .atomic)
+        } else {
+            try? Keychain.write(data, noteItems, name)
+        }
+    }
+
+    static func note(_ name: String) -> [String: Any]? {
+        let saved = folder.map { try? Data(contentsOf: $0.appendingPathComponent(name + "-note.json")) } ?? Keychain.read(noteItems, name)
+        return saved.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
     }
 
     static func key(_ date: Date) -> String {
