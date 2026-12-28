@@ -26,7 +26,7 @@ Hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and se
 - Change what a widget shows, its icons and its colors in the app: pencil mode, the cogwheel, then **Widgets**. This changes every copy of that widget.
 - The widgets from 5.49 and earlier don't carry over. Remove them from the Home Screen and add them again. There's no **Edit Widget** any more, because editable widgets stayed empty in a copy signed with Feather.
 - The widgets refresh at midnight, after every tap and about once an hour.
-- On **Tasks** and **Tasks with the week**, tap a task to tick it off or undo it. That opens 75Tracker, which saves the tick and redraws the widgets.
+- On **Tasks** and **Tasks with the week**, tap a task to tick it off or undo it. iPhone runs that in 75Tracker in the background, without opening it. If ticks don't stay, open the cogwheel, then **Widgets**, and turn off **Tick without opening the app**. A tap then opens 75Tracker, which does the ticking.
 - A new day starts by itself at midnight. Numbers and settings follow whenever you change them in the app.
 
 The widgets don't need **App Groups** on your certificate. If it has a group, 75Tracker finds it and uses it. If it doesn't, the app and its widgets share through the iPhone's keychain instead. The app and its widgets have to be signed together with the same certificate, which is what Feather does. If your signing app offers to remove app extensions or plug-ins, leave them in, because the widgets are one. In keychain mode, iPhone may keep that shared copy of this run after you delete the app.

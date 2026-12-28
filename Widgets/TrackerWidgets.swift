@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -98,13 +99,13 @@ struct MirrorProvider: TimelineProvider {
         completion(entry(Date(), sample: context.isPreview))
     }
 
-    /// Now and the next midnight, so a new day starts by itself. The system asks again every hour too, and sooner for one
-    /// that couldn't be drawn.
+    /// Today, asked for again every hour, and sooner when it couldn't be drawn. From six in the evening the next day comes along too,
+    /// so it starts at midnight by itself. Before that it would only double the time a change in the app takes to show.
     func getTimeline(in context: Context, completion: @escaping (Timeline<MirrorEntry>) -> Void) {
         let now = Date()
         var entries = [entry(now)]
         let calendar = Calendar.current
-        if let later = calendar.date(byAdding: .day, value: 1, to: now) {
+        if calendar.component(.hour, from: now) >= 18, let later = calendar.date(byAdding: .day, value: 1, to: now) {
             entries.append(entry(calendar.startOfDay(for: later)))
         }
         let wait: TimeInterval = entries.allSatisfy { $0.picture != nil } ? 60 * 60 : 5 * 60
@@ -137,10 +138,15 @@ struct MirrorView: View {
                 ZStack(alignment: .topLeading) {
                     art(picture.image).frame(width: size.width, height: size.height)
                     ForEach(picture.cells, id: \.id) { cell in
-                        // A link, not a button. iOS runs a button's code inside the widgets, and ticks made that way got lost on
-                        // an iPhone where the app was signed with Feather. A link opens the app, and the app does the ticking.
-                        Link(destination: Tap(day: entry.key, task: cell.id, on: !cell.done).url) {
-                            art(cell.image).contentShape(Rectangle())
+                        Group {
+                            if picture.opens {
+                                Link(destination: Tap(day: entry.key, task: cell.id, on: !cell.done).url) {
+                                    art(cell.done ? cell.on : cell.off).contentShape(Rectangle())
+                                }
+                            } else {
+                                Toggle(isOn: cell.done, intent: TickInApp(day: entry.key, task: cell.id)) { Text(cell.name) }
+                                    .toggleStyle(CellStyle(cell: cell))
+                            }
                         }
                         .accessibilityLabel(Text(cell.name))
                         .accessibilityValue(Text(cell.done ? "Done" : "Not done"))
@@ -183,6 +189,15 @@ private func art(_ image: UIImage) -> some View {
         Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
     } else {
         Image(uiImage: image).resizable()
+    }
+}
+
+/// Shows a task ticked or not the moment it's tapped.
+struct CellStyle: ToggleStyle {
+    let cell: Picture.Cell
+
+    func makeBody(configuration: Configuration) -> some View {
+        art(configuration.isOn ? cell.on : cell.off).contentShape(Rectangle())
     }
 }
 

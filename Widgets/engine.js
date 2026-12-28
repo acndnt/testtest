@@ -306,7 +306,7 @@ function flat(L,fam){const out=[];for(const p of L){
  else if(p.body)out.push({b:flat(p.body,fam),m:fadeOf(p)})}return out}
 // `state` is what the app shared, and `ticks` are the ones it hasn't taken in yet.
 function load(state,ticks){const q=JSON.parse(state);S={...DEF,...q.S,theme:{...THEME,...q.S?.theme}};D=q.D||{};Object.assign(ICON,S.icons);sel=null;for(const t of JSON.parse(ticks||'[]')){if(!checks().some(c=>c.id==t.id))continue;const d={...(D[t.day]||{})};if(t.on)d[t.id]='done';else delete d[t.id];D={...D,[t.day]:d}}}
-function widget(id,day,set){const a=wArt(id,{day,set:JSON.parse(set||'{}')});return JSON.stringify({bg:a.bg.map(rgba),L:flat(a.L,a.fam),cells:a.cells.map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,w:q.w,h:q.h,now:q.now,on:flat(q.on,a.fam),off:flat(q.off,a.fam)}))})}
+function widget(id,day,set){const a=wArt(id,{day,set:JSON.parse(set||'{}')});return JSON.stringify({bg:a.bg.map(rgba),opens:!!S.tapOpens,L:flat(a.L,a.fam),cells:a.cells.map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,w:q.w,h:q.h,now:q.now,on:flat(q.on,a.fam),off:flat(q.off,a.fam)}))})}
 function isDone(id,day){return D[day]?.[id]=='done'||D[day]?.[id]=='rest'}
 // The choices a widget's Edit sheet offers, straight from what the app has now.
 function choices(){return JSON.stringify({value:Object.entries(valOpts()),task:checks().map(t=>[t.id,t.name]),theme:looks().map(l=>[l[0],l[0]]),icon:Object.keys(ICON).map(k=>[k,cap(k.replace(/^ms:/,'').replace(/[-_]/g,' '))])})}

@@ -79,7 +79,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 return (try await health.readJSON(
                     day: day, mayAsk: body["ask"] as? Bool ?? false, again: body["again"] as? Bool ?? false), nil)
             case "widgets":
-                return (["shared": WidgetBox.works], nil)
+                return (["shared": WidgetBox.works, "tap": LastTap.read], nil)
             case "widgetState":
                 guard let value = body["value"] as? String else { break }
                 try WidgetBox.save(state: value)
@@ -89,7 +89,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 defer { Taps.waiting = [] }
                 return (Taps.waiting.map { ["day": $0.day, "id": $0.task, "on": $0.on] as [String: Any] }, nil)
             case "ticks":
-                // Left by a version that ticked inside the widget.
+                // Ticked on a widget while the app was closed.
                 return (WidgetBox.ticks().map { item -> [String: Any] in
                     ["name": item.name, "day": item.tick.day, "id": item.tick.id, "on": item.tick.on]
                 }, nil)

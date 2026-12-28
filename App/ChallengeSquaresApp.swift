@@ -23,7 +23,7 @@ struct ChallengeSquaresApp: App {
     }
 }
 
-/// Tasks tapped on a widget, held until the page has loaded and takes them in.
+/// Tasks tapped on a widget that opened the app, held until the page has loaded and takes them in.
 @MainActor enum Taps {
     static var waiting: [Tap] = []
 }
