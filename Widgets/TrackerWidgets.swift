@@ -18,6 +18,9 @@ struct TrackerWidgets: WidgetBundle {
     }
 }
 
+/// Every widget's id, the ones with tasks first.
+let mirrors = ["a2", "a2x", "two", "m1", "d6", "g0", "c8", "c7", "r2"]
+
 // Each widget only has a name, an id and an edit sheet. The app's own code draws all of them, so they always match it.
 struct SquaresWidget: Widget {
     var body: some WidgetConfiguration {
@@ -84,6 +87,7 @@ struct MirrorEntry: TimelineEntry {
     }
 
     let date: Date
+    var widget = ""
     var key = ""
     var picture: Picture?
     var problem = Problem.notDrawn
@@ -98,7 +102,8 @@ struct MirrorProvider<I: WidgetConfigurationIntent & Mirrored>: AppIntentTimelin
         entry(Date(), intent.picks.json, sample: context.isPreview)
     }
 
-    /// Now and the next midnight, so a new day starts by itself. After that the system asks again.
+    /// Now and the next midnight, so a new day starts by itself. The system asks again every hour too: an iPhone can stop answering
+    /// taps on a widget whose timeline has been left alone for many hours, such as overnight. One that couldn't be drawn tries again sooner.
     func timeline(for intent: I, in context: Context) async -> Timeline<MirrorEntry> {
         let picks = intent.picks.json
         let now = Date()
@@ -107,7 +112,8 @@ struct MirrorProvider<I: WidgetConfigurationIntent & Mirrored>: AppIntentTimelin
         if let later = calendar.date(byAdding: .day, value: 1, to: now) {
             entries.append(entry(calendar.startOfDay(for: later), picks))
         }
-        return Timeline(entries: entries, policy: .atEnd)
+        let wait: TimeInterval = entries.allSatisfy { $0.picture != nil } ? 60 * 60 : 5 * 60
+        return Timeline(entries: entries, policy: .after(now.addingTimeInterval(wait)))
     }
 
     /// The widget gallery shows an empty challenge when there's nothing from the app yet.
@@ -117,7 +123,7 @@ struct MirrorProvider<I: WidgetConfigurationIntent & Mirrored>: AppIntentTimelin
             return MirrorEntry(date: date, problem: WidgetBox.works ? .notOpened : .notShared)
         }
         let key = WidgetBox.key(date)
-        return MirrorEntry(date: date, key: key, picture: Engine.shared.draw(id, day: key, picks: picks))
+        return MirrorEntry(date: date, widget: id, key: key, picture: Engine.shared.draw(id, day: key, picks: picks))
     }
 }
 
@@ -134,7 +140,7 @@ struct MirrorView: View {
                 ZStack(alignment: .topLeading) {
                     art(picture.image).frame(width: size.width, height: size.height)
                     ForEach(picture.cells, id: \.id) { cell in
-                        Toggle(isOn: cell.done, intent: TickTask(day: entry.key, task: cell.id)) { Text(cell.name) }
+                        Toggle(isOn: cell.done, intent: TickTask(day: entry.key, task: cell.id, widget: entry.widget)) { Text(cell.name) }
                             .toggleStyle(CellStyle(cell: cell))
                             .frame(width: cell.frame.width * scale, height: cell.frame.height * scale)
                             .offset(x: cell.frame.minX * scale, y: cell.frame.minY * scale)
@@ -205,19 +211,21 @@ struct TickTask: AppIntent {
 
     @Parameter(title: "Day") var day: String
     @Parameter(title: "Task") var task: String
+    @Parameter(title: "Widget") var widget: String
 
     init() {}
 
-    init(day: String, task: String) {
+    init(day: String, task: String, widget: String) {
         self.day = day
         self.task = task
+        self.widget = widget
     }
 
     func perform() async throws -> some IntentResult {
-        if let done = Engine.shared.isDone(task, day: day) {
-            try WidgetBox.add(.init(day: day, id: task, on: !done))
-            WidgetCenter.shared.reloadAllTimelines()
-        }
+        try WidgetBox.flip(task, day: day)
+        // The one that was tapped comes first, so its count doesn't wait for the others to be drawn.
+        WidgetCenter.shared.reloadTimelines(ofKind: widget)
+        for other in mirrors where other != widget { WidgetCenter.shared.reloadTimelines(ofKind: other) }
         return .result()
     }
 }

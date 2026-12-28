@@ -89,7 +89,7 @@ dialog::backdrop{background:#000a}
 .q{border:1px solid var(--line);border-radius:6px;padding:0 16px}
 ol{margin:0;padding-left:22px;display:grid;gap:7px}
 #pull{height:0;opacity:0;display:grid;place-items:center;pointer-events:none;color:var(--dim)}#pull svg{position:relative;top:env(safe-area-inset-top);width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#pull.spin svg{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-#toast{position:fixed;inset:auto auto calc(108px + env(safe-area-inset-bottom)) 50%;margin:0;border:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:11px 16px;width:max-content;max-width:min(390px,90vw)}
+#toast{position:fixed;inset:auto auto calc(108px + env(safe-area-inset-bottom)) 50%;margin:0;border:0;transform:translateX(-50%);box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);background:color-mix(in srgb,var(--ink) 9%,var(--top));color:var(--ink);border-radius:22px;padding:11px 18px;width:max-content;max-width:min(390px,90vw);text-align:center;box-shadow:0 6px 22px #0005}#toast.one{padding:0 20px;font:700 12px/42px Lato,sans-serif;letter-spacing:.08em;text-indent:.08em;text-transform:uppercase}
 #out{display:block;margin:auto;max-height:calc(var(--appH,800px)*.58);max-width:100%;border-radius:14px}
 .xs #week{gap:2px!important}.xs #week button{width:17px!important;height:17px!important;font-size:9px!important}.xs #sub .dh{font-size:18px!important}.slim{column-gap:0}.slim #sub{font-size:14px}.slim #sub .dh{font-size:20px;margin-right:5px}
 @media(max-width:350px){main{--side:18px}#streak{font-size:13px;gap:7px}#streak svg{height:20px}#sub .dh{font-size:21px;margin-right:6px}#fail{padding:0 6px}}
@@ -116,7 +116,7 @@ nav #edit,nav #now{border:0;background:none}nav #edit svg,nav #now svg{width:30p
 /* One look for every pill: the same border and the same text, centered in its shape. */
 :is(.q,.main,.chips button,.sw button:not(.x),#capS button,#pane .need,.rs1 button){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;height:auto;padding:0 17px;border:2px solid var(--line);border-radius:99px;box-shadow:none;font:700 13px/1.2 Lato,sans-serif;letter-spacing:.08em;text-indent:.08em;text-transform:uppercase;text-align:center}
 :is(.main,#pane .main){border-color:var(--y)!important}:is(#capS .cp,#pane .need[aria-pressed=true]){border-color:var(--y)}.sw i{flex:none;width:14px;height:14px;border-radius:50%}.sw i+i{margin-left:-3px}
-#fail#fail{--l:color-mix(in oklab,var(--y),#fff var(--lt));--d:color-mix(in oklab,var(--y),#000 var(--dk));display:block;width:max-content;height:44px;margin:0 auto;padding:0 20px;border:0;font:800 15px/44px "DM Sans",sans-serif;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;color:transparent;background:linear-gradient(90deg,var(--l),var(--y),var(--d),var(--y),var(--l)) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:tones 5s linear infinite}@keyframes tones{to{background-position:-200% 0}}
+#fail#fail{--l:color-mix(in oklab,var(--y),#fff var(--lt));--d:color-mix(in oklab,var(--y),#000 var(--dk));display:block;width:max-content;height:44px;margin:0 auto;padding:0 20px;border:0;font:800 15px/44px "DM Sans",sans-serif;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;color:transparent;background:linear-gradient(90deg,var(--l),var(--y),var(--d),var(--y),var(--l)) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text}
 .hf,.two #mini{display:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pre.two{padding:10px 12px 14px}.two .hf{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)}
 .grp{margin-top:-6px}#sT{flex:1;min-width:0;align-self:start;display:grid;gap:5px;font:600 17px/1 var(--tf);white-space:nowrap}#sT b{font-weight:inherit;color:var(--ink)}#sT small{font-size:13px;color:var(--dim)}#sT small:empty{display:none}
 #streak .bg{order:0}#streak .sm{position:static;order:1;font-size:15px}#streak .sm svg{height:20px}#streak .bg svg{height:32px}#streak:has(span:nth-child(2):not([hidden])) .bg b{padding-bottom:0}#streak .bg{gap:6px}.rs1{grid-template-columns:auto auto minmax(0,1fr)!important}.rs1 input{border:2px solid var(--line)}#undo{margin:0 12px 0 4px}@media(max-width:350px){#sT{font-size:15px}#undo{margin:0 7px 0 0}#streak{gap:6px;font-size:15px}#streak .bg svg{height:26px}#streak .bg{gap:4px}}.nb{flex:none;width:112px;display:grid;justify-items:center}button{touch-action:manipulation}
@@ -673,15 +673,13 @@ function draw(cv,clear){
 }
 
 // ---------- page
-// Start over is drawn as letters filled with a slowly moving gradient.
-// It's a small canvas of its own, drawn only while it's in view, so its colors never make the page redraw.
+// Start over is drawn as letters filled with a still gradient.
+// It's a small canvas of its own, drawn again only when the words or the theme change.
 function failT(t){const e=$('fail');if(e._t!=t){e._t=t;const up=t.toUpperCase(),font="800 15px 'DM Sans',sans-serif",cv=el('canvas'),c=cv.getContext('2d'),I=['l','y','d'].map(v=>{const i=el('i');i.style.color=`var(--${v})`;return i});cv.setAttribute('aria-hidden','true');e.setAttribute('aria-label',t);e.replaceChildren(cv,...I);
-  let w=0,X=[],C=[],last=-1e9,raf=0,seen=false;
+  let w=0,X=[],C=[];
   const size=()=>{w=Math.ceil(wid(up,15,800,'DM Sans')+3*up.length);cv.style.width=w+'px';c.font=font;X=[...up].map((_,i)=>c.measureText(up.slice(0,i+1)).width-c.measureText(up[i]).width+3*i);const all=c.measureText(up).width+3*up.length;X=X.map(x=>w/2+1.5-all/2+x)},
-   draw=now=>{const k=devicePixelRatio*(+document.documentElement.style.zoom||1),W=Math.round(w*k),H=Math.round(44*k);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,w,44);const x=-(now/5000%1)*2*w,g=c.createLinearGradient(x,0,x+4*w,0);[0,1,2,1,0,1,2,1,0].forEach((v,i)=>g.addColorStop(i/8,C[v]));c.fillStyle=g;c.font=font;for(let i=0;i<up.length;i++)c.fillText(up[i],X[i],27.5)},
-   tick=now=>{raf=0;if(!cv.isConnected||!seen)return;if(now-last>30&&!$('dAna').open){last=now;draw(calm()?0:now)}if(!calm())raf=requestAnimationFrame(tick)};
-  e._look=()=>{C=I.map(i=>getComputedStyle(i).color);size();draw(calm()?0:performance.now())};
-  e._io?.disconnect();(e._io=new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;if(seen&&!raf)raf=requestAnimationFrame(tick)})).observe(e)}
+   draw=()=>{const k=devicePixelRatio*(+document.documentElement.style.zoom||1),W=Math.round(w*k),H=Math.round(44*k);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,w,44);const g=c.createLinearGradient(0,0,w,0);C.forEach((v,i)=>g.addColorStop(i/2,v));c.fillStyle=g;c.font=font;for(let i=0;i<up.length;i++)c.fillText(up[i],X[i],27.5)};
+  e._look=()=>{C=I.map(i=>getComputedStyle(i).color);size();draw()}}
  e._look()}
 const num=s=>{s=s.trim();if(!s)return null;s=/^\d{1,3}([,\s]\d{3})+(\.\d+)?$/.test(s)?s.replace(/[,\s]/g,''):s.replace(',','.');const v=Number(s);return isFinite(v)&&v>=0?v:NaN};
 const el=(tag,p={},...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids);return e};
@@ -837,7 +835,10 @@ function show(){
 }
 // Sheets slide back down before they close.
 function shut(d){if(!d.open||d.classList.contains('shut'))return;const a=document.activeElement;if(a&&d.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();if(calm())return d.close();d.classList.add('shut');setTimeout(()=>{d.close();d.classList.remove('shut')},d.id=='dFail'?100:250)}
-let tm;function toast(t,ms=3500){$('toast').textContent=t;try{$('toast').hidePopover();$('toast').showPopover()}catch{}clearTimeout(tm);tm=setTimeout(()=>$('toast').hidePopover(),ms)}
+// Syncing only says that it worked or didn't. What came in, or what went wrong, is one line under Apple Health in Setup.
+let hkSaid='';const HK_IDLE='Swipe down to sync steps, calories and macros. Food comes from Fitia, or Google Health';
+function synced(good,why){hkSaid=why;const e=$('hkT');if(e)e.textContent=why;toast(good?'Synchronised':'Error',2200,true)}
+let tm;function toast(t,ms=3500,one=false){$('toast').className=one?'one':'';$('toast').textContent=t;try{$('toast').hidePopover();$('toast').showPopover()}catch{}clearTimeout(tm);tm=setTimeout(()=>$('toast').hidePopover(),ms)}
 const go=n=>{document.activeElement?.blur?.();const o=idx(sel);sel=iso(at(start(),Math.max(lowest(),Math.min(total()-1,n))));show();const k=Math.sign(idx(sel)-o);if(k&&!calm())$('dH').animate([{opacity:0,transform:`translateX(${k*18}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})};
 $('prev').onclick=()=>go(idx(sel)-1);$('next').onclick=()=>go(idx(sel)+1);
 $('noteF').onclick=()=>{put({tiles:TWELVE().map(shade)});buildTiles();show()};
@@ -1353,12 +1354,15 @@ function openIcon(id,k,now,done){const set=n=>{wPut(id,{ic:{...wSet(id).ic,[k]:n
 // The iPhone app shares its settings and this run's days with its widgets. They draw themselves from those with this same code, so a
 // new day, a tick or a change made on the Home Screen shows at once. Ticks are taken in the next time the app opens.
 let pushT,sent;
-function pushWidgets(ms=300){if(!app||!ready)return;clearTimeout(pushT);pushT=setTimeout(async()=>{try{const st=await ask('widgets');shared=!!st?.shared;if(!shared)return;const a=start(),{zero,...s}=S,v=JSON.stringify({S:{...s,zero:zero&&{...zero,prev:null}},D:Object.fromEntries(Object.entries(D).filter(([k])=>k>=a))});if(v==sent)return;await ask('widgetState',{value:v});sent=v}catch{}},ms)}
+const pushWidgets=(ms=300)=>{if(!app||!ready)return;clearTimeout(pushT);pushT=setTimeout(shareNow,ms)};
+// The run's days, and on a day 0 that day too, since its tasks can be ticked.
+async function shareNow(){try{const st=await ask('widgets');shared=!!st?.shared;if(!shared)return;const a=iso(at(start(),Math.min(0,lowest()))),{zero,...s}=S,v=JSON.stringify({S:{...s,zero:zero&&{...zero,prev:null}},D:Object.fromEntries(Object.entries(D).filter(([k])=>k>=a))});if(v==sent)return;await ask('widgetState',{value:v});sent=v}catch{}}
 // Takes in what was ticked on the Home Screen. A task that has left the app, or a day outside the challenge, is passed over.
 async function widgetTicks(){if(!app||!ready)return;let l=[];try{l=await ask('ticks')}catch{}if(!Array.isArray(l)||!l.length)return;const T=checks(),ch=new Set();
  for(const{day:k,id,on}of l){if(!DAYK.test(k)||!T.some(t=>t.id==id)||idx(k)<lowest()||idx(k)>last())continue;const d={...(D[k]||{})};if(on)d[id]='done';else delete d[id];D={...D,[k]:d};ch.add(k)}
  for(const k of ch){try{await ask('save',{id:'d-'+k,value:JSON.stringify(D[k])})}catch{return}thaw(k)}
- try{await ask('ticked',{names:l.map(x=>x.name)})}catch{}if(ch.size&&!S.start)put({start:today()});show()}
+ // The widgets get the days with these ticks in them first. Only then are the ticks let go, so no widget falls back in between.
+ if(ch.size&&!S.start)put({start:today()});clearTimeout(pushT);sent='';await shareNow();try{await ask('ticked',{names:l.map(x=>x.name)})}catch{}show()}
 
 // ---------- analytics
 // Every number here comes from the same judge() that colors the squares, so the two can never disagree.
@@ -1517,23 +1521,23 @@ async function appStore(){for(const[k,v]of Object.entries(JSON.parse(await ask('
  const bad=()=>toast("That didn't save. Try editing it again.");return{save:(id,get)=>{ask('save',{id,value:JSON.stringify(get())}).catch(bad)}}}
 // In the iPhone app a swipe reads Apple Health. In the browser it takes a copied step count. If it can't be read, a box to paste it opens.
 const whole=t=>{t=t.trim();return/^[\d.,\s]{1,9}$/.test(t)?+t.replace(/\D/g,''):0};
-function setSteps(v){edit(d=>{d.steps=v});toast(fmt(v)+' steps added')}
+function setSteps(v){edit(d=>{d.steps=v});synced(true,'')}
 const FOOD=['kcal','protein','carbs','fat'],SYNCS=['steps',...FOOD];
 // A swipe reads the open day. Once a swipe has worked, the app also reads yesterday, which can have grown since, and today by itself
 // when it opens. That never shows Health's question, says nothing, and leaves every number that was typed alone.
 let syncing=false;
-async function healthSync(quiet,again){const days=(quiet?[iso(at(today(),-1)),today()]:[sel]).filter(k=>idx(k)>=lowest()&&idx(k)<=last());if(!days.length)return quiet||toast('This day is outside your challenge');if(syncing)return;syncing=true;
+async function healthSync(quiet,again){const days=(quiet?[iso(at(today(),-1)),today()]:[sel]).filter(k=>idx(k)>=lowest()&&idx(k)<=last());if(!days.length)return quiet||synced(false,'This day is outside your challenge');if(syncing)return;syncing=true;
  try{for(const k of days){const r=JSON.parse(await ask('health',{day:k,ask:!quiet,again:!!again}));took({...r.numbers,day:k},quiet,r.google,r.food)}}
- catch(e){const m=String(e?.message||e||"Apple Health couldn't be read"),none=/entitlement/i.test(m);if(!quiet)toast(none?'This install has no access to Apple Health. The certificate it was signed with has to include it. You can still type your numbers in.':m,none?12000:6000)}
+ catch(e){const m=String(e?.message||e||"Apple Health couldn't be read"),none=/entitlement/i.test(m);if(!quiet)synced(false,none?'No access. The certificate the app was signed with has to include Apple Health':m)}
  finally{syncing=false}}
 // Every number that comes back from a swipe replaces what's there, exactly as it came. One that isn't in Health is left alone.
 function took(got,quiet,google,food=[]){const k=got.day,now=k==today(),name=now?'today':at(k).toLocaleDateString('en-US',{month:'short',day:'numeric'});
  const on=SYNCS.filter(f=>live().some(t=>t.id==f)),d=D[k]||{},came=on.filter(f=>got[f]>0&&!(quiet&&d[f]>0&&!filled(f,d))),add=on.includes('kcal')&&!(got.kcal>0)&&['protein','carbs','fat'].every(f=>came.includes(f))&&(!(d.kcal>0)||filled('kcal',d)&&!d.got?.kcal)?Math.round(gramSum(got)):0,sum=add<=kMax()?add:0,none=on.filter(f=>!(got[f]>0)&&!(f=='kcal'&&sum)),list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0],word=f=>f=='kcal'?'calories':f;
  if(came.some(f=>d[f]!==got[f]||!d.got?.[f])||sum&&d.kcal!==sum){const n={...d,...Object.fromEntries(came.map(f=>[f,got[f]])),got:{...d.got,...Object.fromEntries(came.map(f=>[f,1]))}};if(came.includes('kcal'))delete n.own;if(sum)n.kcal=sum;D={...D,[k]:n};store.save('d-'+k,()=>D[k]);thaw(k)}
  if(quiet)return show();if(came.length&&!(S.start&&S.sync))put({start:start(),sync:true});show();
- if(!came.length&&!google)return toast('Nothing came from Apple Health. In the Health app, tap your picture, then Apps, and turn everything on for 75Tracker and Google Health. 75Tracker can be listed under another name, such as Spotify.',12000);
- if(!came.length)return toast('Nothing came back for '+name+(now?' yet.':'.'));
- const a=list(came.map(f=>f=='steps'?fmt(got.steps)+' steps':word(f)));toast(a[0].toUpperCase()+a.slice(1)+' synced'+(now?'.':' for '+name+'.')+(food.length?' Food came from '+list(food)+'.':'')+(sum?' Calories were added up from them.':'')+(none.length?` Nothing came back for ${list(none.map(word))}.`:''),none.length?6000:food.length?4500:3500)}
+ if(!came.length&&!google)return synced(false,'Nothing came in. In the Health app, tap your picture, then Apps, and turn everything on for 75Tracker. It can be listed under another name, such as Spotify');
+ if(!came.length)return synced(false,'Nothing has been logged for '+name+(now?' yet':''));
+ const part=list(none.map(word));synced(true,(food.length?'Food came from '+list(food):'Steps came in')+' for '+name+(none.length?'. Nothing for '+part:''))}
 let seen=today();window.squaresResume=()=>{if(!ready)return;if(seen!=today()){seen=today();go(last());setTimeout(askRun,600)}if(app&&S.sync&&live().some(t=>SYNCS.includes(t.id)))healthSync(true);widgetTicks();pushWidgets()};
 // The time left until midnight, or the time of day after a tap. Every digit has the same width, so nothing shifts as it ticks.
 // The x hides it until the app is opened again, or comes back after more than a minute away. Setup turns it off for good.
@@ -1554,11 +1558,11 @@ $('cd').lastChild.onclick=()=>{const e=$('cd'),done=()=>{e._go=0;cdTick()};if(cd
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cdAway=Date.now();else{if(cdAway&&Date.now()-cdAway>6e4)cdOff=false;cdTick()}});
 function clockBox(){const c=el('input',{type:'checkbox',checked:S.clock!==false,id:'c-cd'});c.onchange=()=>{put({clock:c.checked});cdOff=false;cdTick()};return el('label',{className:'amo'},el('span',{},el('b',{textContent:'Daily countdown'}),el('small',{className:'dim',textContent:'The time left until midnight. Tap it for the time now'})),c)}
 // Health's question only comes up on the first swipe. This is the one way to bring it back.
-function healthBox(){return el('div',{className:'df'},el('div',{},el('b',{textContent:'Apple Health'}),el('p',{className:'dim',textContent:'Swipe down to sync steps, calories and macros. Food comes from Fitia, or Google Health'})),el('button',{className:'q',id:'hkA',textContent:'Ask again',onclick:()=>healthSync(false,true)}))}
+function healthBox(){return el('div',{className:'df'},el('div',{},el('b',{textContent:'Apple Health'}),el('p',{className:'dim',id:'hkT',textContent:hkSaid||HK_IDLE})),el('button',{className:'q',id:'hkA',textContent:'Ask again',onclick:()=>healthSync(false,true)}))}
 // Leaving the app sends the widgets what they show right away.
 window.squaresPause=()=>{document.activeElement?.blur?.();pushWidgets(0)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app)window.squaresResume()});
-async function sync(){if(!ready)return;if(later())go(last());if(app&&live().some(t=>SYNCS.includes(t.id))){document.activeElement?.blur?.();return healthSync()}if(!live().some(t=>t.id=='steps'))return toast('Add the Steps field first');let v=0;try{v=whole(await navigator.clipboard.readText())}catch{}
+async function sync(){if(!ready)return;if(later())go(last());if(app&&live().some(t=>SYNCS.includes(t.id))){document.activeElement?.blur?.();return healthSync()}if(!live().some(t=>t.id=='steps'))return synced(false,'');let v=0;try{v=whole(await navigator.clipboard.readText())}catch{}
  if(v>0&&v<200000)return setSteps(v);$('stDay').textContent='day '+(idx(sel)+1);$('stIn').value='';$('dSteps').showModal()}
 $('stIn').oninput=()=>commas($('stIn'));
 $('stGo').onclick=()=>{const v=whole($('stIn').value);if(!v)return toast('Type or paste your step count');shut($('dSteps'));setSteps(v)};

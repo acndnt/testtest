@@ -17,7 +17,7 @@ If the Actions tab shows no **Build IPA**, the `.github` folder didn't upload. C
 
 With a free Apple ID the app stops opening after 7 days. Install the same IPA again over it, and don't delete the app first, because that deletes your saved days.
 
-Syncing with Apple Health needs a certificate whose profile includes **HealthKit**. Without it the app still installs and works, but a swipe says it has no access, and you type your numbers in.
+Syncing with Apple Health needs a certificate whose profile includes **HealthKit**. Without it the app still installs and works, but a swipe ends with **Error**, and you type your numbers in.
 
 ## Widgets
 
@@ -26,6 +26,7 @@ Hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and se
 - Change what a widget shows, its icons and its colors in the app: pencil mode, the cogwheel, then **Widgets**. This changes every copy of that widget.
 - To change one copy only, hold it and tap **Edit Widget**. Anything left on **Set in the app** keeps following the app. A color from the wheel shows up in the **Theme** list once you save it as a theme in the app.
 - If a widget from an older version has no **Edit Widget**, remove it and add it again.
+- The widgets refresh at midnight, after every tap and about once an hour. If one ever stops answering taps, opening 75Tracker wakes it, and no tap that was counted is lost.
 - On **Tasks** and **Tasks with the week**, tap a task to tick it off or undo it. The app takes the tick in the next time it opens. iPhone doesn't allow this while it's locked.
 - A new day starts by itself at midnight. Numbers and settings follow whenever you change them in the app.
 
@@ -118,11 +119,12 @@ Swiping down in pencil mode reads the open day's steps, calories, protein, carbs
 1. In Google Health, open **Connections > Apps and services > Apple Health** and turn on sharing for steps and nutrition.
 2. In 75Tracker, swipe down, choose **Turn On All**, then **Allow**.
 
-- Steps come only from Google Health. Calories and macros come from Fitia, and anything Fitia doesn't have that day comes from Google Health. Another app counts only when neither has any food. Each number comes from one app, so nothing counts twice, and the message after a swipe names the app.
+- Steps come only from Google Health. Calories and macros come from Fitia, and anything Fitia doesn't have that day comes from Google Health. Another app counts only when neither has any food. Each number comes from one app, so nothing counts twice, and the line under **Apple Health** in **Setup** names the app after a swipe.
 - To see what Fitia shares, open the Health app and look at **Browse > Nutrition > Dietary Energy > Show All Data**. If Fitia isn't listed there, turn on its Apple Health sync in Fitia's profile and allow every nutrition switch.
 - A swipe replaces the numbers in the app with the ones from Health. Anything Health doesn't have is left as it was.
 - After a swipe has worked, 75Tracker also reads today by itself each time it opens. That never replaces a number you typed.
 - The Health question comes up on the first swipe and not again. To bring it back, open the cogwheel, then **Setup**, and choose **Ask again**.
+- A swipe ends with **Synchronised** or **Error**. The reason for an error is under **Apple Health** in **Setup**.
 - If nothing comes in, open the Health app, tap your picture, then **Apps**, and turn everything on. 75Tracker can be listed under another name if its certificate also signed another app.
 
 ## What's inside
