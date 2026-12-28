@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.49"
-    CURRENT_PROJECT_VERSION: "91"
+    MARKETING_VERSION: "5.50"
+    CURRENT_PROJECT_VERSION: "92"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -20,7 +20,7 @@ targets:
       - path: App/Web
         type: folder
       - path: Shared
-        excludes: [TickTask.swift, LastTap.swift]
+        excludes: [TickTask.swift, LastTap.swift, LastTime.swift]
     dependencies:
       - target: TrackerWidgets
     settings:
@@ -54,14 +54,13 @@ targets:
     platform: iOS
     sources:
       - path: Widgets
-        excludes: [Info.plist, engine.js, Glyphs]
+        # EditSheets.swift and Glyphs are listed in case older copies are still in the repository.
+        excludes: [Info.plist, engine.js, EditSheets.swift, Glyphs]
       - path: Widgets/engine.js
         buildPhase: resources
-      - path: Widgets/Glyphs
-        type: folder
       - path: Shared
-        # TickTask.swift and LastTap.swift are listed in case copies from 5.47 are still in the repository.
-        excludes: [TickTask.swift, LastTap.swift]
+        # These are listed in case copies from 5.47 to 5.49 are still in the repository.
+        excludes: [TickTask.swift, LastTap.swift, LastTime.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.challengesquares.daily.widgets

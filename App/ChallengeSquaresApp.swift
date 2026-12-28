@@ -12,7 +12,6 @@ struct ChallengeSquaresApp: App {
                 .onOpenURL { url in
                     guard let tap = Tap(url) else { return }
                     Taps.waiting.append(tap)
-                    LastTime.tapped()
                     NotificationCenter.default.post(name: .squaresTapped, object: nil)
                 }
         }

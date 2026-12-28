@@ -1,4 +1,3 @@
-import AppIntents
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -18,58 +17,59 @@ struct TrackerWidgets: WidgetBundle {
     }
 }
 
-// Each widget only has a name, an id and an edit sheet. The app's own code draws all of them, so they always match it.
+// Each widget only has a name and an id. The app's own code draws all of them, so they always match it.
 struct SquaresWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("two", SquaresIntent.self, "Week and squares", "Your week, streaks and every day so far.")
+        mirror("two", "Week and squares", "Your week, streaks and every day so far.")
     }
 }
 struct BodySquaresWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("m1", BodySquaresIntent.self, "Body and squares", "Today's muscles beside your squares.")
+        mirror("m1", "Body and squares", "Today's muscles beside your squares.")
     }
 }
 struct StreakWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("d6", StreakIntent.self, "Streak and both bodies", "Your streak, week and two values beside both bodies.")
+        mirror("d6", "Streak and both bodies", "Your streak, week and two values beside both bodies.")
     }
 }
 struct BodyValuesWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("g0", BodyValuesIntent.self, "Body and values", "Today's muscles beside two values.")
+        mirror("g0", "Body and values", "Today's muscles beside two values.")
     }
 }
 struct TaskWeekWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("a2x", TaskWeekIntent.self, "Tasks with the week", "Tap a task to tick it off.")
+        mirror("a2x", "Tasks with the week", "Tap a task to tick it off.")
     }
 }
 struct TasksWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("a2", TasksIntent.self, "Tasks", "Tap a task to tick it off.")
+        mirror("a2", "Tasks", "Tap a task to tick it off.")
     }
 }
 struct TwoCurvesWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("c8", TwoCurvesIntent.self, "Two curves", "Two values around today's muscles.")
+        mirror("c8", "Two curves", "Two values around today's muscles.")
     }
 }
 struct FourCurvesWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("c7", FourCurvesIntent.self, "Four curves", "Four values around today's muscles.")
+        mirror("c7", "Four curves", "Four values around today's muscles.")
     }
 }
 struct RingsWidget: Widget {
     var body: some WidgetConfiguration {
-        mirror("r2", RingsIntent.self, "Body and rings", "Three values as rings.")
+        mirror("r2", "Body and rings", "Three values as rings.")
     }
 }
 
+/// A plain widget, with nothing to edit on the Home Screen. An editable one has to be looked up by iOS through App Intents before its
+/// picture is asked for, and on an iPhone where the app was signed with Feather that stopped working: only the empty stand-in showed.
+/// The kind is a new name on purpose, so iOS doesn't carry anything over from the editable ones.
 @MainActor
-private func mirror<I: WidgetConfigurationIntent & Mirrored>(
-    _ id: String, _ intent: I.Type, _ name: String, _ about: String
-) -> some WidgetConfiguration {
-    AppIntentConfiguration(kind: id, intent: intent, provider: MirrorProvider<I>(id: id)) { MirrorView(entry: $0) }
+private func mirror(_ id: String, _ name: String, _ about: String) -> some WidgetConfiguration {
+    StaticConfiguration(kind: "mirror." + id, provider: MirrorProvider(id: id)) { MirrorView(entry: $0) }
         .configurationDisplayName(name)
         .description(about)
         .supportedFamilies([.systemMedium])
@@ -80,7 +80,7 @@ private func mirror<I: WidgetConfigurationIntent & Mirrored>(
 
 struct MirrorEntry: TimelineEntry {
     enum Problem {
-        case loading, notShared, notOpened, notDrawn
+        case notShared, notOpened, notDrawn
     }
 
     let date: Date
@@ -89,36 +89,35 @@ struct MirrorEntry: TimelineEntry {
     var problem = Problem.notDrawn
 }
 
-struct MirrorProvider<I: WidgetConfigurationIntent & Mirrored>: AppIntentTimelineProvider {
+struct MirrorProvider: TimelineProvider {
     let id: String
 
-    /// Shown for a moment, on every widget at once. It stays empty, so it costs nothing.
-    func placeholder(in context: Context) -> MirrorEntry { MirrorEntry(date: Date(), problem: .loading) }
+    func placeholder(in context: Context) -> MirrorEntry { entry(Date(), sample: true) }
 
-    func snapshot(for intent: I, in context: Context) async -> MirrorEntry {
-        entries([Date()], intent.picks.json, sample: context.isPreview)[0]
+    func getSnapshot(in context: Context, completion: @escaping (MirrorEntry) -> Void) {
+        completion(entry(Date(), sample: context.isPreview))
     }
 
     /// Now and the next midnight, so a new day starts by itself. The system asks again every hour too, and sooner for one
     /// that couldn't be drawn.
-    func timeline(for intent: I, in context: Context) async -> Timeline<MirrorEntry> {
+    func getTimeline(in context: Context, completion: @escaping (Timeline<MirrorEntry>) -> Void) {
         let now = Date()
+        var entries = [entry(now)]
         let calendar = Calendar.current
-        let later = calendar.date(byAdding: .day, value: 1, to: now).map(calendar.startOfDay)
-        let entries = self.entries([now] + (later.map { [$0] } ?? []), intent.picks.json)
+        if let later = calendar.date(byAdding: .day, value: 1, to: now) {
+            entries.append(entry(calendar.startOfDay(for: later)))
+        }
         let wait: TimeInterval = entries.allSatisfy { $0.picture != nil } ? 60 * 60 : 5 * 60
-        return Timeline(entries: entries, policy: .after(now.addingTimeInterval(wait)))
+        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(wait))))
     }
 
     /// The widget gallery shows an empty challenge when there's nothing from the app yet.
-    private func entries(_ dates: [Date], _ picks: String, sample: Bool = false) -> [MirrorEntry] {
+    private func entry(_ date: Date, sample: Bool = false) -> MirrorEntry {
         if !sample, WidgetBox.state() == nil {
-            let problem: MirrorEntry.Problem = WidgetBox.works ? .notOpened : .notShared
-            return dates.map { MirrorEntry(date: $0, problem: problem) }
+            return MirrorEntry(date: date, problem: WidgetBox.works ? .notOpened : .notShared)
         }
-        let keys = dates.map(WidgetBox.key)
-        let pictures = Engine.shared.draw(id, days: keys, picks: picks)
-        return dates.indices.map { MirrorEntry(date: dates[$0], key: keys[$0], picture: pictures[$0]) }
+        let key = WidgetBox.key(date)
+        return MirrorEntry(date: date, key: key, picture: Engine.shared.draw(id, day: key))
     }
 }
 
@@ -127,7 +126,10 @@ struct MirrorProvider<I: WidgetConfigurationIntent & Mirrored>: AppIntentTimelin
 struct MirrorView: View {
     let entry: MirrorEntry
 
-    var body: some View {
+    // iOS blanks out pictures in the stand-in it shows first. This one is already the real picture, so it can stay visible.
+    var body: some View { shown.unredacted() }
+
+    @ViewBuilder private var shown: some View {
         if let picture = entry.picture {
             GeometryReader { box in
                 let scale = min(box.size.width / Drawing.space.width, box.size.height / Drawing.space.height)
@@ -167,7 +169,6 @@ struct MirrorView: View {
 
     private var message: String {
         switch entry.problem {
-        case .loading: ""
         case .notShared: "This copy of 75Tracker can't share with its widgets. Sign it again and keep its app extensions."
         case .notOpened: "Open 75Tracker once to fill this widget."
         case .notDrawn: "This widget couldn't be drawn. Open 75Tracker to try again."

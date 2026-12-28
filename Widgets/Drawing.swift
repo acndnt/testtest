@@ -34,19 +34,15 @@ enum Drawing {
         return Picture(background: background, image: image(parts, CGRect(origin: .zero, size: space)), cells: cells)
     }
 
-    /// Kept as a small PNG rather than as raw pixels. The pictures of one Tasks widget would be about 5 MB a day as pixels.
     private static func image(_ parts: [Part], _ frame: CGRect) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 3
         format.opaque = false
         format.preferredRange = .standard
-        let png = autoreleasepool {
-            UIGraphicsImageRenderer(size: frame.size, format: format).pngData { page in
-                page.cgContext.translateBy(x: -frame.minX, y: -frame.minY)
-                draw(parts, page.cgContext)
-            }
+        return UIGraphicsImageRenderer(size: frame.size, format: format).image { page in
+            page.cgContext.translateBy(x: -frame.minX, y: -frame.minY)
+            draw(parts, page.cgContext)
         }
-        return UIImage(data: png, scale: format.scale) ?? UIImage()
     }
 
     private static func draw(_ parts: [Part], _ page: CGContext) {
