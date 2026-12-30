@@ -189,9 +189,9 @@ struct MirrorView: View {
 
     private var message: String {
         switch entry.problem {
-        case .notShared: "This copy of 75Tracker can't share with its widgets. Sign it again and keep its app extensions."
-        case .notOpened: "Open 75Tracker once to fill this widget."
-        case .notDrawn: "This widget couldn't be drawn. Open 75Tracker to try again."
+        case .notShared: "This copy of LOCK.IN can't share with its widgets. Sign it again and keep its app extensions."
+        case .notOpened: "Open LOCK.IN once to fill this widget."
+        case .notDrawn: "This widget couldn't be drawn. Open LOCK.IN to try again."
         }
     }
 }

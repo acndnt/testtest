@@ -1,4 +1,4 @@
-# 75Tracker
+# LOCK.IN
 
 ## Make the IPA
 
@@ -21,11 +21,11 @@ Syncing with Apple Health needs a certificate whose profile includes **HealthKit
 
 ## Home
 
-The app opens on the home page, and goes back to it when you've been away for two minutes or more. A short paragraph says what today holds and what your steps and kcal have to reach now that the week has been counted in. Tap any bright word to open what it's about. The countdown rests on the sheet under it: pull the sheet up for the quick actions and the time goes up with it, to its place under the date. The left button at the bottom chooses what the paragraph mentions and which numbers stand under it. The right one chooses the quick actions and their order. The ones marked **Soon** hold a place for later. Everything from before is under **Challenge tracker**, together with Settings, Notifications and the calendar. The house in the top bar brings you home.
+The app opens on the home page, and goes back to it when you've been away for two minutes or more. A short paragraph says what today holds and what your steps and kcal have to reach now that the week has been counted in. Tap any bright word to open what it's about. The countdown rests on the sheet under it: pull the sheet up for the navigation and the time goes up with it, to its place under the date. The left button at the bottom chooses what the paragraph mentions and which numbers stand under it. The right one chooses the navigation and their order. The ones marked **Soon** hold a place for later. Everything from before is under **Challenge tracker**, together with Settings, Notifications and the calendar. The house in the top bar brings you home.
 
 ## Hive
 
-**Hive** holds your dreams in a honeycomb. A hexagon fills from below as its goals get closer, and a ring marks the ones in focus. Tap one and it grows into its page: the vision, the system check, the tangible goals, the strategies and the daily actions, all on one line. A goal has a dial, milestones and check-ins. The plus adds an action, a stat task, a dream or a goal. Each thing it needs is one line, and a tap on a line opens its choices. A tap on the hexagon changes its icon and color. The buttons at the bottom turn into Hive, Actions, the plus, Statistics and Profile while it is open, and tapping Hive again brings the grid back to the middle. **Actions** shows one day with its actions and stat tasks together, and offers the free time between them. The timer beside an open one gives it 25 minutes: start and pause it with the middle button, add five more, or mark it done. It goes on when you leave the app and tells you when the time is up. The house takes you home. Its reminders are under Notifications, and **Reset** in its settings only clears the hive.
+**Hive** holds your dreams in a honeycomb. A hexagon fills from below as its goals get closer, and a ring marks the ones in focus. Tap one and it grows into its page: the vision, the system check, the tangible goals, the strategies and the daily actions, all on one line. A goal has a dial, milestones and check-ins. The plus adds an action, a stat task, a dream or a goal. Each thing it needs is one line, and a tap on a line opens its choices. A tap on the hexagon changes its icon and color. The buttons at the bottom turn into Hive, Actions, the plus, Statistics and Profile while it is open, and tapping Hive again brings the grid back to the middle. **Actions** shows one day with its actions and stat tasks together, and offers the free time between them. The timer beside an open one starts with the length you gave it, or 25 minutes. Tap the time to type your own, start and pause it with the middle button, add five more, cancel it, or mark the action done. It goes on when you leave the app and tells you when the time is up. The house takes you home. Its reminders are under Notifications, and **Reset** in its settings only clears the hive.
 
 ## Your name and picture
 
@@ -49,7 +49,7 @@ Open **App settings**, with the cogwheel at the end of the home page, and choose
 
 ## App icon
 
-**App settings > App icon** has ten to choose from.
+**Settings > Profile > App icon** has fifteen to choose from.
 
 ## Timeline
 
@@ -70,15 +70,15 @@ Set the pattern, such as upper, lower, upper, rest, and say which one today is. 
 
 ## Widgets
 
-Hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and search for 75Tracker. There are ten medium widgets, and each one mirrors today from the app. **Summary** says what the home page says, with the same numbers under it.
+Hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and search for LOCK.IN. There are ten medium widgets, and each one mirrors today from the app. **Summary** says what the home page says, with the same numbers under it.
 
 - Change what a widget shows, its icons and its colors in the app: pencil mode, the cogwheel, then **Widgets**. This changes every copy of that widget.
 - The widgets from 5.49 and earlier don't carry over. Remove them from the Home Screen and add them again. There's no **Edit Widget** any more, because editable widgets stayed empty in a copy signed with Feather.
 - The widgets refresh at midnight, after every tap and about once an hour.
-- On **Tasks** and **Tasks with the week**, tap a task to tick it off or undo it. The widget does that itself, without opening 75Tracker, and the app takes the tick in the next time you open it. If ticks don't stay, open the cogwheel, then **Widgets**, and turn off **Tick without opening the app**. A tap then opens 75Tracker, which does the ticking.
+- On **Tasks** and **Tasks with the week**, tap a task to tick it off or undo it. The widget does that itself, without opening LOCK.IN, and the app takes the tick in the next time you open it. If ticks don't stay, open the cogwheel, then **Widgets**, and turn off **Tick without opening the app**. A tap then opens LOCK.IN, which does the ticking.
 - A new day starts by itself at midnight. Numbers and settings follow whenever you change them in the app.
 
-The widgets don't need **App Groups** on your certificate. If it has a group, 75Tracker finds it and uses it. If it doesn't, the app and its widgets share through the iPhone's keychain instead. The app and its widgets have to be signed together with the same certificate, which is what Feather does. If your signing app offers to remove app extensions or plug-ins, leave them in, because the widgets are one. In keychain mode, iPhone may keep that shared copy of this run after you delete the app.
+The widgets don't need **App Groups** on your certificate. If it has a group, LOCK.IN finds it and uses it. If it doesn't, the app and its widgets share through the iPhone's keychain instead. The app and its widgets have to be signed together with the same certificate, which is what Feather does. If your signing app offers to remove app extensions or plug-ins, leave them in, because the widgets are one. In keychain mode, iPhone may keep that shared copy of this run after you delete the app.
 
 ## Moving around
 
@@ -133,7 +133,7 @@ Open a missed day, or today, and tap the flame. After you confirm, the streak's 
 
 ## Missed days
 
-A missed day that isn't frozen ends the run, and the day after it becomes day 1. The next time you open 75Tracker it asks once a day whether to use a freeze, fill in the missing numbers, start over or choose another day to restart. **Restore** brings the old run back.
+A missed day that isn't frozen ends the run, and the day after it becomes day 1. The next time you open LOCK.IN it asks once a day whether to use a freeze, fill in the missing numbers, start over or choose another day to restart. **Restore** brings the old run back.
 
 ## Calories by the week
 
@@ -145,7 +145,7 @@ Typing a macro changes the day's calories with it: 4 a gram for protein and carb
 
 ## Move your days to a different bundle ID
 
-Signing 75Tracker with another bundle ID installs it as a separate, empty app. To bring your days along:
+Signing LOCK.IN with another bundle ID installs it as a separate, empty app. To bring your days along:
 
 1. Install this version over the one you have, with the same bundle ID as before.
 2. Open **App settings**, choose **Save backup**, and save the file to **Files**.
@@ -162,28 +162,28 @@ Once Sunday is over, a week short of its total fails the challenge, and the app 
 
 ## Sync steps and macros with Apple Health
 
-Swiping down in pencil mode reads the open day's steps, calories, protein, carbs, fat and sleep from Apple Health. 75Tracker only reads. It never writes to Health.
+Swiping down in pencil mode reads the open day's steps, calories, protein, carbs, fat and sleep from Apple Health. LOCK.IN only reads. It never writes to Health.
 
 1. In Google Health, open **Connections > Apps and services > Apple Health** and turn on sharing for steps, nutrition and sleep.
-2. In 75Tracker, swipe down, choose **Turn On All**, then **Allow**.
+2. In LOCK.IN, swipe down, choose **Turn On All**, then **Allow**.
 
 - Steps come only from Google Health. Calories and macros come from Fitia, and anything Fitia doesn't have that day comes from Google Health. Another app counts only when neither has any food. Each number comes from one app, so nothing counts twice, and the line under **Apple Health** in **App settings** names the app after a swipe.
 - **Wake up** is the end of your longest sleep that ended that day. **Wind down** is when you fell asleep that night, so it comes in the next morning. Google Health comes first, and another app or watch counts when it has no sleep. Naps under three hours don't count. A time you set or clear yourself stays until you swipe.
 - To see what Fitia shares, open the Health app and look at **Browse > Nutrition > Dietary Energy > Show All Data**. If Fitia isn't listed there, turn on its Apple Health sync in Fitia's profile and allow every nutrition switch.
 - A swipe replaces the numbers in the app with the ones from Health. Anything Health doesn't have is left as it was.
-- After a swipe has worked, 75Tracker also reads today by itself each time it opens, and any night of the last week that's still missing. That never replaces a number you typed.
+- After a swipe has worked, LOCK.IN also reads today by itself each time it opens, and any night of the last week that's still missing. That never replaces a number you typed.
 - The Health question comes up on the first swipe and not again. To bring it back, open **App settings** and choose **Ask again**.
 - A swipe ends with **Synchronised** or **Error**. The reason for an error is under **Apple Health** in **App settings**.
-- If nothing comes in, open the Health app, tap your picture, then **Apps**, and turn everything on. 75Tracker can be listed under another name if its certificate also signed another app.
+- If nothing comes in, open the Health app, tap your picture, then **Apps**, and turn everything on. LOCK.IN can be listed under another name if its certificate also signed another app.
 
 ### Workouts from Boostcamp
 
 An upper or lower day keeps its pale colors until its strength session is in Apple Health. Then the full color comes in and it counts. Rest days need nothing.
 
 1. In Boostcamp, open **Settings > Apple Health** and turn on **Enable syncing** and **Sync workouts**. Boostcamp saves a session when you finish the workout.
-2. Open 75Tracker and allow **Workouts** when Health asks. It asks once after this update.
+2. Open LOCK.IN and allow **Workouts** when Health asks. It asks once after this update.
 
-- 75Tracker looks for the session each time it opens and on every swipe. Until it's there, the widgets stay pale too.
+- LOCK.IN looks for the session each time it opens and on every swipe. Until it's there, the widgets stay pale too.
 - If nothing came in, tap **Mark as done** under the workout on the timeline.
 - A strength session from another app counts as well. Boostcamp's comes first.
 - To count a workout with just a tap, open the cogwheel, then **Setup**, and set **Confirm workouts with Boostcamp** to **Off**.

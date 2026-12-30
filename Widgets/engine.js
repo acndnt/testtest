@@ -312,6 +312,15 @@ function dayFood(){const k=today(),K=kcalOf(live());if(!K||!runs())return null;c
   return off?{...o,st:'end',a,b,must:true,last:'Eat between '+fmt(a)+' and '+fmt(b)+' kcal.'}:{...o,st:'end',q:K.goal,must:true,last:'Your usual '+fmt(K.goal)+' kcal keeps the week.'}}
  const p=(K.pct??10)/100;if(now>=q*(1-p)&&now<=q*(1+p))return{...o,st:'hit'};if(now>q*(1+p))return{...o,st:'over',wk:1};
  return{...o,st:'open',q,lf:Math.round(q-now),to:q-K.goal>=50?'up':K.goal-q>=50?'down':'even'}}
+function sayLeft(next){const s=homeOn('steps')&&daySteps(),f=homeOn('kcal')&&dayFood(),w=(op,ic,t)=>({op,ic,t}),W=t=>w('steps',s.ic,t),C=t=>w('kcal',f.ic,t),L=[],N=[],add=q=>L.push(...(L.length?[' ']:[]),...q);let end=false;
+ if(s?.st=='far')add(['This week\u2019s ',W('steps'),' are out of reach.']);
+ if(f?.st=='over')add(['You\u2019re over at ',C(fmt(f.now)+' kcal.')]);else if(f?.st=='lost')add(['This week\u2019s ',C('calories'),' are gone.']);
+ if(next)add(next);
+ if(s&&(s.st=='open'||s.st=='end')&&s.lf>0){N.push(['walk ',W(fmt(s.lf)+' more steps')]);end||=s.st=='end'}
+ if(f&&(f.st=='open'||f.st=='end')){const lo=Math.round(f.st=='end'&&!f.q?Math.max(0,f.a-f.now):(f.q??f.goal)-f.now),hi=f.st=='end'&&!f.q?Math.round(f.b-f.now):0;if(hi>0||lo>0){N.push(['eat ',C(hi>0?(lo>0?fmt(lo)+' to '+fmt(hi):'up to '+fmt(hi))+' more kcal':fmt(lo)+' more kcal')]);end||=f.st=='end'}}
+ if(N.length){N[0][0]=N[0][0][0].toUpperCase()+N[0][0].slice(1);add([...N[0],...(N[1]?[' and ',...N[1]]:[]),end?' to keep your week.':' to hit your goals.'])}
+ else if(!next){if(s?.st=='week')add(['Your ',W('steps'),' are done for the week.']);else if(f?.st=='week')add(['Your ',C('calories'),' are safe for the week.'])}
+ return L}
 function sayEnd(next){const s=homeOn('steps')&&daySteps(),f=homeOn('kcal')&&dayFood(),w=(op,ic,t)=>({op,ic,t}),W=s?t=>w('steps',s.ic,t+' steps'):0,C=f?t=>w('kcal',f.ic,t+' kcal'):0,must=[],more=[],p=l=>l.flatMap((q,i)=>i?[' ',...q]:q);
  if(s)switch(s.st){case'far':must.push(['This week\u2019s ',w('steps',s.ic,'steps'),' are out of reach.']);break;case'end':must.push(s.to=='up'?['Walk ',W(fmt(s.q)),' to save the week.']:[W(fmt(s.q)),' keep the week.']);break;case'week':more.push(['Your ',w('steps',s.ic,'steps'),' are done for the week.']);break;
   case'open':if(s.to=='up')must.push(['You\u2019re behind, so walk ',w('steps',s.ic,fmt(s.q)+' steps.')]);else if(s.to=='down')more.push([W(fmt(s.q)),' will do today.'])}
@@ -319,7 +328,7 @@ function sayEnd(next){const s=homeOn('steps')&&daySteps(),f=homeOn('kcal')&&dayF
   case'open':if(f.to=='down')must.push(['Keep it to ',C(fmt(f.q)),' today.']);else if(f.to=='up')more.push(['You can have ',C(fmt(f.q)),' today.'])}
  if(must.length)return p(must);if(next)return next;if(more.length)return p(more.slice(0,1));
  const o=[...(s&&s.st=='open'?[W(fmt(s.lf))]:[]),...(f&&f.st=='open'&&f.lf>0?[C(fmt(f.lf))]:[])];return o.length?[o[0],...(o[1]?[' and ',o[1]]:[]),' to go.']:[]}
-function sayDay(next,short){const k=today(),n=idx(k)+1,h=hiveN?.d==k&&homeOn('hive')?hiveN:null,w=(op,ic,t)=>({op,ic,t}),L=[],day=homeOn('day'),on=runs(),T=on?live():[],m=on?judge(D[k],T,k).miss.length:0,all=T.filter(t=>!t.opt&&t.rule!='bonus'&&t.rule!='log').length,wt=on&&splitTile(),late=wt&&m==1&&waits(D[k]?.[wt.id],D[k],k),l=[...(day&&m&&!late?[w('tasks',SYM.check,manyOf(m,'task'))]:[]),...(h?.a?[w('hiveT',SYM.bolt,manyOf(h.a,'action'))]:[]),...(h?.t?[w('hiveT',SYM.hive,manyOf(h.t,'stat task'))]:[])],num=w('day',SYM.day,'day '+fmt(Math.max(1,n)));
+function sayDay(next,short,home){const k=today(),n=idx(k)+1,h=hiveN?.d==k&&homeOn('hive')?hiveN:null,w=(op,ic,t)=>({op,ic,t}),L=[],day=homeOn('day'),on=runs(),T=on?live():[],m=on?judge(D[k],T,k).miss.length:0,all=T.filter(t=>!t.opt&&t.rule!='bonus'&&t.rule!='log').length,wt=on&&splitTile(),late=wt&&m==1&&waits(D[k]?.[wt.id],D[k],k),l=[...(day&&m&&!late?[w('tasks',SYM.check,manyOf(m,'task'))]:[]),...(h?.a?[w('hiveT',SYM.bolt,manyOf(h.a,'action'))]:[]),...(h?.t?[w('hiveT',SYM.hive,manyOf(h.t,'stat task'))]:[])],num=w('day',SYM.day,'day '+fmt(Math.max(1,n)));
  // Commas belong to the bright words they follow
  const lst=l.flatMap((q,i)=>i==l.length-1?i?['and ',q]:[q]:[i<l.length-2?{...q,t:q.t+','}:q,' ']);
  if(day){if(isZero())L.push('You start again ',w('day',SYM.day,(iso(at(k,1))==S.start?'tomorrow':at(S.start).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+'.'));
@@ -329,7 +338,7 @@ function sayDay(next,short){const k=today(),n=idx(k)+1,h=hiveN?.d==k&&homeOn('hi
   else L.push('It\u2019s ',num,...(all||h&&h.all?[' and ',w('tasks',SYM.check,'everything is done.')]:['.']));
   if(l.length&&(isZero()||n>total()||late))L.push(' You have ',...lst,' left today.')}
  else if(l.length)L.push('You have ',...lst,' left today.');
- const e=short?[]:sayEnd(next);if(e.length)L.push(...(L.length?[' ']:[]),...e);return L}
+ const e=short?[]:home?sayLeft(next):sayEnd(next);if(e.length)L.push(...(L.length?[' ']:[]),...e);return L}
 const BITS=['steps','sleep','kcal','streak'];
 const homeBits=()=>({steps:1,sleep:1,kcal:1,streak:1,...S.home?.bits});
 function dayBit(b){const k=today(),d=D[k]||{},T=live(),has=i=>T.find(t=>t.id==i),K=n=>n>=1000?(Math.floor(n/100)/10)+'K':fmt(n);

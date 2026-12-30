@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "5.78"
-    CURRENT_PROJECT_VERSION: "120"
+    MARKETING_VERSION: "5.89"
+    CURRENT_PROJECT_VERSION: "131"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -28,13 +28,13 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.challengesquares.daily
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: "YES"
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "IconLight IconCrimson IconIce IconGold IconMint IconMono IconFlame IconSeventyfive IconHive"
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "IconLight IconCrimson IconIce IconGold IconMint IconMono IconViolet IconSunset IconEmber IconOcean IconCandy IconSpectrum IconOutline IconComplete"
         CODE_SIGN_STYLE: Automatic
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: "75Tracker"
-        CFBundleName: "75Tracker"
+        CFBundleDisplayName: "LOCK.IN"
+        CFBundleName: "LOCK.IN"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -45,9 +45,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.challengesquares.daily
             CFBundleURLSchemes: [seventyfivetracker]
-        NSHealthShareUsageDescription: 75Tracker reads your steps, calories, protein, carbs, fat, sleep and workouts to fill in your day, and your weight, waist and burned energy to work out your expenditure.
-        NSCameraUsageDescription: 75Tracker opens the camera when you take a progress photo or a profile photo.
-        NSPhotoLibraryAddUsageDescription: 75Tracker saves your infographic to Photos when you choose Save Image.
+        NSHealthShareUsageDescription: LOCK.IN reads your steps, calories, protein, carbs, fat, sleep and workouts to fill in your day, and your weight, waist and burned energy to work out your expenditure.
+        NSCameraUsageDescription: LOCK.IN opens the camera when you take a progress photo or a profile photo.
+        NSPhotoLibraryAddUsageDescription: LOCK.IN saves your infographic to Photos when you choose Save Image.
     entitlements:
       path: App/ChallengeSquares.entitlements
       properties:
@@ -73,7 +73,7 @@ targets:
     info:
       path: Widgets/Info.plist
       properties:
-        CFBundleDisplayName: "75Tracker"
+        CFBundleDisplayName: "LOCK.IN"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
