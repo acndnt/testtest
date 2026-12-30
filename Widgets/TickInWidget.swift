@@ -47,7 +47,7 @@ enum Tapped {
     }
 
     static func reloadOthers(_ id: String) {
-        for other in ["two", "m1", "d6", "g0", "a2x", "a2", "c8", "c7", "r2"] where other != id {
+        for other in ["say", "two", "m1", "d6", "g0", "a2x", "a2", "c8", "c7", "r2"] where other != id {
             WidgetCenter.shared.reloadTimelines(ofKind: "mirror." + other)
         }
     }

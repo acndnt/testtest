@@ -33,4 +33,29 @@ final class DayStore {
         try JSONEncoder().encode(next).write(to: file(), options: .atomic)
         items = next
     }
+
+    // MARK: Progress photos, one file for each day
+
+    private func photo(_ day: String) throws -> URL {
+        guard day.range(of: #"^\d{4}-\d{2}-\d{2}(_\d{1,3})?$"#, options: .regularExpression) != nil else {
+            throw CocoaError(.fileWriteInvalidFileName)
+        }
+        let folder = try file().deletingLastPathComponent().appendingPathComponent("photos", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent(day + ".jpg")
+    }
+
+    func savePhoto(day: String, data: Data) throws {
+        try data.write(to: photo(day), options: .atomic)
+    }
+
+    func loadPhoto(day: String) throws -> Data? {
+        let url = try photo(day)
+        return FileManager.default.fileExists(atPath: url.path) ? try Data(contentsOf: url) : nil
+    }
+
+    func deletePhoto(day: String) throws {
+        let url = try photo(day)
+        if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+    }
 }

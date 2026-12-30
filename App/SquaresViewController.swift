@@ -80,11 +80,33 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 guard let id = body["id"] as? String, let value = body["value"] as? String else { break }
                 try store.save(id: id, value: value)
                 return (true, nil)
+            case "photoSave":
+                guard let day = body["day"] as? String, let text = body["data"] as? String,
+                      let data = Data(base64Encoded: text) else { break }
+                try store.savePhoto(day: day, data: data)
+                return (true, nil)
+            case "photoLoad":
+                guard let day = body["day"] as? String else { break }
+                return (try store.loadPhoto(day: day)?.base64EncodedString() ?? "", nil)
+            case "photoDelete":
+                guard let day = body["day"] as? String else { break }
+                try store.deletePhoto(day: day)
+                return (true, nil)
             case "health":
                 guard let day = body["day"] as? String else { break }
                 return (try await health.readJSON(
                     day: day, mayAsk: body["ask"] as? Bool ?? false, again: body["again"] as? Bool ?? false,
-                    sleepOnly: body["sleep"] as? Bool ?? false), nil)
+                    sleepOnly: body["sleep"] as? Bool ?? false, stepsFrom: body["steps"] as? String ?? ""), nil)
+            case "stepApps":
+                guard let day = body["day"] as? String else { break }
+                return (try await health.stepAppsJSON(day: day), nil)
+            case "body":
+                guard let from = body["from"] as? String, let to = body["to"] as? String else { break }
+                return (try await health.bodyJSON(from: from, to: to, mayAsk: body["ask"] as? Bool ?? false), nil)
+            case "icon":
+                let name = body["name"] as? String ?? ""
+                try await UIApplication.shared.setAlternateIconName(name.isEmpty ? nil : name)
+                return (true, nil)
             case "widgets":
                 return (["shared": WidgetBox.works, "tap": LastTap.read], nil)
             case "widgetState":
@@ -117,7 +139,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
             case "dueTapped":
                 return (Reminders.shared.takeTapped(), nil)
             case "alerts":
-                try await Reminders.shared.replace(with: body["list"] as? [[String: Any]] ?? [])
+                try await Reminders.shared.replace(with: body["list"] as? [[String: Any]] ?? [], sound: body["sound"] as? Bool ?? true)
                 return (true, nil)
             case "share":
                 guard let name = body["name"] as? String,

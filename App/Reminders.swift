@@ -2,7 +2,7 @@ import Foundation
 import UserNotifications
 import WidgetKit
 
-/// Rings when a tile on the timeline is due. The page sends everything that's coming each time, and it replaces what was set before.
+/// Rings when a tile on the timeline is due, before midnight when something is still open, and for whatever else is turned on. The page sends everything that's coming each time, and it replaces what was set before.
 @MainActor
 final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     static let shared = Reminders()
@@ -35,7 +35,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
 
     private var latest = 0
 
-    func replace(with list: [[String: Any]]) async throws {
+    func replace(with list: [[String: Any]], sound: Bool) async throws {
         // Two lists can arrive close together. Only the newer one is finished.
         latest += 1
         let mine = latest
@@ -50,7 +50,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             let content = UNMutableNotificationContent()
             content.title = title
             content.body = item["body"] as? String ?? ""
-            content.sound = .default
+            content.sound = sound ? .default : nil
             content.categoryIdentifier = item["check"] as? Bool == true ? "check" : "log"
             content.userInfo = ["id": id, "day": day]
             try await add(content, after: wait, name: Self.planned + day + "." + id)

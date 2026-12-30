@@ -45,6 +45,7 @@ const start=()=>S.start||today();
 const idx=s=>Math.round((at(s)-at(start()))/864e5);
 const isZero=(k=today())=>!!S.zero&&k>=S.zero.day&&k<S.start;
 const lowest=()=>S.zero&&isZero(S.zero.day)?idx(S.zero.day):0;
+const dm=k=>at(k).getDate()+'/'+(at(k).getMonth()+1);
 const total=()=>S.endless?Math.max(1,idx(today())+1):S.days;
 const ofDays=()=>S.endless?'\u221e':fmt(S.days);
 const monthDays=k=>{const m=k.slice(0,7),n=total(),l=[];for(let i=Math.max(0,idx(m+'-01'));i<n;i++){const d=iso(at(start(),i));if(d.slice(0,7)!=m)break;l.push(d)}return l.length?l:[k<start()?start():k]};
@@ -61,20 +62,23 @@ const monday=k=>iso(at(k,-((at(k).getDay()+6)%7)));
 const kcalOf=T=>T.find(t=>t.id=='kcal'&&t.rule=='near'&&t.goal>0);
 const weekly=k=>!!k&&(S.weekFrom||'')<=k&&!!kcalOf(live());
 const allWeek=k=>Array.from({length:7},(_,i)=>iso(at(monday(k),i)));
+const weekDays=k=>{return allWeek(k).filter(d=>idx(d)>=0&&(S.endless||idx(d)<S.days))};
 const eaten=l=>l.map(d=>D[d]?.kcal).filter(v=>v>0&&v<=kMax());
 const mean=v=>v.length?v.reduce((a,b)=>a+b)/v.length:null;
+function share(k,g){const l=weekDays(k);if(!l.includes(k))return g;const e=eaten(l.filter(d=>d<k)),n=l.filter(d=>d>=k).length,v=(g*(e.length+n)-e.reduce((a,b)=>a+b,0))/n;return Math.abs(v-g)<5?g:Math.round(Math.max(g*.75,Math.min(g*1.5,v))/10)*10}
 const isSteps=t=>t?.id=='steps'&&t.rule=='atleast'&&t.goal>0;
 const stepsOf=T=>T.find(isSteps);
 const stepWeek=k=>!!k&&(S.stepFrom||'')<=k&&!!stepsOf(live());
 const walked=l=>l.map(d=>D[d]?.steps).filter(v=>v>0);
 const sumUp=v=>v.reduce((a,b)=>a+b,0);
+function pace(k,g){const l=weekDays(k),e=walked(l.filter(d=>d<k)),left=l.filter(d=>d>=k).length,sum=sumUp(e),goal=g*(e.length+left);return{left,goal,q:Math.max(0,Math.ceil((goal-sum)/Math.max(1,left)))}}
 function flex(T,k=sel){const a=weekly(k),b=stepWeek(k);if(!a&&!b)return T;const l=allWeek(k).filter(d=>d<=k);
  return T.map(t=>a&&t.id=='kcal'?{...t,wk:mean(eaten(l))}:b&&isSteps(t)?{...t,wk:mean(walked(l))}:t)}
 const extra=t=>t.bonus||(t.goal>0?t.goal*1.25:Infinity);
 function judge(d={},T=TT(),day=sel){
  const r={},miss=[],ex=[],W=weekly(day),WS=stepWeek(day);const isN=t=>typeof d[t.id]=='number';
  for(const t of T){const v=d[t.id],n=isN(t),food=W&&t.rule=='near'&&MAC.includes(t.id)||WS&&isSteps(t);let s=0;
-  if(t.rule=='split')s=SPLIT[v]?1:0;
+  if(t.rule=='split')s=SPLIT[v]&&!waits(v,d,day)?1:0;
   else if(t.rule=='check')s=v=='done'||(v=='rest'&&t.rest)?1:0;
   else if(t.rule=='bonus'){if(n&&v>0){s=2;ex.push(v>1?fmt(v)+' '+t.name:t.name)}}
   else if(t.rule=='atleast'&&n&&v>=t.goal){s=1;if(v>=extra(t)){s=2;ex.push('extra '+low(t.name))}}
@@ -90,8 +94,11 @@ const iced=k=>(S.ice||[]).includes(k);
 const frozen=()=>(S.ice||[]).filter(k=>idx(k)>=0&&idx(k)<total()).sort();
 const leftIce=()=>Math.max(0,FREEZES-frozen().length);
 const icy=k=>level(k)==3;
+const splitTile=()=>live().find(t=>t.rule=='split');
+const waits=(v,d,k)=>!!S.woFrom&&k>=S.woFrom&&(v=='upper'||v=='lower')&&!d?.wo&&!d?.wok;
+const paleOf=lv=>Object.fromEntries(Object.entries(lv).map(([k,c])=>[k,hexMix(c,'#96969a',.42)]));
 let lvs=new WeakMap();
-const lvOf=(k,T=live())=>{const d=D[k];if(!d)return judge(d,T,k).lv;const o=lvs.get(d);if(o&&o.t===S.tiles&&o.w===S.weekFrom&&o.sf===S.stepFrom&&o.k==k)return o.v;const v=judge(d,T,k).lv;lvs.set(d,{t:S.tiles,w:S.weekFrom,sf:S.stepFrom,k,v});return v};
+const lvOf=(k,T=live())=>{const d=D[k];if(!d)return judge(d,T,k).lv;const o=lvs.get(d);if(o&&o.t===S.tiles&&o.w===S.weekFrom&&o.sf===S.stepFrom&&o.wo===S.woFrom&&o.k==k)return o.v;const v=judge(d,T,k).lv;lvs.set(d,{t:S.tiles,w:S.weekFrom,sf:S.stepFrom,wo:S.woFrom,k,v});return v};
 const level=(k,T=live())=>lvOf(k,T)||(iced(k)?3:0);
 const streak=(lv=1,end=last())=>{const T=live(),day=i=>iso(at(start(),i)),ok=i=>lvOf(day(i),T)>=lv;let i=Math.min(end,last()),n=0;if(i==last()&&!ok(i))i--;for(;i>=0;i--){if(ok(i))n++;else if(!iced(day(i)))break}return n};
 const FLAME='M300 62C275 240 190 300 120 400C70 470 62 540 66 610C75 800 230 905 375 905C540 905 680 770 681 600C680 470 620 340 580 280Q555 248 525 275L468 340C465 230 400 130 318 68Q305 58 300 62z';
@@ -143,6 +150,7 @@ const SIDE={front:'Front',back:'Back'};
 const TXT={day:'Day of the challenge',pct:'Percent of the days',left:'Days left',hits:'Days achieved',tasks:'Tasks done',ice:'Freezes left',date:'Date',name:'Challenge name'};
 const HEAD={day:'Day number',date:'Date',pct:'Percent of the days',left:'Days left'};
 const WG=[
+ {id:'say',n:'Summary',o:[]},
  {id:'two',n:'Week and squares',o:[['f','fl','Streaks','both'],['t','a','Bottom left','day'],['t','b','Bottom right','pct']]},
  {id:'m1',n:'Body and squares',o:[['s','side','Body','front'],['h','h','Title','day'],['f','fl','Streaks','both']]},
  {id:'d6',n:'Streak and both bodies',o:[['o','side','Order','front'],['m','main','Big streak','a'],['v','a','First value','kcal'],['v','b','Second value','steps']]},
@@ -232,7 +240,7 @@ const WD={
  // The body looks at what was trained: from the head to the knees on an upper day, the abs to the knees on a lower day (from behind,
  // the glutes to the calves), and the core on a rest day. `cx` is its middle, `w` its width and `y` the space above its head. Whatever
  // the widget has no room for dissolves long before its edge, so nothing looks cut. `lim` is where the left and right hands must be gone.
- tone(){const v=WD.trained(),l0=pal().lv,lv={0:'#96969a',...(WD.pale?Object.fromEntries(Object.entries(l0).map(([k,c])=>[k,hexMix(c,'#96969a',.42)])):l0)};return(u,l)=>lv[v=='upper'?u:v=='lower'?l:0]},
+ tone(){const v=WD.trained(),l0=pal().lv,lv={0:'#96969a',...(WD.pale||WD.as==null&&waits(v,D[sel],sel)?paleOf(l0):l0)};return(u,l)=>lv[v=='upper'?u:v=='lower'?l:0]},
  whole(i,o){const f=WD.tone();muscleSets();return[P(BODY[i].o,{...o,f:'#646468',s:'#a5a5a9',sw:2.5}),...muscles[i].map(([u,l,d])=>P(d,{...o,f:f(u,l)}))]},
  inked(i,o,t){const f=WD.tone();return BODY[i].m.filter(m=>t(m[0])).map(m=>P(m[0],{...o,f:f(m[1],m[2])}))},
  trunk(i,o){const b=bits(i);return[P(b.f,{...o,f:'#646468'}),P(b.s,{...o,s:'#a5a5a9',sw:2.5}),...WD.inked(i,o,d=>!b.arms.some(a=>a.has(d)))]},
@@ -268,6 +276,7 @@ const WD={
   cells.forEach(([i,t],n)=>{const row=Math.floor(n/3),in_=Math.min(3,cells.length-row*3),m=in_==3?[59,182,305][n%3]:in_==2?[100,264][n%3]:182,y=Y0+(rows==1?step/2:row*step),own=w.ic?.[i],a=on=>WD.cell(t,ICON[own]?own:t.icon,on,m,y,y+drop,k,in_==3&&m!=182?90:136,c,bar);L.push({id:t.id,name:t.name,x:m-(in_==3?m==182?64:59:75),y:y-4,w:in_==3?m==182?128:118:150,h:step,now:!!J[t.id],art:a})});return L}
 };
 const WART={
+ say(id,c){const d=at(today()),en=o=>d.toLocaleDateString('en-US',o),W=en({weekday:'short'}),q=mix(c.ink,c.t.bottom,.5);let x=18;return[X(W,18,41,30,c.ink,{w:900}),P(disc(18+wid(W,30,900)+11,33,5),{f:c.A}),X(en({month:'long',day:'numeric'}),346,29.5,13,q,{w:600,a:'end'}),X(d.getFullYear(),346,44.5,13,mix(c.ink,c.t.bottom,.38),{w:600,a:'end'}),...sayArt(c,18,57,328,75,19),...dayBits().flatMap((b,i)=>{const s=[P(b.ic,{f:[c.A,c.t.hit,c.t.beyond][i],x:x-1.5,y:158.5,k:17/960}),X(b.t,x+18,154.5,13,q,{w:600})];x+=18+wid(b.t,13,600)+14;return s})]},
  two(id,c){const o=k=>opt(id,k);return[...WD.week(18,17.5,170,20,c),...WD.flames(o('fl'),346,17.5,c),...WD.squares(18,49.5,328,80,5,12,c),WD.tx(txtOf(o('a')),18,150.4,12,c.ink,200,{w:600}),WD.tx(txtOf(o('b')),346,150.4,12,c.dim,120,{w:600,a:'end'})]},
  m1(id,c){const o=k=>opt(id,k),F=WD.flames(o('fl'),346,22,c);return[...WD.body(o('side'),84,140,8),WD.tx(headOf(o('h')),170,41.9,19,c.ink,F.length>2?92:120),...F,...WD.squares(170,59.9,176,57,3,9,c),...WD.week(170,129.9,176,18,c)]},
  d6(id,c){const o=k=>opt(id,k),a=o('main')=='a',big=streak(a?1:2),ex=streak(2),V=['a','b'].map(k=>val(id,k)),x=18,w=136,ft=icy(sel)&&a?ICED:a?FL:pal().flame,sub=a?ex?fmt(ex)+(ex==big?' exceeded too':' of them exceeded'):'':fmt(streak())+' achieved',B=o('side')=='front'?['front','back']:['back','front'];
@@ -286,6 +295,53 @@ const WART={
 const wCells=(id,c)=>id=='a2x'?WD.tasks(id,42.4,43.9,34.7,.3094,c,86.5):id=='a2'?WD.tasks(id,55.2,53,39.8,.3644,c,66.5):[];
 function wArt(id,o={}){return within(id,o,()=>{const c=WD.cols();return{bg:[c.t.top,c.t.bottom],fam:c.t.font,L:WART[id](id,c),cells:wCells(id,c).map(({art,...q})=>({...q,on:art(true),off:art(false)}))}})}
 function fadeOf(p){if(p.z)return[...p.z,...fog([null,null,0,1]).L.flat()];if(!p.y||p.y.every(v=>v==null))return null;const{s,e,L}=fog(p.y);return[0,s,0,e,...L.flat()]}
+const SYM={"day":"M185.09-510q-32.68 0-55.95-23.28-23.27-23.29-23.27-56.5v-185.13q0-32.91 23.27-56.35 23.27-23.44 55.95-23.44h185.69q32.68 0 55.95 23.44Q450-807.82 450-774.91v185.13q0 33.21-23.27 56.5Q403.46-510 370.78-510H185.09Zm0 404.13q-32.68 0-55.95-23.27-23.27-23.27-23.27-55.95v-185.69q0-32.68 23.27-55.95Q152.41-450 185.09-450h185.69q32.68 0 55.95 23.27Q450-403.46 450-370.78v185.69q0 32.68-23.27 55.95-23.27 23.27-55.95 23.27H185.09ZM589.78-510q-33.21 0-56.5-23.28Q510-556.57 510-589.78v-185.13q0-32.91 23.28-56.35 23.29-23.44 56.5-23.44h185.13q32.91 0 56.35 23.44 23.44 23.44 23.44 56.35v185.13q0 33.21-23.44 56.5Q807.82-510 774.91-510H589.78Zm0 404.13q-33.21 0-56.5-23.27Q510-152.41 510-185.09v-185.69q0-32.68 23.28-55.95Q556.57-450 589.78-450h185.13q32.91 0 56.35 23.27 23.44 23.27 23.44 55.95v185.69q0 32.68-23.44 55.95-23.44 23.27-56.35 23.27H589.78ZM185.09-589.78h185.69v-185.13H185.09v185.13Zm404.69 0h185.13v-185.13H589.78v185.13Zm0 404.69h185.13v-185.69H589.78v185.69Zm-404.69 0h185.69v-185.69H185.09v185.69Zm404.69-404.69Zm0 219Zm-219 0Zm0-219Z","check":"m419.87-403.7-87.26-87.26q-11.26-11.26-27.72-11.26-16.45 0-29.15 12.26-11.26 11.83-11.26 28.22t11.82 27.65l115.22 116.22q12.08 11.83 28.2 11.83 16.11 0 28.5-11.83l232.21-232.78q12.83-12.26 12.83-28.43 0-16.18-12.83-28.88-12.26-11.26-29.21-10.76-16.95.5-28.66 11.76L419.87-403.7Zm60.21 337.83q-85.47 0-161.01-32.39-75.53-32.4-131.97-88.84-56.44-56.44-88.84-131.89-32.39-75.46-32.39-160.93 0-86.47 32.39-162.01 32.4-75.53 88.75-131.5t131.85-88.62q75.5-32.65 161.01-32.65 86.52 0 162.12 32.61 75.61 32.6 131.53 88.5 55.93 55.89 88.55 131.45Q894.7-566.58 894.7-480q0 85.55-32.65 161.07-32.65 75.53-88.62 131.9-55.97 56.37-131.42 88.77-75.46 32.39-161.93 32.39Zm-.08-79.22q139.74 0 237.33-97.73 97.58-97.73 97.58-237.18 0-139.74-97.58-237.33-97.59-97.58-237.61-97.58-139.02 0-236.83 97.58-97.8 97.59-97.8 237.61 0 139.02 97.73 236.83 97.73 97.8 237.18 97.8ZM480-480Z","bolt":"M399.22-174.04 670.3-501.13H494.83l34.3-273.57-246.22 355.27h151.18l-34.87 245.39Zm-51.66-170.13H214.74q-24.22 0-35.54-21.09-11.33-21.09 3.06-41.17l359.48-518.53q9.13-12.69 22.83-16.98 13.69-4.28 27.39 1 13.69 5.29 21.82 18.26 8.13 12.98 6.13 27.68l-40.13 318.61h166.39q25.22 0 35.77 22.65 10.54 22.65-4.85 42.17L384.04-38.87q-9.13 11.7-23.32 14.98-14.2 3.28-27.18-2.57-12.98-5.84-20.04-18.26-7.07-12.41-5.07-27.67l39.13-271.78ZM475.83-473.3Z","hive":"M318.67-193.39h-89.02q-21.84 0-39.89-10.56-18.06-10.56-29.06-29.62l-47.35-84.82q-10.26-17.67-10.26-38.47 0-20.79 10.26-38.75L160.26-480l-46.91-84.39q-10.26-17.67-10.26-38.47 0-20.79 10.26-38.75l47.35-84.82q11-19.06 29.06-29.62 18.05-10.56 39.89-10.56h89.02L366.26-850q10.28-18.42 28.2-29.02 17.92-10.59 40.19-10.59h90.7q22.27 0 40.19 10.59 17.92 10.6 28.76 29.02l47.1 83.39h88.95q21.84 0 39.89 10.56 18.06 10.56 29.06 29.62l47.92 84.82q9.69 17.67 9.69 38.47 0 20.79-10.26 38.75L800.3-480l46.35 84.39q10.26 17.67 10.26 38.47 0 20.79-9.69 38.75l-47.92 84.82q-11 19.06-29.06 29.62-18.05 10.56-39.89 10.56H641.4L594.3-110q-10.84 18.42-28.76 29.02-17.92 10.59-40.19 10.59h-90.7q-22.27 0-40.19-10.59-17.92-10.6-28.2-29.02l-47.59-83.39Zm324.79-325.22h87.89L780.26-603l-49.13-84.39h-87.91L594.3-603l49.16 84.39Zm-207.25 121h88.14L573.26-480l-48.91-82.39h-88.13L387.3-480l48.91 82.39Zm-.41-244h88.55L572.7-726l-48.5-84.39h-88.55L387.3-726l48.5 84.39ZM367.26-603l-49.17-84.39h-87.87L181.3-603l49.18 84.39h87.87L367.26-603Zm0 246-50.16-84.39h-87.88L180.3-357l50.18 84.39h87.87L367.26-357Zm68.39 38.61L387.3-234l48.5 84.39h88.55L572.7-234l-48.5-84.39h-88.55Zm207.83 45.78h87.87L780.26-357l-49.17-84.39h-87.87L597.3-357l46.18 84.39Z","bed":"M484-71.52q-85.7 0-160.61-32.57-74.91-32.56-130.83-88.47-55.91-55.92-88.47-130.83Q71.52-398.3 71.52-484q0-129.74 74.68-235.17 74.67-105.44 196.71-151.66 23.79-10.08 45.7 3.59 21.91 13.67 22.17 39.15-2.48 84.05 26.89 162.16 29.37 78.1 89.55 137.71 59.61 60.18 137.93 89.76 78.33 29.59 161.81 27.68 23.78.26 38.37 21.48 14.58 21.21 6.19 43.3-43.39 123.87-149.74 199.17Q615.43-71.52 484-71.52Z","fire":"M247.06-166.99Q151.52-262.45 151.52-400q0-115.24 71.5-225.47t197.07-189.49q22.08-14.39 45.24-.92 23.15 13.47 23.15 41.53v66.09q0 30.51 21.04 51.15 21.04 20.63 51.48 20.63 16.3 0 30.38-6.91 14.07-6.92 24.97-20.83 9.06-11.07 21.64-14.95 12.58-3.87 23.84 3.26 68.33 47.84 107.49 120.53Q808.48-482.7 808.48-400q0 137.55-95.58 233.01-95.58 95.47-232.94 95.47-137.35 0-232.9-95.47ZM231.3-400q0 53.97 22.85 101.83t64.81 80.91q-4-9.61-6-20.2-2-10.58-2-20.89 2.82-29.17 15.1-54.35 12.29-25.17 33.59-46.47L480-478.09l120.91 118.92q21.31 21.3 33.59 46.47 12.28 25.18 14.54 54.35 0 10.31-2 20.89-2 10.59-5.43 20.2 40.82-33.05 64.24-80.91 23.41-47.86 23.41-101.83 0-49.48-20.8-97.36-20.8-47.89-59.72-88.51-21 13.31-43.63 20.96-22.63 7.65-44.13 7.65-59.28 0-100.13-37.83-40.85-37.82-47.07-98.56v-20q-84 62.46-133.24 147.37Q231.3-481.37 231.3-400ZM480-366.96l-64.64 64.24q-13.58 12.99-20.23 28.44-6.65 15.45-6.65 33.79 0 37.46 26.84 63.32 26.84 25.87 64.78 25.87t64.68-26q26.74-26 26.74-63.51 0-17.76-6.61-33.23-6.62-15.48-19.45-28.47L480-366.96Z"};
+const ownI=n=>ICON[n]||ICON.target;
+const manyOf=(n,a,b=a+'s')=>fmt(n)+' '+(n==1?a:b);
+const runs=()=>!!S.start&&!isZero()&&idx(today())>=0&&idx(today())<total();
+const homeOn=k=>!(Array.isArray(S.home?.no)&&S.home.no.includes(k));
+let hiveN=null;
+function daySteps(){const k=today(),t=stepsOf(live());if(!t||!runs())return null;const v=D[k]?.steps>0?D[k].steps:0,wk=stepWeek(k),p=wk?pace(k,t.goal):{left:2,q:t.goal},q=p.q,lf=Math.max(0,q-v),end=wk&&p.left==1,o={ic:ownI(t.icon),q,v,lf,goal:t.goal};
+ if(wk&&v>=q&&(end||q<=0||v>=q+(p.left-1)*t.goal*.999))return{...o,st:'week'};if(v>=q)return{...o,st:'hit'};
+ const dif=q-t.goal,m=end?t.goal/1e6:t.goal/100,to=dif>=m?'up':dif<=-m?'down':wk?'even':'daily';if(end)return lf>45000?{...o,st:'far'}:{...o,st:'end',to,must:true,last:'Hit '+fmt(q)+' steps today.'};return{...o,st:'open',to}}
+function dayFood(){const k=today(),K=kcalOf(live());if(!K||!runs())return null;const now=Math.round(eaten([k])[0]||0),z=lim(K),o={ic:ownI(K.icon),now,goal:K.goal},r=(v,f)=>f(v/10)*10;
+ if(!weekly(k))return Math.abs(now-K.goal)<=z?{...o,st:'hit'}:now>K.goal+z?{...o,st:'over'}:{...o,st:'open',to:'daily',q:K.goal,lf:Math.round(K.goal-now)};
+ const l=weekDays(k),F=eaten(l.filter(d=>d<k)),left=l.filter(d=>d>=k).length,n=F.length+left,sum=sumUp(F),q=share(k,K.goal),a=Math.max(0,r((K.goal-z)*n-sum,Math.ceil)),b=r((K.goal+z)*n-sum,Math.floor);
+ if(sum/n>K.goal+z)return{...o,st:'lost'};
+ if(left==1){if(b<K.goal*.75||a>K.goal*1.5||now>b)return{...o,st:'lost'};const off=K.goal<a||K.goal>b,lo=off?a:K.goal-z;if(now&&now>=lo)return{...o,st:'week',room:b-now};
+  return off?{...o,st:'end',a,b,must:true,last:'Eat between '+fmt(a)+' and '+fmt(b)+' kcal.'}:{...o,st:'end',q:K.goal,must:true,last:'Your usual '+fmt(K.goal)+' kcal keeps the week.'}}
+ const p=(K.pct??10)/100;if(now>=q*(1-p)&&now<=q*(1+p))return{...o,st:'hit'};if(now>q*(1+p))return{...o,st:'over',wk:1};
+ return{...o,st:'open',q,lf:Math.round(q-now),to:q-K.goal>=50?'up':K.goal-q>=50?'down':'even'}}
+function sayEnd(next){const s=homeOn('steps')&&daySteps(),f=homeOn('kcal')&&dayFood(),w=(op,ic,t)=>({op,ic,t}),W=s?t=>w('steps',s.ic,t+' steps'):0,C=f?t=>w('kcal',f.ic,t+' kcal'):0,must=[],more=[],p=l=>l.flatMap((q,i)=>i?[' ',...q]:q);
+ if(s)switch(s.st){case'far':must.push(['This week\u2019s ',w('steps',s.ic,'steps'),' are out of reach.']);break;case'end':must.push(s.to=='up'?['Walk ',W(fmt(s.q)),' to save the week.']:[W(fmt(s.q)),' keep the week.']);break;case'week':more.push(['Your ',w('steps',s.ic,'steps'),' are done for the week.']);break;
+  case'open':if(s.to=='up')must.push(['You\u2019re behind, so walk ',w('steps',s.ic,fmt(s.q)+' steps.')]);else if(s.to=='down')more.push([W(fmt(s.q)),' will do today.'])}
+ if(f)switch(f.st){case'over':must.push(['You\u2019re over at ',{...C(fmt(f.now)),t:fmt(f.now)+' kcal.'}]);break;case'lost':must.push(['This week\u2019s ',w('kcal',f.ic,'calories'),' are gone.']);break;case'end':must.push(f.q?[C(fmt(f.q)),' keeps the week.']:['Eat ',C(fmt(f.a)+' to '+fmt(f.b)),' to save the week.']);break;case'week':more.push(['Your ',w('kcal',f.ic,'calories'),' are safe for the week.']);break;
+  case'open':if(f.to=='down')must.push(['Keep it to ',C(fmt(f.q)),' today.']);else if(f.to=='up')more.push(['You can have ',C(fmt(f.q)),' today.'])}
+ if(must.length)return p(must);if(next)return next;if(more.length)return p(more.slice(0,1));
+ const o=[...(s&&s.st=='open'?[W(fmt(s.lf))]:[]),...(f&&f.st=='open'&&f.lf>0?[C(fmt(f.lf))]:[])];return o.length?[o[0],...(o[1]?[' and ',o[1]]:[]),' to go.']:[]}
+function sayDay(next,short){const k=today(),n=idx(k)+1,h=hiveN?.d==k&&homeOn('hive')?hiveN:null,w=(op,ic,t)=>({op,ic,t}),L=[],day=homeOn('day'),on=runs(),T=on?live():[],m=on?judge(D[k],T,k).miss.length:0,all=T.filter(t=>!t.opt&&t.rule!='bonus'&&t.rule!='log').length,wt=on&&splitTile(),late=wt&&m==1&&waits(D[k]?.[wt.id],D[k],k),l=[...(day&&m&&!late?[w('tasks',SYM.check,manyOf(m,'task'))]:[]),...(h?.a?[w('hiveT',SYM.bolt,manyOf(h.a,'action'))]:[]),...(h?.t?[w('hiveT',SYM.hive,manyOf(h.t,'stat task'))]:[])],num=w('day',SYM.day,'day '+fmt(Math.max(1,n)));
+ // Commas belong to the bright words they follow
+ const lst=l.flatMap((q,i)=>i==l.length-1?i?['and ',q]:[q]:[i<l.length-2?{...q,t:q.t+','}:q,' ']);
+ if(day){if(isZero())L.push('You start again ',w('day',SYM.day,(iso(at(k,1))==S.start?'tomorrow':at(S.start).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+'.'));
+  else if(n>total())L.push('Your ',w('day',SYM.day,fmt(S.days)+' days'),' are done.');
+  else if(late)L.push('It\u2019s ',num,', only waiting for your ',w('next',ownI(wt.icon),wt.name.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())),' from Boostcamp.');
+  else if(l.length)L.push('It\u2019s ',num,' and you have ',...lst,' left.');
+  else L.push('It\u2019s ',num,...(all||h&&h.all?[' and ',w('tasks',SYM.check,'everything is done.')]:['.']));
+  if(l.length&&(isZero()||n>total()||late))L.push(' You have ',...lst,' left today.')}
+ else if(l.length)L.push('You have ',...lst,' left today.');
+ const e=short?[]:sayEnd(next);if(e.length)L.push(...(L.length?[' ']:[]),...e);return L}
+const BITS=['steps','sleep','kcal','streak'];
+const homeBits=()=>({steps:1,sleep:1,kcal:1,streak:1,...S.home?.bits});
+function dayBit(b){const k=today(),d=D[k]||{},T=live(),has=i=>T.find(t=>t.id==i),K=n=>n>=1000?(Math.floor(n/100)/10)+'K':fmt(n);
+ if(b=='steps')return has('steps')?{id:b,ic:ownI(has('steps').icon),t:K(d.steps||0)+' steps'}:null;
+ if(b=='sleep'){const p=D[iso(at(k,-1))];if(!d.wake||!(p?.bed>0))return null;const[h,m]=d.wake.split(':').map(Number),z=(1440+h*60+m-p.bed)/60;return z>0&&z<20?{id:b,ic:SYM.bed,t:fmt(Math.round(z*10)/10)+' hours'}:null}
+ if(b=='kcal')return has('kcal')?{id:b,ic:ownI(has('kcal').icon),t:fmt(Math.round(d.kcal||0))+' kcal'}:null;
+ return b=='streak'?{id:b,ic:SYM.fire,t:manyOf(S.start?streak():0,'day')}:null}
+function dayBits(){const X=homeBits();return BITS.filter(b=>X[b]).map(dayBit).filter(Boolean).slice(0,3)}
+function sayArt(c,x,y0,w,h,most){const dm=mix(c.ink,c.t.bottom,.5),lay=(L,z)=>{const sp=wid(' ',z,600),A=[],lh=z*1.27;let gap=false;for(const q of L){const b=typeof q!='string',t=b?q.t:q;(t.match(/^ /)&&(gap=true));t.trim().split(/ +/).forEach((p,i)=>{if(!p)return;const ic=b&&!i?q.ic:null;A.push({p,b,ic,gap:gap||i>0,w:wid(p,z,600)+(ic?z*1.42:0),join:b&&i>0&&t.length<17});gap=false});gap=/ $/.test(t)}
+  const R=[[]];let u=0;for(let i=0;i<A.length;i++){const a=A[i];if(a.join){a.x=u+sp;u=a.x+a.w;R.at(-1).push(a);continue}let n=a.w;for(let j=i+1;A[j]&&(A[j].join||!A[j].gap);j++)n+=(A[j].gap?sp:0)+A[j].w;const g=u&&a.gap?sp:0;if(u&&a.gap&&u+g+n>w){R.push([]);u=0}else u+=g;a.x=u;u+=a.w;R.at(-1).push(a)}return{R,z,lh,ok:R.length*lh<=h+.1&&R.every(l=>l.at(-1)?.x+l.at(-1)?.w<=w+.5||!l.length)}};
+ let o;for(const[L,a,b]of[[sayDay(null),most,most-2],[sayDay(null,1),most,11]])for(let z=a;z>=b;z-=.5){o=lay(L,z);if(o.ok)return ink1(o)}return ink1(o);
+ function ink1({R,z,lh}){return R.flatMap((l,i)=>l.flatMap(a=>{const b=y0+z*.74+i*lh,f=a.b?c.ink:dm,k=z*1.36/960;return[...(a.ic?[P(a.ic,{f,x:x+a.x-z*.13,y:b+z*.34,k})]:[]),X(a.p,x+a.x+(a.ic?z*1.42:0),b,z,f,{w:600})]}))}}
 // ---------- the iPhone's side
 // The Home Screen widgets run this file. It is cut from the app's own page by build.py, so both always draw the same thing.
 // Everything leaves here as plain shapes and numbers, and Widgets/Drawing.swift only has to fill them in.
@@ -305,7 +361,7 @@ function flat(L,fam){const out=[];for(const p of L){
  else if(p.ice){const[x,y,w,h,r]=p.ice,b=box(x,y,w,h,r),e=Math.min(w,h)*.1;out.push(shape(b,0,0,1,{f:rgba(ICE)}),shape([[.2,.42],[.52,.62]].map(([a,q])=>`M${x+w*a+h*.27} ${y}L${x+w*q+h*.27} ${y}L${x+w*q-h*.27} ${y+h}L${x+w*a-h*.27} ${y+h}Z`).join(''),0,0,1,{f:rgba('#ffffffc4'),c:segs(b)}),shape(box(x+e/2,y+e/2,w-e,h-e,Math.max(0,r-e/2)),0,0,1,{s:rgba('#fffafa'),w:e}))}
  else if(p.body)out.push({b:flat(p.body,fam),m:fadeOf(p)})}return out}
 // `state` is what the app shared, and `ticks` are the ones it hasn't taken in yet.
-function load(state,ticks){const q=JSON.parse(state);S={...DEF,...q.S,theme:{...THEME,...q.S?.theme}};D=q.D||{};Object.assign(ICON,S.icons);sel=null;for(const t of JSON.parse(ticks||'[]')){if(!checks().some(c=>c.id==t.id))continue;const d={...(D[t.day]||{})};if(t.on)d[t.id]='done';else delete d[t.id];D={...D,[t.day]:d}}}
+function load(state,ticks){const q=JSON.parse(state);S={...DEF,...q.S,theme:{...THEME,...q.S?.theme}};D=q.D||{};hiveN=q.H||null;Object.assign(ICON,S.icons);sel=null;for(const t of JSON.parse(ticks||'[]')){if(!checks().some(c=>c.id==t.id))continue;const d={...(D[t.day]||{})};if(t.on)d[t.id]='done';else delete d[t.id];D={...D,[t.day]:d}}}
 function widget(id,day,set){const a=wArt(id,{day,set:JSON.parse(set||'{}')});return JSON.stringify({bg:a.bg.map(rgba),opens:!!S.tapOpens,L:flat(a.L,a.fam),cells:a.cells.map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,w:q.w,h:q.h,now:q.now,on:flat(q.on,a.fam),off:flat(q.off,a.fam)}))})}
 function isDone(id,day){return D[day]?.[id]=='done'||D[day]?.[id]=='rest'}
 // The choices a widget's Edit sheet offers, straight from what the app has now.

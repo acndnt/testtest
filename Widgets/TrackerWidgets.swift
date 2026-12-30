@@ -6,6 +6,7 @@ import WidgetKit
 @main
 struct TrackerWidgets: WidgetBundle {
     var body: some Widget {
+        SummaryWidget()
         SquaresWidget()
         BodySquaresWidget()
         StreakWidget()
@@ -19,6 +20,11 @@ struct TrackerWidgets: WidgetBundle {
 }
 
 // Each widget only has a name and an id. The app's own code draws all of them, so they always match it.
+struct SummaryWidget: Widget {
+    var body: some WidgetConfiguration {
+        mirror("say", "Summary", "Your day in a few words, with your numbers under it.")
+    }
+}
 struct SquaresWidget: Widget {
     var body: some WidgetConfiguration {
         mirror("two", "Week and squares", "Your week, streaks and every day so far.")
