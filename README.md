@@ -29,11 +29,11 @@ The app opens on the home page, and goes back to it when you've been away for tw
 
 ## Your name and picture
 
-Tap the person at the top right of the home page. The name and the picture you set there are used by the whole app, the Hive included, and come along with a backup. The name is also the first thing under the cogwheel, then **Setup**.
+Tap the person at the top right of the home page. The name and the picture you set there are used by the whole app, the Hive included, and come along with a backup. The cogwheel at the very end of the home page opens **App settings**, for everything the whole app shares: your name and picture, whether the summary greets you with them, the theme, the widgets, the countdown, notifications, Apple Health, the app icon and backups.
 
 ## Weight and photos
 
-Open **Weight & photos** from the home page for a dated grid of everything you added. The plus always starts a new entry for the day in the top bar, even when that day has one: your weight, your waist and a progress photo. The trend uses the average of a day's entries. The plus also shows your expenditure and the charts. Tap an entry in the grid to see its photo, change its numbers, delete it, or replace or remove the photo. Photos stay on the phone, apart from everything else, and are part of a backup. After four weigh-ins over ten days, with your kcal logged on most of them, it shows what you burn a day: what you ate, less what your weight change was worth at 7,700 kcal a kilogram. Weight, waist and burned energy also come in from Apple Health.
+Open **Weight & photos** from the home page for a dated grid of everything you added. The plus always starts a new entry for the day in the top bar, even when that day has one: your weight, your waist and a progress photo. The trend uses the average of a day's entries. The plus also shows your expenditure and the charts. Tap an entry in the grid to read it, and the pencil to change its numbers or its photo, delete it, or replace or remove the photo. Photos stay on the phone, apart from everything else, and are part of a backup. After four weigh-ins over ten days, with your kcal logged on most of them, it shows what you burn a day: what you ate, less what your weight change was worth at 7,700 kcal a kilogram. Weight, waist and burned energy also come in from Apple Health.
 
 ## Where steps come from
 
@@ -45,11 +45,11 @@ Steps come from Google Health's tracker, not from the iPhone. In the Google Heal
 
 ## Notifications
 
-Open the cogwheel, then **Setup**, and choose **Change** next to **Notifications**. An alert comes an hour before midnight when something is still open. You can change its time, choose the day and time for weighing in and for a progress photo, turn on an alert for the last day of the week, and set each task's own.
+Open **App settings**, with the cogwheel at the end of the home page, and choose **Change** next to **Notifications**. An alert comes an hour before midnight when something is still open. You can change its time, choose the day and time for weighing in and for a progress photo, turn on an alert for the last day of the week, and set each task's own.
 
 ## App icon
 
-**Settings > Setup > App icon** has ten to choose from.
+**App settings > App icon** has ten to choose from.
 
 ## Timeline
 
@@ -57,12 +57,12 @@ The buttons at the bottom change with the page you are on, and never repeat the 
 
 The last button at the bottom of the dashboard opens the day as a timeline: the tiles with a time in order, then **Any time today**, then midnight and today's square. Every page rises over the one before it. Pull its tab down, tap the tab, or press Backspace on a keyboard to go back, or tap the house for the dashboard. The tracker and the Hive's grid have no tab: the house takes you back from there.
 
-The countdown to midnight stands under the date on every page. Tap it for the time now, or tap it twice quickly to hide it. **Daily countdown** in Setup brings it back.
+The countdown to midnight stands under the date on every page. Tap it for the time now, or tap it twice quickly to hide it. **Daily countdown** in **App settings** brings it back.
 
 - Tap a circle to log it, and tap it again to take it back. Type numbers in place. Tap a tile's name to change its time, goal or look in Settings.
 - **When** in a tile's settings is either a time or any time that day.
 - Hold a tile and drag it to another time, or below the divider for any time. That changes the one day, and **Every day** keeps it.
-- The iPhone alerts you when a tile with a time is due, unless it's done. **Done** on the alert ticks it, and **In 30 minutes** asks again. Turn alerts off in **Settings > Setup**, or for one tile in its settings.
+- The iPhone alerts you when a tile with a time is due, unless it's done. **Done** on the alert ticks it, and **In 30 minutes** asks again. Turn alerts off in **App settings > Notifications**, or for one tile in its settings.
 
 ### Rolling split
 
@@ -148,8 +148,8 @@ Typing a macro changes the day's calories with it: 4 a gram for protein and carb
 Signing 75Tracker with another bundle ID installs it as a separate, empty app. To bring your days along:
 
 1. Install this version over the one you have, with the same bundle ID as before.
-2. In pencil mode open the cogwheel, then **Setup**, choose **Save backup**, and save the file to **Files**.
-3. Install the copy with the new bundle ID, open **Setup** there, choose **Restore backup**, pick the file, and tap the button again to confirm.
+2. Open **App settings**, choose **Save backup**, and save the file to **Files**.
+3. Install the copy with the new bundle ID, open **App settings** there, choose **Restore backup**, pick the file, and tap the button again to confirm.
 4. Check your days, then delete the old copy.
 
 ## Steps by the week
@@ -167,13 +167,13 @@ Swiping down in pencil mode reads the open day's steps, calories, protein, carbs
 1. In Google Health, open **Connections > Apps and services > Apple Health** and turn on sharing for steps, nutrition and sleep.
 2. In 75Tracker, swipe down, choose **Turn On All**, then **Allow**.
 
-- Steps come only from Google Health. Calories and macros come from Fitia, and anything Fitia doesn't have that day comes from Google Health. Another app counts only when neither has any food. Each number comes from one app, so nothing counts twice, and the line under **Apple Health** in **Setup** names the app after a swipe.
+- Steps come only from Google Health. Calories and macros come from Fitia, and anything Fitia doesn't have that day comes from Google Health. Another app counts only when neither has any food. Each number comes from one app, so nothing counts twice, and the line under **Apple Health** in **App settings** names the app after a swipe.
 - **Wake up** is the end of your longest sleep that ended that day. **Wind down** is when you fell asleep that night, so it comes in the next morning. Google Health comes first, and another app or watch counts when it has no sleep. Naps under three hours don't count. A time you set or clear yourself stays until you swipe.
 - To see what Fitia shares, open the Health app and look at **Browse > Nutrition > Dietary Energy > Show All Data**. If Fitia isn't listed there, turn on its Apple Health sync in Fitia's profile and allow every nutrition switch.
 - A swipe replaces the numbers in the app with the ones from Health. Anything Health doesn't have is left as it was.
 - After a swipe has worked, 75Tracker also reads today by itself each time it opens, and any night of the last week that's still missing. That never replaces a number you typed.
-- The Health question comes up on the first swipe and not again. To bring it back, open the cogwheel, then **Setup**, and choose **Ask again**.
-- A swipe ends with **Synchronised** or **Error**. The reason for an error is under **Apple Health** in **Setup**.
+- The Health question comes up on the first swipe and not again. To bring it back, open **App settings** and choose **Ask again**.
+- A swipe ends with **Synchronised** or **Error**. The reason for an error is under **Apple Health** in **App settings**.
 - If nothing comes in, open the Health app, tap your picture, then **Apps**, and turn everything on. 75Tracker can be listed under another name if its certificate also signed another app.
 
 ### Workouts from Boostcamp
