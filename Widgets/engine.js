@@ -276,7 +276,7 @@ const WD={
   cells.forEach(([i,t],n)=>{const row=Math.floor(n/3),in_=Math.min(3,cells.length-row*3),m=in_==3?[59,182,305][n%3]:in_==2?[100,264][n%3]:182,y=Y0+(rows==1?step/2:row*step),own=w.ic?.[i],a=on=>WD.cell(t,ICON[own]?own:t.icon,on,m,y,y+drop,k,in_==3&&m!=182?90:136,c,bar);L.push({id:t.id,name:t.name,x:m-(in_==3?m==182?64:59:75),y:y-4,w:in_==3?m==182?128:118:150,h:step,now:!!J[t.id],art:a})});return L}
 };
 const WART={
- say(id,c){let x=20;const dm=mix(c.ink,c.t.bottom,.5),B=dayBits(),z=13.5;return[...sayArt(c,20,18,324,100,17),...B.flatMap((b,i)=>{if(x+20+wid(b.t,z,600)>346)return[];const s=[b.fl?{fl:[x+1,136,18,b.fl]}:P(b.ic,{f:[c.A,c.t.hit,c.t.beyond][i%3],x:x-1.5,y:153.5,k:18/960}),X(b.t,x+20,149.4,z,dm,{w:600})];x+=20+wid(b.t,z,600)+18;return s})]},
+ say(id,c){let x=20;const dm=mix(c.ink,c.t.bottom,.5),B=dayBits(),z=13.5;return[...sayArt(c,20,20,324,98,17),...B.flatMap((b,i)=>{if(x+20+wid(b.t,z,600)>346)return[];const s=[b.fl?{fl:[x+1,136,18,b.fl]}:P(b.ic,{f:[c.A,c.t.hit,c.t.beyond][i%3],x:x-1.5,y:153.5,k:18/960}),X(b.t,x+20,149.4,z,dm,{w:600})];x+=20+wid(b.t,z,600)+18;return s})]},
  two(id,c){const o=k=>opt(id,k);return[...WD.week(18,17.5,170,20,c),...WD.flames(o('fl'),346,17.5,c),...WD.squares(18,49.5,328,80,5,12,c),WD.tx(txtOf(o('a')),18,150.4,12,c.ink,200,{w:600}),WD.tx(txtOf(o('b')),346,150.4,12,c.dim,120,{w:600,a:'end'})]},
  m1(id,c){const o=k=>opt(id,k),F=WD.flames(o('fl'),346,22,c);return[...WD.body(o('side'),84,140,8),WD.tx(headOf(o('h')),170,41.9,19,c.ink,F.length>2?92:120),...F,...WD.squares(170,59.9,176,57,3,9,c),...WD.week(170,129.9,176,18,c)]},
  d6(id,c){const o=k=>opt(id,k),a=o('main')=='a',big=streak(a?1:2),ex=streak(2),V=['a','b'].map(k=>val(id,k)),x=18,w=136,ft=icy(sel)&&a?ICED:a?FL:pal().flame,sub=a?ex?fmt(ex)+(ex==big?' exceeded too':' of them exceeded'):'':fmt(streak())+' achieved',B=o('side')=='front'?['front','back']:['back','front'];
@@ -301,11 +301,13 @@ const manyOf=(n,a,b=a+'s')=>fmt(n)+' '+(n==1?a:b);
 const runs=()=>!!S.start&&!isZero()&&idx(today())>=0&&idx(today())<total();
 const homeOn=k=>!(Array.isArray(S.home?.no)&&S.home.no.includes(k));
 let hiveN=null;
-function daySteps(){const k=today(),t=stepsOf(live());if(!t||!runs())return null;const v=D[k]?.steps>0?D[k].steps:0,wk=stepWeek(k),p=wk?pace(k,t.goal):{left:2,q:t.goal},q=p.q,lf=Math.max(0,q-v),end=wk&&p.left==1,o={ic:ownI(t.icon),q,v,lf,goal:t.goal};
+function daySteps(){const k=today(),t=stepsOf(live());if(!t||!runs()&&!isZero())return null;const v=D[k]?.steps>0?D[k].steps:0;
+ // A day before the new start has no week to keep yet, only its own goal
+ if(isZero()){const lf=Math.max(0,t.goal-v);return{ic:ownI(t.icon),q:t.goal,v,lf,goal:t.goal,st:lf?'open':'hit',to:'daily'}}const wk=stepWeek(k),p=wk?pace(k,t.goal):{left:2,q:t.goal},q=p.q,lf=Math.max(0,q-v),end=wk&&p.left==1,o={ic:ownI(t.icon),q,v,lf,goal:t.goal};
  if(wk&&v>=q&&(end||q<=0||v>=q+(p.left-1)*t.goal*.999))return{...o,st:'week'};if(v>=q)return{...o,st:'hit'};
  const dif=q-t.goal,m=end?t.goal/1e6:t.goal/100,to=dif>=m?'up':dif<=-m?'down':wk?'even':'daily';if(end)return lf>45000?{...o,st:'far'}:{...o,st:'end',to,must:true,last:'Hit '+fmt(q)+' steps today.'};return{...o,st:'open',to}}
-function dayFood(){const k=today(),K=kcalOf(live());if(!K||!runs())return null;const now=Math.round(eaten([k])[0]||0),z=lim(K),o={ic:ownI(K.icon),now,goal:K.goal},r=(v,f)=>f(v/10)*10;
- if(!weekly(k))return Math.abs(now-K.goal)<=z?{...o,st:'hit'}:now>K.goal+z?{...o,st:'over'}:{...o,st:'open',to:'daily',q:K.goal,lf:Math.round(K.goal-now)};
+function dayFood(){const k=today(),K=kcalOf(live());if(!K||!runs()&&!isZero())return null;const now=Math.round(eaten([k])[0]||0),z=lim(K),o={ic:ownI(K.icon),now,goal:K.goal},r=(v,f)=>f(v/10)*10;
+ if(!weekly(k)||isZero())return Math.abs(now-K.goal)<=z?{...o,st:'hit'}:now>K.goal+z?{...o,st:'over'}:{...o,st:'open',to:'daily',q:K.goal,lf:Math.round(K.goal-now)};
  const l=weekDays(k),F=eaten(l.filter(d=>d<k)),left=l.filter(d=>d>=k).length,n=F.length+left,sum=sumUp(F),q=share(k,K.goal),a=Math.max(0,r((K.goal-z)*n-sum,Math.ceil)),b=r((K.goal+z)*n-sum,Math.floor);
  if(sum/n>K.goal+z)return{...o,st:'lost'};
  if(left==1){if(b<K.goal*.75||a>K.goal*1.5||now>b)return{...o,st:'lost'};const off=K.goal<a||K.goal>b,lo=off?a:K.goal-z;if(now&&now>=lo)return{...o,st:'week',room:b-now};
@@ -318,7 +320,7 @@ function sayLeft(next){const s=homeOn('steps')&&daySteps(),f=homeOn('kcal')&&day
  if(next)add(next);
  if(s&&(s.st=='open'||s.st=='end')&&s.lf>0){N.push(['walk ',W(fmt(s.lf)+' more steps')]);end||=s.st=='end'}
  if(f&&(f.st=='open'||f.st=='end')){const lo=Math.round(f.st=='end'&&!f.q?Math.max(0,f.a-f.now):(f.q??f.goal)-f.now),hi=f.st=='end'&&!f.q?Math.round(f.b-f.now):0;if(hi>0||lo>0){N.push(['eat ',C(hi>0?(lo>0?fmt(lo)+' to '+fmt(hi):'up to '+fmt(hi))+' more kcal':fmt(lo)+' more kcal')]);end||=f.st=='end'}}
- if(N.length){N[0][0]=N[0][0][0].toUpperCase()+N[0][0].slice(1);add([...N[0],...(N[1]?[' and ',...N[1]]:[]),end?' to keep your week.':' to hit your goals.'])}
+ if(N.length){N[0][0]=N[0][0][0].toUpperCase()+N[0][0].slice(1);add([...N[0],...(N[1]?[' and ',...N[1]]:[]),isZero()?' to make your weekly averages easier.':end?' to keep your week.':' to hit your goals.']);L.n=N.length}
  else if(!next){if(s?.st=='week')add(['Your ',W('steps'),' are done for the week.']);else if(f?.st=='week')add(['Your ',C('calories'),' are safe for the week.'])}
  return L}
 function sayEnd(next){const s=homeOn('steps')&&daySteps(),f=homeOn('kcal')&&dayFood(),w=(op,ic,t)=>({op,ic,t}),W=s?t=>w('steps',s.ic,t+' steps'):0,C=f?t=>w('kcal',f.ic,t+' kcal'):0,must=[],more=[],p=l=>l.flatMap((q,i)=>i?[' ',...q]:q);
@@ -328,15 +330,22 @@ function sayEnd(next){const s=homeOn('steps')&&daySteps(),f=homeOn('kcal')&&dayF
   case'open':if(f.to=='down')must.push(['Keep it to ',C(fmt(f.q)),' today.']);else if(f.to=='up')more.push(['You can have ',C(fmt(f.q)),' today.'])}
  if(must.length)return p(must);if(next)return next;if(more.length)return p(more.slice(0,1));
  const o=[...(s&&s.st=='open'?[W(fmt(s.lf))]:[]),...(f&&f.st=='open'&&f.lf>0?[C(fmt(f.lf))]:[])];return o.length?[o[0],...(o[1]?[' and ',o[1]]:[]),' to go.']:[]}
-function sayDay(next,short,home){const k=today(),n=idx(k)+1,h=hiveN?.d==k&&homeOn('hive')?hiveN:null,w=(op,ic,t)=>({op,ic,t}),L=[],day=homeOn('day'),on=runs(),T=on?live():[],m=on?judge(D[k],T,k).miss.length:0,all=T.filter(t=>!t.opt&&t.rule!='bonus'&&t.rule!='log').length,wt=on&&splitTile(),late=wt&&m==1&&waits(D[k]?.[wt.id],D[k],k),l=[...(day&&m&&!late?[w('tasks',SYM.check,manyOf(m,'task'))]:[]),...(h?.a?[w('hiveT',SYM.bolt,manyOf(h.a,'action'))]:[]),...(h?.t?[w('hiveT',SYM.hive,manyOf(h.t,'stat task'))]:[])],num=w('day',SYM.day,'day '+fmt(Math.max(1,n)));
+function sayMore(){const k=today(),d=D[k]||{},T=live(),J=judge(d,T,k),w=(op,ic,t)=>({op,ic,t});if(J.lv>1)return['You\u2019ve already pushed past your goals.'];
+ const l=[...T.filter(t=>t.rule=='atleast'&&t.goal>0&&isFinite(extra(t))).map(t=>{const v=+d[t.id]||0,r=extra(t)-v;return{t,r,f:r/t.goal}}).filter(o=>o.r>0).sort((a,b)=>isSteps(b.t)-isSteps(a.t)||a.f-b.f).map(({t,r})=>isSteps(t)?['walk ',w('steps',ownI(t.icon),fmt(Math.ceil(r))+' more steps')]:['add ',w('t:'+t.id,ownI(t.icon),say(r,t.unit)+(t.unit&&t.unit!='h'?' '+t.unit:'')+' more '+low(t.name))]),...T.filter(t=>t.rule=='bonus').map(t=>['log ',w('t:'+t.id,ownI(t.icon),low(t.name))])].slice(0,2);
+ if(!l.length)return[];l[0][0]=l[0][0][0].toUpperCase()+l[0][0].slice(1);return[...l[0],...(l[1]?[' or ',...l[1]]:[]),' to exceed today.']}
+function sayDay(next,short,home){const L=sayDay1(next,short,home);return homeOn('icons')?L:L.map(q=>q.ic?{...q,ic:''}:q)}
+function sayDay1(next,short,home){const zr=isZero(),k=today(),n=idx(k)+1,h=hiveN?.d==k&&homeOn('hive')?hiveN:null,w=(op,ic,t)=>({op,ic,t}),L=[],day=homeOn('day'),on=runs(),T=on||zr?live():[],m=on||zr?judge(D[k],T,k).miss.length:0,all=T.filter(t=>!t.opt&&t.rule!='bonus'&&t.rule!='log').length,wt=on&&splitTile(),late=wt&&m==1&&waits(D[k]?.[wt.id],D[k],k),l=[...(day&&m&&!late?[w('tasks',SYM.check,manyOf(m,'task'))]:[]),...(h?.a?[w('hiveT',SYM.bolt,manyOf(h.a,'action'))]:[]),...(h?.t?[w('hiveT',SYM.hive,manyOf(h.t,'stat task'))]:[])],num=w('day',SYM.day,'day '+fmt(Math.max(1,n)));
  // Commas belong to the bright words they follow
  const lst=l.flatMap((q,i)=>i==l.length-1?i?['and ',q]:[q]:[i<l.length-2?{...q,t:q.t+','}:q,' ']);
- if(day){if(isZero())L.push('You start again ',w('day',SYM.day,(iso(at(k,1))==S.start?'tomorrow':at(S.start).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+'.'));
+ const left=sayLeft(null).n,back=zr&&(iso(at(k,1))==S.start?'tomorrow':at(S.start).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})),none=['have ',w('tasks','','nothing'),' left today.'];
+ // With nothing left at all, that's what it says, and what would take the day further
+ if(!l.length&&!m&&!left&&(all||h?.all)&&n<=total()&&(day||!on&&!zr)){if(zr)L.push('You start again ',w('day',SYM.day,back),' and ',...none);else L.push('You ',...none);const e=short||zr||!on?[]:sayMore();if(e.length)L.push(' ',...e);return L}
+ if(day){if(zr)L.push('You start again ',...(l.length?[w('day',SYM.day,back+','),' but still aim for ',...lst,left&&!short?' today.':' today to make your weekly averages easier.']:[w('day',SYM.day,back+'.')]));
   else if(n>total())L.push('Your ',w('day',SYM.day,fmt(S.days)+' days'),' are done.');
   else if(late)L.push('It\u2019s ',num,', only waiting for your ',w('next',ownI(wt.icon),wt.name.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())),' from Boostcamp.');
   else if(l.length)L.push('It\u2019s ',num,' and you have ',...lst,' left.');
-  else L.push('It\u2019s ',num,...(all||h&&h.all?[' and ',w('tasks',SYM.check,'everything is done.')]:['.']));
-  if(l.length&&(isZero()||n>total()||late))L.push(' You have ',...lst,' left today.')}
+  else L.push('It\u2019s ',num,...(all||h&&h.all?[' and ',w('tasks',SYM.check,'your tasks are done.')]:['.']));
+  if(l.length&&!zr&&(n>total()||late))L.push(' You have ',...lst,' left today.')}
  else if(l.length)L.push('You have ',...lst,' left today.');
  const e=short?[]:home?sayLeft(next):sayEnd(next);if(e.length)L.push(...(L.length?[' ']:[]),...e);return L}
 const BITS=['steps','sleep','kcal','protein','streak'];
@@ -349,9 +358,9 @@ function dayBit(b){const k=today(),d=D[k]||{},T=live(),has=i=>T.find(t=>t.id==i)
  if(b!='streak')return null;const n=S.start?streak():0,n2=S.start?streak(2):0;return{id:b,ic:SYM.fire,fl:icy(k)?ICED:n2&&n2>=n?pal().flame:FL,t:manyOf(n,'day')}}
 function dayBits(){const l=bitList();if(l)return l.map(dayBit).filter(Boolean);const X=S.home?.bits||{};return BITS.filter(b=>b!='protein'&&X[b]!==0).map(dayBit).filter(Boolean).slice(0,3)}
 function sayArt(c,x,y0,w,h,most){const dm=mix(c.ink,c.t.bottom,.5),lay=(L,z)=>{const sp=wid(' ',z,600),A=[],lh=z*1.8;let gap=false;for(const q of L){const b=typeof q!='string',t=b?q.t:q;(t.match(/^ /)&&(gap=true));t.trim().split(/ +/).forEach((p,i)=>{if(!p)return;const ic=b&&!i?q.ic:null;A.push({p,b,ic,gap:gap||i>0,w:wid(p,z,600)+(ic?z*1.42:0),join:b&&i>0&&t.length<17});gap=false});gap=/ $/.test(t)}
-  const R=[[]];let u=0;for(let i=0;i<A.length;i++){const a=A[i];if(a.join){a.x=u+sp;u=a.x+a.w;R.at(-1).push(a);continue}let n=a.w;for(let j=i+1;A[j]&&(A[j].join||!A[j].gap);j++)n+=(A[j].gap?sp:0)+A[j].w;const g=u&&a.gap?sp:0;if(u&&a.gap&&u+g+n>w){R.push([]);u=0}else u+=g;a.x=u;u+=a.w;R.at(-1).push(a)}return{R,z,lh,ok:R.length*lh<=h+.1&&R.every(l=>l.at(-1)?.x+l.at(-1)?.w<=w+.5||!l.length)}};
+  const R=[[]];let u=0;for(let i=0;i<A.length;i++){const a=A[i];if(a.join){a.x=u+sp;u=a.x+a.w;R.at(-1).push(a);continue}let n=a.w;for(let j=i+1;A[j]&&(A[j].join||!A[j].gap);j++)n+=(A[j].gap?sp:0)+A[j].w;const g=u&&a.gap?sp:0;if(u&&a.gap&&u+g+n>w){R.push([]);u=0}else u+=g;a.x=u;u+=a.w;R.at(-1).push(a)}return{R,z,lh,ok:(R.length-1)*lh+z*1.05<=h+.1&&R.every(l=>l.at(-1)?.x+l.at(-1)?.w<=w+.5||!l.length)}};
  const Z=sayDay(null,1);let o;for(const[L,a,b]of[[sayDay(null),most,Math.max(most-5,11)],[Z,most,11]])for(let z=a;z>=b;z-=.5){o=lay(L,z);if(o.ok&&(o.R.length<4||L==Z))return ink1(o)}return ink1(o);
- function ink1({R,z,lh}){return R.flatMap((l,i)=>l.flatMap(a=>{const b=y0+Math.max(0,h-R.length*lh)/2+z*1.17+i*lh,f=a.b?c.ink:dm,k=z*1.36/960;return[...(a.ic?[P(a.ic,{f,x:x+a.x-z*.13,y:b+z*.34,k})]:[]),X(a.p,x+a.x+(a.ic?z*1.42:0),b,z,f,{w:600})]}))}}
+ function ink1({R,z,lh}){return R.flatMap((l,i)=>l.flatMap(a=>{const b=y0+z*.75+i*lh,f=a.b?c.ink:dm,k=z*1.36/960;return[...(a.ic?[P(a.ic,{f,x:x+a.x-z*.13,y:b+z*.34,k})]:[]),X(a.p,x+a.x+(a.ic?z*1.42:0),b,z,f,{w:600})]}))}}
 // ---------- the iPhone's side
 // The Home Screen widgets run this file. It is cut from the app's own page by build.py, so both always draw the same thing.
 // Everything leaves here as plain shapes and numbers, and Widgets/Drawing.swift only has to fill them in.

@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "6.04"
-    CURRENT_PROJECT_VERSION: "146"
+    MARKETING_VERSION: "6.09"
+    CURRENT_PROJECT_VERSION: "151"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -15,8 +15,8 @@ targets:
     platform: iOS
     sources:
       - path: App
-        # WidgetFiles.swift is listed in case an older copy is still in the repository.
-        excludes: [Web, WidgetFiles.swift]
+        # WidgetFiles.swift and Structured.swift are listed in case an older copy is still in the repository.
+        excludes: [Web, WidgetFiles.swift, Structured.swift]
       - path: App/Web
         type: folder
       - path: Shared

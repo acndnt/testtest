@@ -12,6 +12,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     private let center = UNUserNotificationCenter.current()
     private static let planned = "due."
     private static let snoozed = "later."
+    private static let sample = "test"
 
     /// Has to run while the app is starting, or iOS drops a tap that opened the app.
     func start() {
@@ -63,6 +64,18 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// One that rings in five seconds, to see what they look like. It stands for no task, so ticking it off changes nothing.
+    func test(title: String, text: String, check: Bool, picture: String?, sound: Bool) async throws {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = text
+        content.sound = sound ? .default : nil
+        content.categoryIdentifier = check ? "check" : "log"
+        content.userInfo = ["id": Self.sample, "day": ""]
+        if let picture, let data = Data(base64Encoded: picture) { content.attachments = Self.attachment(data) }
+        try await add(content, after: 5, name: Self.sample)
+    }
+
     /// The picture beside the words. iOS takes the file away with the notification, so each one gets its own. Without it the notification still rings.
     private static func attachment(_ picture: Data) -> [UNNotificationAttachment] {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("rose-" + UUID().uuidString + ".jpg")
@@ -106,7 +119,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         switch action {
         case "done":
             // Kept the same way as a tick on a widget. The app takes it in the next time it opens.
-            guard !WidgetBox.isDone(id, day: day) else { return }
+            guard id != Self.sample, !WidgetBox.isDone(id, day: day) else { return }
             try? WidgetBox.add(WidgetBox.Tick(day: day, id: id, on: true))
             WidgetCenter.shared.reloadAllTimelines()
             NotificationCenter.default.post(name: .squaresTapped, object: nil)
