@@ -53,7 +53,9 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             content.sound = sound ? .default : nil
             content.categoryIdentifier = item["check"] as? Bool == true ? "check" : "log"
             content.userInfo = ["id": id, "day": day]
-            try await add(content, after: wait, name: Self.planned + day + "." + id)
+            // A task can have more than one on the same day.
+            let turn = (item["n"] as? Int).map { ".\($0)" } ?? ""
+            try await add(content, after: wait, name: Self.planned + day + "." + id + turn)
             guard mine == latest else { return }
         }
     }

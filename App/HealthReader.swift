@@ -163,9 +163,11 @@ final class HealthReader {
                     return Self.isUndecided(error) ? done.resume(returning: []) : done.resume(throwing: error)
                 }
                 done.resume(returning: (found ?? []).compactMap { sample -> Session? in
-                    guard let workout = sample as? HKWorkout,
-                          [.traditionalStrengthTraining, .functionalStrengthTraining].contains(workout.workoutActivityType) else { return nil }
+                    guard let workout = sample as? HKWorkout else { return nil }
                     let source = workout.sourceRevision.source
+                    // Boostcamp's own sessions count whatever kind it files them under.
+                    guard [.traditionalStrengthTraining, .functionalStrengthTraining].contains(workout.workoutActivityType)
+                        || (source.name + source.bundleIdentifier).lowercased().contains("boostcamp") else { return nil }
                     return Session(app: source.bundleIdentifier, name: source.name, min: (workout.duration / 60).rounded())
                 })
             })
