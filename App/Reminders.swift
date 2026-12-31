@@ -35,7 +35,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
 
     private var latest = 0
 
-    func replace(with list: [[String: Any]], sound: Bool) async throws {
+    func replace(with list: [[String: Any]], pictures: [String: String] = [:], sound: Bool) async throws {
         // Two lists can arrive close together. Only the newer one is finished.
         latest += 1
         let mine = latest
@@ -53,11 +53,33 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             content.sound = sound ? .default : nil
             content.categoryIdentifier = item["check"] as? Bool == true ? "check" : "log"
             content.userInfo = ["id": id, "day": day]
+            if let name = item["pic"] as? String, let text = pictures[name], let picture = Data(base64Encoded: text) {
+                content.attachments = Self.attachment(picture)
+            }
             // A task can have more than one on the same day.
             let turn = (item["n"] as? Int).map { ".\($0)" } ?? ""
             try await add(content, after: wait, name: Self.planned + day + "." + id + turn)
             guard mine == latest else { return }
         }
+    }
+
+    /// The picture beside the words. iOS takes the file away with the notification, so each one gets its own. Without it the notification still rings.
+    private static func attachment(_ picture: Data) -> [UNNotificationAttachment] {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("rose-" + UUID().uuidString + ".jpg")
+        guard (try? picture.write(to: file)) != nil,
+              let made = try? UNNotificationAttachment(identifier: "rose", url: file, options: nil) else { return [] }
+        return [made]
+    }
+
+    /// The same notification again, with a copy of its picture, because the first one's file belongs to iOS.
+    private static func again(_ content: UNNotificationContent) -> UNNotificationContent {
+        guard let copy = content.mutableCopy() as? UNMutableNotificationContent else { return content }
+        copy.attachments = []
+        if let url = content.attachments.first?.url, url.startAccessingSecurityScopedResource() {
+            defer { url.stopAccessingSecurityScopedResource() }
+            if let picture = try? Data(contentsOf: url) { copy.attachments = attachment(picture) }
+        }
+        return copy
     }
 
     private func add(_ content: UNNotificationContent, after wait: TimeInterval, name: String) async throws {
@@ -89,7 +111,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             WidgetCenter.shared.reloadAllTimelines()
             NotificationCenter.default.post(name: .squaresTapped, object: nil)
         case "later":
-            try? await add(content, after: 30 * 60, name: Self.snoozed + day + "." + id)
+            try? await add(Self.again(content), after: 30 * 60, name: Self.snoozed + day + "." + id)
         case UNNotificationDefaultActionIdentifier:
             tapped = id
             NotificationCenter.default.post(name: .squaresDue, object: nil)

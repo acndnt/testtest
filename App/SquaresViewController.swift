@@ -139,7 +139,7 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
             case "dueTapped":
                 return (Reminders.shared.takeTapped(), nil)
             case "alerts":
-                try await Reminders.shared.replace(with: body["list"] as? [[String: Any]] ?? [], sound: body["sound"] as? Bool ?? true)
+                try await Reminders.shared.replace(with: body["list"] as? [[String: Any]] ?? [], pictures: body["pics"] as? [String: String] ?? [:], sound: body["sound"] as? Bool ?? true)
                 return (true, nil)
             case "share":
                 guard let name = body["name"] as? String,

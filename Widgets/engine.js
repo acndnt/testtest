@@ -276,7 +276,7 @@ const WD={
   cells.forEach(([i,t],n)=>{const row=Math.floor(n/3),in_=Math.min(3,cells.length-row*3),m=in_==3?[59,182,305][n%3]:in_==2?[100,264][n%3]:182,y=Y0+(rows==1?step/2:row*step),own=w.ic?.[i],a=on=>WD.cell(t,ICON[own]?own:t.icon,on,m,y,y+drop,k,in_==3&&m!=182?90:136,c,bar);L.push({id:t.id,name:t.name,x:m-(in_==3?m==182?64:59:75),y:y-4,w:in_==3?m==182?128:118:150,h:step,now:!!J[t.id],art:a})});return L}
 };
 const WART={
- say(id,c){let x=20;const dm=mix(c.ink,c.t.bottom,.5),B=dayBits(),z=13.5;return[...sayArt(c,20,18,324,100,17),...B.flatMap((b,i)=>{const s=[b.fl?{fl:[x+1,136,18,b.fl]}:P(b.ic,{f:[c.A,c.t.hit,c.t.beyond][i],x:x-1.5,y:153.5,k:18/960}),X(b.t,x+20,149.4,z,dm,{w:600})];x+=20+wid(b.t,z,600)+18;return s})]},
+ say(id,c){let x=20;const dm=mix(c.ink,c.t.bottom,.5),B=dayBits(),z=13.5;return[...sayArt(c,20,18,324,100,17),...B.flatMap((b,i)=>{if(x+20+wid(b.t,z,600)>346)return[];const s=[b.fl?{fl:[x+1,136,18,b.fl]}:P(b.ic,{f:[c.A,c.t.hit,c.t.beyond][i%3],x:x-1.5,y:153.5,k:18/960}),X(b.t,x+20,149.4,z,dm,{w:600})];x+=20+wid(b.t,z,600)+18;return s})]},
  two(id,c){const o=k=>opt(id,k);return[...WD.week(18,17.5,170,20,c),...WD.flames(o('fl'),346,17.5,c),...WD.squares(18,49.5,328,80,5,12,c),WD.tx(txtOf(o('a')),18,150.4,12,c.ink,200,{w:600}),WD.tx(txtOf(o('b')),346,150.4,12,c.dim,120,{w:600,a:'end'})]},
  m1(id,c){const o=k=>opt(id,k),F=WD.flames(o('fl'),346,22,c);return[...WD.body(o('side'),84,140,8),WD.tx(headOf(o('h')),170,41.9,19,c.ink,F.length>2?92:120),...F,...WD.squares(170,59.9,176,57,3,9,c),...WD.week(170,129.9,176,18,c)]},
  d6(id,c){const o=k=>opt(id,k),a=o('main')=='a',big=streak(a?1:2),ex=streak(2),V=['a','b'].map(k=>val(id,k)),x=18,w=136,ft=icy(sel)&&a?ICED:a?FL:pal().flame,sub=a?ex?fmt(ex)+(ex==big?' exceeded too':' of them exceeded'):'':fmt(streak())+' achieved',B=o('side')=='front'?['front','back']:['back','front'];
@@ -339,14 +339,15 @@ function sayDay(next,short,home){const k=today(),n=idx(k)+1,h=hiveN?.d==k&&homeO
   if(l.length&&(isZero()||n>total()||late))L.push(' You have ',...lst,' left today.')}
  else if(l.length)L.push('You have ',...lst,' left today.');
  const e=short?[]:home?sayLeft(next):sayEnd(next);if(e.length)L.push(...(L.length?[' ']:[]),...e);return L}
-const BITS=['steps','sleep','kcal','streak'];
-const homeBits=()=>({steps:1,sleep:1,kcal:1,streak:1,...S.home?.bits});
+const BITS=['steps','sleep','kcal','protein','streak'];
+const bitList=()=>Array.isArray(S.home?.bl)?S.home.bl.filter((k,i,l)=>BITS.includes(k)&&l.indexOf(k)==i):null;
 function dayBit(b){const k=today(),d=D[k]||{},T=live(),has=i=>T.find(t=>t.id==i),K=n=>n>=1000?(Math.floor(n/100)/10)+'K':fmt(n);
  if(b=='steps')return has('steps')?{id:b,ic:ownI(has('steps').icon),t:K(d.steps||0)+' steps'}:null;
  if(b=='sleep'){const p=D[iso(at(k,-1))];if(!d.wake||!(p?.bed>0))return null;const[h,m]=d.wake.split(':').map(Number),z=(1440+h*60+m-p.bed)/60;return z>0&&z<20?{id:b,ic:SYM.bed,t:fmt(Math.round(z*10)/10)+' hours'}:null}
  if(b=='kcal')return has('kcal')?{id:b,ic:ownI(has('kcal').icon),t:fmt(Math.round(d.kcal||0))+' kcal'}:null;
+ if(b=='protein')return has('protein')?{id:b,ic:ownI(has('protein').icon),t:fmt(Math.round(d.protein||0))+'g protein'}:null;
  if(b!='streak')return null;const n=S.start?streak():0,n2=S.start?streak(2):0;return{id:b,ic:SYM.fire,fl:icy(k)?ICED:n2&&n2>=n?pal().flame:FL,t:manyOf(n,'day')}}
-function dayBits(){const X=homeBits();return BITS.filter(b=>X[b]).map(dayBit).filter(Boolean).slice(0,3)}
+function dayBits(){const l=bitList();if(l)return l.map(dayBit).filter(Boolean);const X=S.home?.bits||{};return BITS.filter(b=>b!='protein'&&X[b]!==0).map(dayBit).filter(Boolean).slice(0,3)}
 function sayArt(c,x,y0,w,h,most){const dm=mix(c.ink,c.t.bottom,.5),lay=(L,z)=>{const sp=wid(' ',z,600),A=[],lh=z*1.8;let gap=false;for(const q of L){const b=typeof q!='string',t=b?q.t:q;(t.match(/^ /)&&(gap=true));t.trim().split(/ +/).forEach((p,i)=>{if(!p)return;const ic=b&&!i?q.ic:null;A.push({p,b,ic,gap:gap||i>0,w:wid(p,z,600)+(ic?z*1.42:0),join:b&&i>0&&t.length<17});gap=false});gap=/ $/.test(t)}
   const R=[[]];let u=0;for(let i=0;i<A.length;i++){const a=A[i];if(a.join){a.x=u+sp;u=a.x+a.w;R.at(-1).push(a);continue}let n=a.w;for(let j=i+1;A[j]&&(A[j].join||!A[j].gap);j++)n+=(A[j].gap?sp:0)+A[j].w;const g=u&&a.gap?sp:0;if(u&&a.gap&&u+g+n>w){R.push([]);u=0}else u+=g;a.x=u;u+=a.w;R.at(-1).push(a)}return{R,z,lh,ok:R.length*lh<=h+.1&&R.every(l=>l.at(-1)?.x+l.at(-1)?.w<=w+.5||!l.length)}};
  const Z=sayDay(null,1);let o;for(const[L,a,b]of[[sayDay(null),most,Math.max(most-5,11)],[Z,most,11]])for(let z=a;z>=b;z-=.5){o=lay(L,z);if(o.ok&&(o.R.length<4||L==Z))return ink1(o)}return ink1(o);
