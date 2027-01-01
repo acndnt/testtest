@@ -1,3 +1,4 @@
+import Photos
 import UIKit
 import WebKit
 import WidgetKit
@@ -145,6 +146,9 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
                 return (try await Reminders.shared.test(
                     title: body["title"] as? String ?? "", text: body["body"] as? String ?? "",
                     check: body["check"] as? Bool ?? false, picture: body["pic"] as? String, sound: body["sound"] as? Bool ?? true), nil)
+            case "toPhotos":
+                guard let text = body["data"] as? String, let data = Data(base64Encoded: text) else { break }
+                return (try await savePhoto(data), nil)
             case "share":
                 guard let name = body["name"] as? String,
                       let text = body["data"] as? String,
@@ -158,6 +162,16 @@ final class SquaresViewController: UIViewController, WKScriptMessageHandlerWithR
         } catch {
             return (nil, error.localizedDescription)
         }
+    }
+
+    /// Puts the picture in Photos. Returns false when LOCK.IN isn't allowed to add to it.
+    private func savePhoto(_ png: Data) async throws -> Bool {
+        let leave = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard leave == .authorized || leave == .limited else { return false }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: nil)
+        }
+        return true
     }
 
     private func share(_ png: Data, name: String) throws {

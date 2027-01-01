@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "6.20"
-    CURRENT_PROJECT_VERSION: "162"
+    MARKETING_VERSION: "6.31"
+    CURRENT_PROJECT_VERSION: "173"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -49,7 +49,7 @@ targets:
             CFBundleURLSchemes: [seventyfivetracker]
         NSHealthShareUsageDescription: LOCK.IN reads your steps, calories, protein, carbs, fat, sleep and workouts to fill in your day, and your weight, waist and burned energy to work out your expenditure.
         NSCameraUsageDescription: LOCK.IN opens the camera when you take a progress photo or a profile photo.
-        NSPhotoLibraryAddUsageDescription: LOCK.IN saves your infographic to Photos when you choose Save Image.
+        NSPhotoLibraryAddUsageDescription: LOCK.IN saves your infographic to Photos when you save it.
     entitlements:
       path: App/ChallengeSquares.entitlements
       properties:
