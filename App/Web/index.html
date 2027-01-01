@@ -58,7 +58,7 @@ html:has(>.read){overflow:hidden;overscroll-behavior:none}.read main{touch-actio
 .v,.hit{cursor:text}.hit{position:absolute;display:block;padding:0;min-height:0;border-radius:24px}button.hit{cursor:pointer}
 .v{position:relative;container-type:inline-size;display:block;padding:0;min-height:0;width:100%}
 .v svg{display:block;width:100%;height:auto;overflow:visible}
-.v input{position:absolute;border:0;background:none;padding:0;outline:0;font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:-.02em;font-size:max(var(--m,16px),calc(var(--z)*var(--f,1)));line-height:1.1}
+.v input{position:absolute;border:0;background:none;padding:0;outline:0;font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:-.02em;font-size:max(var(--m,16px),calc(var(--z)*var(--fit,1)));line-height:1.1}
 .v input::placeholder{color:currentColor;opacity:.45}
 .v input:focus{text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:2px}
 .add{border:2px dashed var(--line);border-radius:99px;color:var(--dim);min-height:48px}
@@ -851,7 +851,7 @@ const NF=[1,2].map(n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:n})),
 function commas(i,small){const s=i.value,p=i.selectionStart??s.length,tail=s.slice(p).replace(/,/g,'').length;if(small&&/^\d+,\d{0,2}$/.test(s))return;
  const m=s.replace(/,/g,'').match(/^(\d+)(\.\d*)?$/);if(!m)return;const n=m[1].replace(/\B(?=(\d{3})+$)/g,',')+(m[2]||'');if(n==s)return;i.value=n;let k=n.length,left=tail;while(k>0&&left>0)if(n[--k]!=',')left--;if(n[k-1]==',')k--;if(document.activeElement===i)i.setSelectionRange(k,k)}
 // Long numbers shrink to stay inside their space.
-const snug=i=>{i.style.setProperty('--f',1);if(i.scrollWidth>i.clientWidth+1)i.style.setProperty('--f',Math.max(.5,i.clientWidth/i.scrollWidth))};
+const snug=i=>{i.style.setProperty('--fit',1);if(i.scrollWidth>i.clientWidth+1)i.style.setProperty('--fit',Math.max(.5,i.clientWidth/i.scrollWidth))};
 const lim=t=>t.goal*(t.pct??10)/100+1e-6;
 const live=()=>S.tiles.filter(Boolean),TT=()=>live();
 const goalText=t=>t.rule=='split'?'Tap to change':t.rule=='check'?(t.rest?'Done or rest':'Tap when done'):t.rule=='bonus'?'Bonus':t.rule=='log'?(t.unit||'Log'):(t.rule=='atmost'?'max ':'')+fmt(t.goal)+(t.unit?' '+t.unit:'');
@@ -1054,12 +1054,12 @@ function arcOf(K,i,W,y0,sz=1){const L=[],t0=S.theme,o=popOf(i),good=o>0,co=good?
   // The weekly average is a dashed line the height of the two limits, left out right behind the day's tick. Its number is written under the calories.
   if(wk&&(!good||Math.abs(pt(Q)[0]-wk[0])>12)){const[a,b]=wk,m=3,g=3.8*u/.6,l=(54*u-g*(m-1))/m,w=6.8*u;for(let q=0;q<m;q++)L.push(P(box(a-w/2,b-27*u+q*(l+g),w,l,1.4),{f:t0.ink}))}return{L,u,pt}}
 // Its row is always kept free, so nothing below moves when the week's first number goes in.
-const wkRow=K=>K.rule=='near'&&K.goal>0,wkLine=(K,x,y,z=14)=>{if(!(K.wk>0))return[];const f=mix(S.theme.ink,S.theme.bottom,.7);return['WEEKLY AVERAGE',fmt(Math.round(K.wk))+(isSteps(K)?' steps':' kcal')].flatMap((s,i)=>caps(s,x-capW(s,z,1)/2,y+i*z*1.4,z,f,1))};
+const wkRow=K=>K.rule=='near'&&K.goal>0,wkLine=(K,x,y,z=24)=>{if(!(K.wk>0))return[];const f=mix(S.theme.ink,S.theme.bottom,.7);const n=fmt(Math.round(K.wk));return(isSteps(K)?['WEEKLY AVERAGE',n+' steps']:['WEEKLY AVERAGE  '+n+' kcal']).flatMap((s,i)=>caps(s,x-capW(s,z,1)/2,y+i*z*1.5,z,f,1))};
 function macros(M,get,W,live){const L=[],K=M.find(t=>t.id=='kcal'),B=M.filter(t=>t.id!='kcal'),t0=S.theme,dimc=mix(t0.ink,t0.bottom,.55),tr=tone('#888888').track;let y=0;
  if(K){const i=get(K),o=popOf(i),good=o>0,co=good?mix(pal().met,K.col,o):K.col,g=' / '+fmt(K.goal),v=i.n==null?'0':fmt(Math.round(i.n)),z=54;
   if(live)L.push(X(g.trim(),W/2+6,46,z*.8,dimc),icon(K.icon,W/2-190,28,56,co));else{const w1=wid(v,z),w2=wid(g,z),x=W/2-(w1+w2)/2;L.push(X(v,x,46,z,t0.ink),X(g,x+w1,46,z,dimc),icon(K.icon,x-42,28,58,co))}
-  L.push(X(i.pre?'avg kcal':'kcal',W/2,88,28,dimc,{a:'middle',w:600}),...wkLine(K,W/2,118));
-const e=wkRow(K)?52:0,a=arcOf(K,i,W,142+e);L.push(...a.L);y=Math.round(192+e+120*a.u)}
+  L.push(X(i.pre?'avg kcal':'kcal',W/2,88,28,dimc,{a:'middle',w:600}),...wkLine(K,W/2,131));
+const e=wkRow(K)?56:0,a=arcOf(K,i,W,142+e);L.push(...a.L);y=Math.round(192+e+120*a.u)}
  const{cw,g}=trio(W,B.length);B.forEach((t,j)=>{const i=get(t),x=j*(cw+g),o=popOf(i),ok=o>.6,co=o>0?mix(pal().met,t.col,o):t.col,f=Math.min(1,i.frac||0),nm=(i.pre||'')+(i.pre?low(t.name):t.name);
   L.push(icon(t.icon,x+18,y+16,40,co),...sc(t.id,nm,x+44,y+25,cw-80,small(t.id)?26:27,dimc,{w:600}));if(ok)L.push(P(`M${x+cw-19} ${y+17}l5.500 5.500l10.500 -12`,{s:pal().met,sw:4}));
   const go='/ '+fmt(t.goal)+(t.unit?' '+t.unit:''),v=fmt(Math.round(i.n||0));if(live)L.push(X(go,x+cw,y+79,28,dimc,{a:'end'}));else{const z=fitZ(v+' '+go,cw-4,42);L.push(X(v,x,y+81,z,t0.ink),X(go,x+wid(v+' ',z),y+81,z*.78,dimc))}
@@ -1079,28 +1079,28 @@ function hero({sp,R,K,rest,pale},get,v,W,live){const t=S.theme,cx=W/2,full=W,k=M
  const cap=v?SPLIT[v]:live?splitSays():missed(),co=v?(v=='rest'?pal().met:wcol):'#8a8a92',gap=2*off-140*k;
  A.push(X(cap,cx,72*k,fitZ(cap,gap-30*k,76*k),t.ink,{a:'middle'}),P(burst(cx,184*k,42*k),{f:co}),icon(v=='rest'?'moon-star':sp.icon,cx,184*k,39*k,pal().dark),...sc(sp.id,live?pale?'Waiting for Boostcamp':sp.name:under(sp,v),cx,121*k,gap-40*k,Math.max(24*k,live?25:0),mix(t.ink,t.bottom,.62),{a:'middle',w:600}));
  const out={A,L},room=2*off-130*k,u=Math.min(W,900)/1470,yc=684*k+14+13*u-4*106*u*((off-66*k)/(W-26*u))**2,y0=yc+Math.min(W,900)/900*46+(live&&K?80:0),y1=346*k+sp1*1.5,y2=K?yc-34-sp1:684*k-20;let H=684*k;
- if(R){const d=Math.min(y2-y1,room-2*sp1)*(W>1150?1:.8),q=d/394,y=(y1+y2-d)/2-(R.wk>0?10:0);out.ring={x:cx-d/2,y,d};for(const p of ring(R,get(R),live))L.push(move(p,cx-200*q,y-3*q,q));if(R.wk>0){L.push(...wkLine(R,cx,y+d+42));if(!K)H=Math.max(H,y+d+76)}}
+ if(R){const d=Math.min(y2-y1,room-2*sp1)*(W>1150?1:.8),q=d/394,y=(y1+y2-d)/2-40;out.ring={x:cx-d/2,y,d};for(const p of ring(R,get(R),live))L.push(move(p,cx-200*q,y-3*q,q));if(R.wk>0){L.push(...wkLine(R,cx,y+d+44));if(!K)H=Math.max(H,y+d+104)}}
  if(K){const i=get(K),a=arcOf(K,i,W,y0),b=Math.round(y0+120*u+72),dimc=mix(t.ink,t.bottom,.55),o=popOf(i),c=o>0?mix(pal().met,K.col,o):K.col,g=' / '+fmt(K.goal),unit=i.pre?' avg kcal':' kcal',val=i.n==null?'0':fmt(Math.round(i.n)),z=54;L.push(...a.L);out.kcal=b;out.food=684*k+62;
   if(live)L.push(X(g.trim(),cx+6,b,z*.8,dimc),X('kcal',cx+6+wid(g.trim()+' ',z*.8),b,30,dimc,{w:600}),icon(K.icon,cx-194,b-18,54,c));
   else{const w0=wid(val,z),w1=wid(g,z*.8),x=cx-(w0+w1+wid(unit,30,600)-46)/2;L.push(X(val,x,b,z,t.ink),X(g,x+w0,b,z*.8,dimc),X(unit,x+w0+w1,b,30,dimc,{w:600}),icon(K.icon,x-40,b-18,56,c))}
-  L.push(...wkLine(K,cx,b+32));H=b+(wkRow(K)?58:12)}
+  L.push(...wkLine(K,cx,b+46));H=b+(wkRow(K)?70:12)}
  out.h=H;
  return out}
 // Post and Square are drawn at their own sizes instead of as a smaller Story. The order is the same: the workout over the steps wheel, a
 // body on each side, then the calories. `q` is the size of a body, `at` how far it stands from the middle, `ring` the wheel and where it starts,
 // and `h` where the bodies end. The arms are always whole, and the wheel sits above the hands or between them.
 const SHAPE={
- portrait:{X0:72,pad:62,gap:36,title:.94,macros:1,board:1,legend:.92,note:.95,handle:.9,strip:88,ext:46,body:{q:.96,at:318,h:438,cap:[50,64],sub:[85,22],pin:[129.5,26],ring:[169,217],wk:19,arc:1,num:54}},
- square:{X0:72,pad:46,stamp:[22,12],gap:25,title:.8,macros:.84,board:.86,legend:.8,note:.8,handle:.78,strip:62,ext:30,body:{q:.86,at:292,h:388,cap:[43,54],sub:[73,20],pin:[111,22],ring:[145,198],wk:18,arc:.8,num:48}}};
-SHAPE.compact={...SHAPE.portrait,board:1.02,legend:1.02,strip:228,ext:10,k:.9,story:true};
+ portrait:{X0:72,pad:62,gap:36,title:.94,macros:1,board:1,legend:.92,note:.95,handle:.9,strip:88,ext:46,body:{q:.96,at:318,h:438,cap:[50,64],sub:[85,22],pin:[129.5,26],ring:[169,217],wk:28,wg:26,arc:1,num:54}},
+ square:{X0:72,pad:46,stamp:[22,12],gap:25,title:.8,macros:.84,board:.86,legend:.8,note:.8,handle:.78,strip:62,ext:30,body:{q:.86,at:292,h:388,cap:[43,54],sub:[73,20],pin:[111,22],ring:[145,198],wk:26,wg:22,arc:.8,num:48}}};
+SHAPE.compact={...SHAPE.portrait,body:{...SHAPE.portrait.body,wk:30,wg:26},board:1.02,legend:1.02,strip:228,ext:10,k:.9,story:true};
 function close({sp,R,K,pale},get,v,W,z,B){const t=S.theme,cx=W/2,L=[],F=[],edge=B.at+207*B.q,m=Math.min(1,524/(z*edge)),q=B.q*m,h=B.h*m,leg=v=='lower',top=leg?[142,212]:[0,0],lv={0:'#96969a',...(pale?paleOf(pal().lv):pal().lv)},dim=mix(t.ink,t.bottom,.62);muscleSets();
  BODY.forEach((f,i)=>{const o={x:cx+(i?1:-1)*B.at*m-210*q,y:-top[i]*q,k:q};F.push(P(f.o,{...o,f:'#646468',s:'#a5a5a9',sw:2.5}));for(const[u,l,d]of muscles[i])F.push(P(d,{...o,f:lv[v=='upper'?u:v=='lower'?l:0]}))});
  const cap=v?SPLIT[v]:missed(),room=2*(B.at-100*B.q)*m-24;
  L.push(X(cap,cx,B.cap[0]*m,fitZ(cap,room,B.cap[1]*m),t.ink,{a:'middle'}),...sc(sp.id,under(sp,v),cx,B.sub[0]*m,room,B.sub[1]*m,dim,{a:'middle',w:600}),P(burst(cx,B.pin[0]*m,B.pin[1]*m),{f:v?(v=='rest'?pal().met:sp.col):'#8a8a92'}),icon(v=='rest'?'moon-star':sp.icon,cx,B.pin[0]*m,B.pin[1]*.93*m,pal().dark));
  const out={A:[],L,far:{L:F,top:leg,fd:leg?.14:Math.min(.2,1-374*q/h),h}};let H=h;
- if(R){const d=B.ring[1]*m,y=B.ring[0]*m,s=d/394;for(const p of ring(R,get(R)))L.push(move(p,cx-200*s,y-3*s,s));L.push(...wkLine(R,cx,y+d+22+B.wk*.72,B.wk));H=Math.max(H,y+d+26+B.wk*(R.wk>0?2.12:.72))}
- if(K){const i=get(K),y0=H+30*B.arc,a=arcOf(K,i,W,y0,B.arc),n=B.num,b=y0+113*a.u+n*1.22,dimc=mix(t.ink,t.bottom,.55),o=popOf(i),c=o>0?mix(pal().met,K.col,o):K.col,g=' / '+fmt(K.goal),unit=i.pre?' avg kcal':' kcal',val=i.n==null?'0':fmt(Math.round(i.n)),w0=wid(val,n),w1=wid(g,n*.8),x=cx-(w0+w1+wid(unit,n*.56,600)-n*.85)/2;
-  L.push(...a.L,X(val,x,b,n,t.ink),X(g,x+w0,b,n*.8,dimc),X(unit,x+w0+w1,b,n*.56,dimc,{w:600}),icon(K.icon,x-n*.74,b-n*.33,n*1.04,c),...wkLine(K,cx,b+B.wk+15,B.wk));H=b+(wkRow(K)?B.wk*2.4+18:10)}
+ if(R){const d=B.ring[1]*m,y=B.ring[0]*m,s=d/394;for(const p of ring(R,get(R)))L.push(move(p,cx-200*s,y-3*s,s));L.push(...wkLine(R,cx,y+d+22+B.wk*.72,B.wk));H=Math.max(H,y+d+26+B.wk*(R.wk>0?2.22:.72))}
+ if(K){const i=get(K),y0=H+30*B.arc+(R&&R.wk>0?B.wg:0),a=arcOf(K,i,W,y0,B.arc),n=B.num,b=y0+113*a.u+n*1.22,dimc=mix(t.ink,t.bottom,.55),o=popOf(i),c=o>0?mix(pal().met,K.col,o):K.col,g=' / '+fmt(K.goal),unit=i.pre?' avg kcal':' kcal',val=i.n==null?'0':fmt(Math.round(i.n)),w0=wid(val,n),w1=wid(g,n*.8),x=cx-(w0+w1+wid(unit,n*.56,600)-n*.85)/2;
+  L.push(...a.L,X(val,x,b,n,t.ink),X(g,x+w0,b,n*.8,dimc),X(unit,x+w0+w1,b,n*.56,dimc,{w:600}),icon(K.icon,x-n*.74,b-n*.33,n*1.04,c),...wkLine(K,cx,b+B.wk*.72+25+B.wg*.4,B.wk));H=b+(wkRow(K)?B.wk*.72+43+B.wg*.8:10)}
  out.h=H;return out}
 // Small spaced capitals, set letter by letter so the page and the picture space them the same way.
 const capW=(s,z,keep)=>[...keep?s:s.toUpperCase()].reduce((a,c)=>a+wid(c,z,700,'Lato')+z*.08,-z*.08);

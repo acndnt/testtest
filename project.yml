@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "6.31"
-    CURRENT_PROJECT_VERSION: "173"
+    MARKETING_VERSION: "6.32"
+    CURRENT_PROJECT_VERSION: "174"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
