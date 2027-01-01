@@ -1,4 +1,5 @@
 import Foundation
+import Intents
 import UserNotifications
 import WidgetKit
 
@@ -54,50 +55,63 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             content.sound = sound ? .default : nil
             content.categoryIdentifier = item["check"] as? Bool == true ? "check" : "log"
             content.userInfo = ["id": id, "day": day]
-            if let name = item["pic"] as? String, let text = pictures[name], let picture = Data(base64Encoded: text) {
-                content.attachments = Self.attachment(picture)
-            }
             // A task can have more than one on the same day.
             let turn = (item["n"] as? Int).map { ".\($0)" } ?? ""
-            try await add(content, after: wait, name: Self.planned + day + "." + id + turn)
+            let logo = (item["pic"] as? String).flatMap { pictures[$0] }.flatMap { Data(base64Encoded: $0) }
+            try await add(content, logo: logo, after: wait, name: Self.planned + day + "." + id + turn)
             guard mine == latest else { return }
         }
     }
 
     /// One that rings in five seconds, to see what they look like. It stands for no task, so ticking it off changes nothing.
-    func test(title: String, text: String, check: Bool, picture: String?, sound: Bool) async throws {
+    /// Answers whether the day's icon can be its logo.
+    func test(title: String, text: String, check: Bool, picture: String?, sound: Bool) async throws -> Bool {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = text
         content.sound = sound ? .default : nil
         content.categoryIdentifier = check ? "check" : "log"
         content.userInfo = ["id": Self.sample, "day": ""]
-        if let picture, let data = Data(base64Encoded: picture) { content.attachments = Self.attachment(data) }
-        try await add(content, after: 5, name: Self.sample)
+        return try await add(content, logo: picture.flatMap { Data(base64Encoded: $0) }, after: 5, name: Self.sample)
     }
 
-    /// The picture beside the words. iOS takes the file away with the notification, so each one gets its own. Without it the notification still rings.
-    private static func attachment(_ picture: Data) -> [UNNotificationAttachment] {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("rose-" + UUID().uuidString + ".jpg")
-        guard (try? picture.write(to: file)) != nil,
-              let made = try? UNNotificationAttachment(identifier: "rose", url: file, options: nil) else { return [] }
-        return [made]
-    }
+    /// iOS always draws the app's icon as the logo, except on a message, which has its sender's picture there. So each one is sent as a message from the
+    /// app, with the day's icon as the sender. That needs a permission in the certificate's profile. Without it the logo is the app's icon.
+    private static let canSetLogo: Bool = {
+        guard let file = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let profile = try? Data(contentsOf: file) else { return true }
+        return profile.range(of: Data("com.apple.developer.usernotifications.communication".utf8)) != nil
+    }()
 
-    /// The same notification again, with a copy of its picture, because the first one's file belongs to iOS.
-    private static func again(_ content: UNNotificationContent) -> UNNotificationContent {
-        guard let copy = content.mutableCopy() as? UNMutableNotificationContent else { return content }
-        copy.attachments = []
-        if let url = content.attachments.first?.url, url.startAccessingSecurityScopedResource() {
-            defer { url.stopAccessingSecurityScopedResource() }
-            if let picture = try? Data(contentsOf: url) { copy.attachments = attachment(picture) }
+    private static var told: Set<Data> = []
+
+    private static func message(_ content: UNNotificationContent, logo: Data) -> UNNotificationContent? {
+        // The sender's name stands where the title would.
+        let sender = INPerson(
+            personHandle: INPersonHandle(value: "lock.in", type: .unknown), nameComponents: nil, displayName: content.title,
+            image: INImage(imageData: logo), contactIdentifier: nil, customIdentifier: nil)
+        let intent = INSendMessageIntent(
+            recipients: nil, outgoingMessageType: .outgoingMessageText, content: content.body, speakableGroupName: nil,
+            conversationIdentifier: "lock.in", serviceName: nil, sender: sender, attachments: nil)
+        // iOS wants to hear of the message as well. One for each icon is enough, and each takes the last one's place.
+        if told.insert(logo).inserted {
+            let interaction = INInteraction(intent: intent, response: nil)
+            interaction.direction = .incoming
+            interaction.identifier = "lock.in"
+            interaction.donate(completion: nil)
         }
-        return copy
+        return try? content.updating(from: intent)
     }
 
-    private func add(_ content: UNNotificationContent, after wait: TimeInterval, name: String) async throws {
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)
-        try await center.add(UNNotificationRequest(identifier: name, content: content, trigger: trigger))
+    @discardableResult
+    private func add(_ content: UNNotificationContent, logo: Data? = nil, after wait: TimeInterval, name: String) async throws -> Bool {
+        func send(_ content: UNNotificationContent) async throws {
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)
+            try await center.add(UNNotificationRequest(identifier: name, content: content, trigger: trigger))
+        }
+        if Self.canSetLogo, let logo, let message = Self.message(content, logo: logo), (try? await send(message)) != nil { return true }
+        try await send(content)
+        return false
     }
 
     /// Alerts show while the app is open too.
@@ -124,7 +138,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             WidgetCenter.shared.reloadAllTimelines()
             NotificationCenter.default.post(name: .squaresTapped, object: nil)
         case "later":
-            try? await add(Self.again(content), after: 30 * 60, name: Self.snoozed + day + "." + id)
+            _ = try? await add(content, after: 30 * 60, name: Self.snoozed + day + "." + id)
         case UNNotificationDefaultActionIdentifier:
             tapped = id
             NotificationCenter.default.post(name: .squaresDue, object: nil)

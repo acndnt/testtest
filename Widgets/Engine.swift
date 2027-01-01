@@ -11,13 +11,24 @@ final class Engine: @unchecked Sendable {
 
     /// One widget at a time, and what each one needed is let go before the next. A widget extension that takes too much memory is
     /// closed by the system, and its widgets then stay as they were.
-    func draw(_ id: String, day: String) -> Picture? {
+    /// `minute` is the minute of the day it stands for.
+    func draw(_ id: String, day: String, minute: Int) -> Picture? {
         lock.lock()
         defer { lock.unlock() }
         return autoreleasepool {
-            let found: [String: Any]? = run("widget", [id, day, "{}"]).flatMap(object)
+            let found: [String: Any]? = run("widget", [id, day, "{}", minute]).flatMap(object)
             if let script { JSGarbageCollect(script.jsGlobalContextRef) }
             return found.flatMap(Drawing.picture)
+        }
+    }
+
+    /// The minutes of a day, after the given one, at which the summary names another task.
+    func turns(day: String, after minute: Int) -> [Int] {
+        lock.lock()
+        defer { lock.unlock() }
+        return autoreleasepool {
+            guard let value = run("sayTurns", [day, minute]), value.isString, let text = value.toString() else { return [] }
+            return (try? JSONDecoder().decode([Int].self, from: Data(text.utf8))) ?? []
         }
     }
 

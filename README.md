@@ -47,6 +47,8 @@ Steps come from Google Health's tracker, not from the iPhone. In the Google Heal
 
 Open **App settings**, with the cogwheel at the end of the home page, and choose **Change** next to **Notifications**. An alert comes an hour before midnight when something is still open. You can change its time, choose the day and time for weighing in and for a progress photo, turn on an alert for the last day of the week, and set each task's own.
 
+The logo on a notification shows how far the day has come. iOS only allows that with a certificate whose profile includes **Communication Notifications**, and then draws it round, with the app's icon small in its corner. Without it the logo is the app's own icon. iOS keeps an old app icon on notifications until the iPhone is restarted.
+
 ## App icon
 
 **Settings > Profile > App icon** has fifteen to choose from.

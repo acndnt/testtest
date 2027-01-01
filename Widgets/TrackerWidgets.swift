@@ -116,6 +116,13 @@ struct MirrorProvider: TimelineProvider {
         // away in the last hour before midnight.
         let tapped = Tapped.take(id), hurry = tapped && hour < 23
         var entries = [entry(now)]
+        // The summary names the next task, so it's drawn again for each time one is due. Only the next few, to stay small, as more follow with the hour.
+        if id == "say" {
+            let midnight = calendar.startOfDay(for: now)
+            for minute in Engine.shared.turns(day: WidgetBox.key(now), after: Self.minute(now)).prefix(4) where minute < 24 * 60 {
+                if let due = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: midnight), due > now { entries.append(entry(due)) }
+            }
+        }
         if hour >= 18, !hurry, let later = calendar.date(byAdding: .day, value: 1, to: now) {
             entries.append(entry(calendar.startOfDay(for: later)))
         }
@@ -131,7 +138,12 @@ struct MirrorProvider: TimelineProvider {
             return MirrorEntry(date: date, id: id, problem: WidgetBox.works ? .notOpened : .notShared)
         }
         let key = WidgetBox.key(date)
-        return MirrorEntry(date: date, id: id, key: key, picture: Engine.shared.draw(id, day: key))
+        return MirrorEntry(date: date, id: id, key: key, picture: Engine.shared.draw(id, day: key, minute: Self.minute(date)))
+    }
+
+    private static func minute(_ date: Date) -> Int {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
     }
 }
 

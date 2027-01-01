@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "6.09"
-    CURRENT_PROJECT_VERSION: "151"
+    MARKETING_VERSION: "6.20"
+    CURRENT_PROJECT_VERSION: "162"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ChallengeSquares:
@@ -42,6 +42,8 @@ targets:
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # A notification with the day's icon as its logo is a message to iOS.
+        NSUserActivityTypes: [INSendMessageIntent]
         CFBundleURLTypes:
           - CFBundleURLName: com.challengesquares.daily
             CFBundleURLSchemes: [seventyfivetracker]

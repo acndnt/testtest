@@ -301,6 +301,12 @@ const manyOf=(n,a,b=a+'s')=>fmt(n)+' '+(n==1?a:b);
 const runs=()=>!!S.start&&!isZero()&&idx(today())>=0&&idx(today())<total();
 const homeOn=k=>!(Array.isArray(S.home?.no)&&S.home.no.includes(k));
 let hiveN=null;
+let lineN=null;
+let sayAt=null;
+const nextDone=(o,k)=>checks().some(c=>c.id==o.id)?D[k]?.[o.id]=='done':!!o.dn;
+function sayNext(){if(!homeOn('next')||!runs()&&!isZero())return null;const k=today(),d=new Date(),n=sayAt??d.getHours()*60+d.getMinutes(),l=(lineN?.[k]||[]).filter(o=>!nextDone(o,k)),x=l.find(o=>o.t>n)||l.find(o=>!o.op);return x?nextLine(x,x.t<=n):null}
+const nextLine=(x,late)=>[{op:'next',ic:ownI(x.ic),t:x.n},late?' is still open.':' is next at '+x.at+'.'];
+const turns=(k,n)=>homeOn('next')?[...new Set((lineN?.[k]||[]).filter(o=>o.t>n&&!nextDone(o,k)).map(o=>Math.ceil(o.t)))].sort((a,b)=>a-b):[];
 function daySteps(){const k=today(),t=stepsOf(live());if(!t||!runs()&&!isZero())return null;const v=D[k]?.steps>0?D[k].steps:0;
  // A day before the new start has no week to keep yet, only its own goal
  if(isZero()){const lf=Math.max(0,t.goal-v);return{ic:ownI(t.icon),q:t.goal,v,lf,goal:t.goal,st:lf?'open':'hit',to:'daily'}}const wk=stepWeek(k),p=wk?pace(k,t.goal):{left:2,q:t.goal},q=p.q,lf=Math.max(0,q-v),end=wk&&p.left==1,o={ic:ownI(t.icon),q,v,lf,goal:t.goal};
@@ -347,7 +353,7 @@ function sayDay1(next,short,home){const zr=isZero(),k=today(),n=idx(k)+1,h=hiveN
   else L.push('It\u2019s ',num,...(all||h&&h.all?[' and ',w('tasks',SYM.check,'your tasks are done.')]:['.']));
   if(l.length&&!zr&&(n>total()||late))L.push(' You have ',...lst,' left today.')}
  else if(l.length)L.push('You have ',...lst,' left today.');
- const e=short?[]:home?sayLeft(next):sayEnd(next);if(e.length)L.push(...(L.length?[' ']:[]),...e);return L}
+ const add=e=>{if(e?.length)L.push(...(L.length?[' ']:[]),...e)};if(home)add(sayLeft(next));else{add(next);if(!short)add(sayEnd(null))}return L}
 const BITS=['steps','sleep','kcal','protein','streak'];
 const bitList=()=>Array.isArray(S.home?.bl)?S.home.bl.filter((k,i,l)=>BITS.includes(k)&&l.indexOf(k)==i):null;
 function dayBit(b){const k=today(),d=D[k]||{},T=live(),has=i=>T.find(t=>t.id==i),K=n=>n>=1000?(Math.floor(n/100)/10)+'K':fmt(n);
@@ -359,7 +365,7 @@ function dayBit(b){const k=today(),d=D[k]||{},T=live(),has=i=>T.find(t=>t.id==i)
 function dayBits(){const l=bitList();if(l)return l.map(dayBit).filter(Boolean);const X=S.home?.bits||{};return BITS.filter(b=>b!='protein'&&X[b]!==0).map(dayBit).filter(Boolean).slice(0,3)}
 function sayArt(c,x,y0,w,h,most){const dm=mix(c.ink,c.t.bottom,.5),lay=(L,z)=>{const sp=wid(' ',z,600),A=[],lh=z*1.8;let gap=false;for(const q of L){const b=typeof q!='string',t=b?q.t:q;(t.match(/^ /)&&(gap=true));t.trim().split(/ +/).forEach((p,i)=>{if(!p)return;const ic=b&&!i?q.ic:null;A.push({p,b,ic,gap:gap||i>0,w:wid(p,z,600)+(ic?z*1.42:0),join:b&&i>0&&t.length<17});gap=false});gap=/ $/.test(t)}
   const R=[[]];let u=0;for(let i=0;i<A.length;i++){const a=A[i];if(a.join){a.x=u+sp;u=a.x+a.w;R.at(-1).push(a);continue}let n=a.w;for(let j=i+1;A[j]&&(A[j].join||!A[j].gap);j++)n+=(A[j].gap?sp:0)+A[j].w;const g=u&&a.gap?sp:0;if(u&&a.gap&&u+g+n>w){R.push([]);u=0}else u+=g;a.x=u;u+=a.w;R.at(-1).push(a)}return{R,z,lh,ok:(R.length-1)*lh+z*1.05<=h+.1&&R.every(l=>l.at(-1)?.x+l.at(-1)?.w<=w+.5||!l.length)}};
- const Z=sayDay(null,1);let o;for(const[L,a,b]of[[sayDay(null),most,Math.max(most-5,11)],[Z,most,11]])for(let z=a;z>=b;z-=.5){o=lay(L,z);if(o.ok&&(o.R.length<4||L==Z))return ink1(o)}return ink1(o);
+ const nx=sayNext(),Z=sayDay(null,1);let o;for(const[L,a,b]of[[sayDay(nx),most,Math.max(most-4,11)],...(nx?[[sayDay(nx,1),most,11]]:[]),[Z,most,11]])for(let z=a;z>=b;z-=.5){o=lay(L,z);if(o.ok&&(o.R.length<5||L==Z))return ink1(o)}return ink1(o);
  function ink1({R,z,lh}){return R.flatMap((l,i)=>l.flatMap(a=>{const b=y0+z*.75+i*lh,f=a.b?c.ink:dm,k=z*1.36/960;return[...(a.ic?[P(a.ic,{f,x:x+a.x-z*.13,y:b+z*.34,k})]:[]),X(a.p,x+a.x+(a.ic?z*1.42:0),b,z,f,{w:600})]}))}}
 // ---------- the iPhone's side
 // The Home Screen widgets run this file. It is cut from the app's own page by build.py, so both always draw the same thing.
@@ -380,8 +386,9 @@ function flat(L,fam){const out=[];for(const p of L){
  else if(p.ice){const[x,y,w,h,r]=p.ice,b=box(x,y,w,h,r),e=Math.min(w,h)*.1;out.push(shape(b,0,0,1,{f:rgba(ICE)}),shape([[.2,.42],[.52,.62]].map(([a,q])=>`M${x+w*a+h*.27} ${y}L${x+w*q+h*.27} ${y}L${x+w*q-h*.27} ${y+h}L${x+w*a-h*.27} ${y+h}Z`).join(''),0,0,1,{f:rgba('#ffffffc4'),c:segs(b)}),shape(box(x+e/2,y+e/2,w-e,h-e,Math.max(0,r-e/2)),0,0,1,{s:rgba('#fffafa'),w:e}))}
  else if(p.body)out.push({b:flat(p.body,fam),m:fadeOf(p)})}return out}
 // `state` is what the app shared, and `ticks` are the ones it hasn't taken in yet.
-function load(state,ticks){const q=JSON.parse(state);S={...DEF,...q.S,theme:{...THEME,...q.S?.theme}};D=q.D||{};hiveN=q.H||null;Object.assign(ICON,S.icons);sel=null;for(const t of JSON.parse(ticks||'[]')){if(!checks().some(c=>c.id==t.id))continue;const d={...(D[t.day]||{})};if(t.on)d[t.id]='done';else delete d[t.id];D={...D,[t.day]:d}}}
-function widget(id,day,set){const a=wArt(id,{day,set:JSON.parse(set||'{}')});return JSON.stringify({bg:a.bg.map(rgba),opens:!!S.tapOpens,L:flat(a.L,a.fam),cells:a.cells.map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,w:q.w,h:q.h,now:q.now,on:flat(q.on,a.fam),off:flat(q.off,a.fam)}))})}
+function load(state,ticks){const q=JSON.parse(state);S={...DEF,...q.S,theme:{...THEME,...q.S?.theme}};D=q.D||{};hiveN=q.H||null;lineN=q.N||null;Object.assign(ICON,S.icons);sel=null;for(const t of JSON.parse(ticks||'[]')){if(!checks().some(c=>c.id==t.id))continue;const d={...(D[t.day]||{})};if(t.on)d[t.id]='done';else delete d[t.id];D={...D,[t.day]:d}}}
+function widget(id,day,set,at){sayAt=at??null;const a=wArt(id,{day,set:JSON.parse(set||'{}')});return JSON.stringify({bg:a.bg.map(rgba),opens:!!S.tapOpens,L:flat(a.L,a.fam),cells:a.cells.map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,w:q.w,h:q.h,now:q.now,on:flat(q.on,a.fam),off:flat(q.off,a.fam)}))})}
 function isDone(id,day){return D[day]?.[id]=='done'||D[day]?.[id]=='rest'}
 // The choices a widget's Edit sheet offers, straight from what the app has now.
 function choices(){return JSON.stringify({value:Object.entries(valOpts()),task:checks().map(t=>[t.id,t.name]),theme:looks().map(l=>[l[0],l[0]]),icon:Object.keys(ICON).map(k=>[k,cap(k.replace(/^ms:/,'').replace(/[-_]/g,' '))])})}
+function sayTurns(day,at){return JSON.stringify(turns(day,at))}
